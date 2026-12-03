@@ -133,6 +133,41 @@ public class ApplicationService {
         return counts;
     }
 
+    /**
+     * ตัวกรองผลคัดกรองในหน้ารายชื่อผู้สมัคร (?screen=) คีย์ -> ชื่อที่แสดง
+     * PASS/FAIL/INCOMPLETE = ผลรวมจาก ScreeningService, SHORTLIST = บริษัทเลือกไว้เอง
+     */
+    public static final Map<String, String> SCREEN_FILTERS = screenFilters();
+
+    private static Map<String, String> screenFilters() {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        m.put("PASS", "ผ่านทุกเกณฑ์");
+        m.put("FAIL", "ไม่ผ่าน");
+        m.put("INCOMPLETE", "ข้อมูลไม่ครบ");
+        m.put("SHORTLIST", "Shortlist");
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** ค่า ?screen= ที่ไม่รู้จัก = "" (แสดงทั้งหมด) */
+    public static String screenFilter(String value) {
+        return value != null && SCREEN_FILTERS.containsKey(value) ? value : "";
+    }
+
+    public static boolean matchesScreen(ApplicantItem a, String screen) {
+        if (screen == null || screen.isEmpty()) return true;
+        if ("SHORTLIST".equals(screen)) return a.shortlisted();
+        return a.screening().overall().name().equals(screen);
+    }
+
+    /** จำนวนผู้สมัครในแต่ละตัวกรองผลคัดกรอง (คีย์เดียวกับ SCREEN_FILTERS) */
+    public static Map<String, Long> countByScreening(List<ApplicantItem> items) {
+        Map<String, Long> counts = new java.util.LinkedHashMap<>();
+        for (String k : SCREEN_FILTERS.keySet()) {
+            counts.put(k, items.stream().filter(a -> matchesScreen(a, k)).count());
+        }
+        return counts;
+    }
+
     @Transactional(readOnly = true)
     public CandidateDetail candidate(User company, Long applicationId) {
         JobApplication a = ownedApplication(company, applicationId);
