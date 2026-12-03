@@ -2,7 +2,8 @@
   ==== Workmatch · Frontend · หน้า company/job-detail.html ====
   หน้าที่: รายละเอียดประกาศงาน + ผู้สมัครแยกตามสถานะ + ดาวน์โหลด CSV
   แสดงโดย: JobController (GET /company/jobs/{id})
-  ข้อมูลที่ได้รับจาก Controller: job, jobStatus, statuses, tab, applications, counts
+  ข้อมูลที่ได้รับจาก Controller: job, jobStatus, statuses, tab, applications, counts,
+      screen, screenFilters, screenCounts, tabTotal (ตัวกรองผลคัดกรอง, ป้ายผลคัดกรองมาจาก a.screening())
   ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
 */-->
 <!DOCTYPE html>
@@ -29,7 +30,15 @@
 </div>
 
 <nav class="tabs" aria-label="สถานะผู้สมัคร">
-  <a th:each="s : ${statuses}" th:href="@{/company/jobs/{id}(id=${job.id},tab=${s.name()})}" th:attr="aria-current=${tab == s.name()} ? 'page'" th:text="${s.label + ' (' + counts.get(s) + ')'}">รอพิจารณา (3)</a>
+  <a th:each="s : ${statuses}" th:href="@{/company/jobs/{id}(id=${job.id},tab=${s.name()},screen=${screen})}" th:attr="aria-current=${tab == s.name()} ? 'page'" th:text="${s.label + ' (' + counts.get(s) + ')'}">รอพิจารณา (3)</a>
+</nav>
+
+<!--/* ตัวกรองผลคัดกรอง (A04 รูปที่ 57): นับเฉพาะผู้สมัครในแท็บสถานะที่เลือก ใช้คู่กับแท็บได้ */-->
+<nav class="filter-chips" aria-label="กรองตามผลคัดกรอง">
+  <span class="label">ผลคัดกรอง:</span>
+  <a th:href="@{/company/jobs/{id}(id=${job.id},tab=${tab})}" th:attr="aria-current=${screen == ''} ? 'page'" th:text="${'ทั้งหมด (' + tabTotal + ')'}">ทั้งหมด</a>
+  <a th:each="f : ${screenFilters}" th:href="@{/company/jobs/{id}(id=${job.id},tab=${tab},screen=${f.key})}" th:attr="aria-current=${screen == f.key} ? 'page'" th:text="${f.value + ' (' + screenCounts.get(f.key) + ')'}">ผ่านทุกเกณฑ์ (0)</a>
+  <a class="table-link" th:href="@{/company/jobs/{id}/criteria(id=${job.id})}">ตั้งเกณฑ์คัดกรอง</a>
 </nav>
 
 <details class="card job-info" style="margin-bottom:16px">
@@ -41,13 +50,19 @@
 
 <!--/* ผู้ที่กดสมัครจริงในแท็บที่เลือก */-->
 <th:block>
-  <div class="card empty" th:if="${#lists.isEmpty(applications)}"><div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><p>ยังไม่มีผู้สมัครในสถานะนี้</p></div>
+  <div class="card empty" th:if="${#lists.isEmpty(applications)}"><div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><p th:text="${screen == '' ? 'ยังไม่มีผู้สมัครในสถานะนี้' : 'ไม่มีผู้สมัครที่ตรงกับตัวกรองนี้'}">ยังไม่มีผู้สมัครในสถานะนี้</p></div>
   <div class="applicant-list">
     <article class="applicant" th:each="a : ${applications}" th:with="s=${a.score() == null ? 0 : a.score()}, lv=${@fmt.level(s)}">
       <div class="ring" th:classappend="${lv}" th:style="${'--p:' + s}" role="img" th:aria-label="${'คะแนนความเหมาะสม ' + #numbers.formatDecimal(s, 1, 1) + '%'}"><strong th:text="${#numbers.formatDecimal(s, 1, 1) + '%'}">0.0%</strong></div>
-      <div class="applicant-info">
-        <h3 th:text="${a.studentName()}">ชื่อนักศึกษา</h3>
+      <div class="applicant-info" th:with="r=${a.screening()}">
+        <h3><span th:text="${a.studentName()}">ชื่อนักศึกษา</span>
+          <span class="screen" th:classappend="${r.overall().cssClass}" th:text="${r.shortLabel()}" th:title="${r.summary()}">ผ่านทุกเกณฑ์</span>
+          <span class="screen shortlist" th:if="${a.shortlisted()}">Shortlist</span></h3>
         <div class="applicant-meta"><span th:text="${(a.major() != null ? a.major() : 'นักศึกษา') + (a.studentId() != null ? ' · ' + a.studentId() : '')}">สาขา</span><span class="level" th:classappend="${lv}" th:text="${@fmt.levelLabel(lv)}">ระดับ</span></div>
+        <!--/* เหตุผลสั้นของเกณฑ์ที่ไม่ผ่าน/ข้อมูลไม่ครบ ดูครบทุกเกณฑ์ได้ที่หน้าผู้สมัครรายคน */-->
+        <ul class="screen-notes" th:if="${not #lists.isEmpty(r.notPassed())}">
+          <li th:each="i : ${r.notPassed()}"><b th:text="${i.criterion().label + ':'}">GPA ขั้นต่ำ:</b> <span th:text="${i.reason()}">GPA 2.40 ต่ำกว่าเกณฑ์ 2.50</span></li>
+        </ul>
         <div class="tags"><span class="tag" th:each="sk : ${a.matchedSkills()}" th:text="${sk}">Java</span></div>
       </div>
       <div class="applicant-side">

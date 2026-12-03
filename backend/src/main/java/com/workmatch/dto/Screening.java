@@ -70,6 +70,29 @@ public final class Screening {
             return items.stream().filter(i -> i.outcome() == Outcome.PASS).count();
         }
 
+        public long failedCount() {
+            return items.stream().filter(i -> i.outcome() == Outcome.FAIL).count();
+        }
+
+        public long incompleteCount() {
+            return items.stream().filter(i -> i.outcome() == Outcome.INCOMPLETE).count();
+        }
+
+        /** ป้ายสั้นข้างชื่อผู้สมัคร เช่น "ผ่านทุกเกณฑ์", "ไม่ผ่าน 1 ข้อ", "ข้อมูลไม่ครบ 2 ข้อ" */
+        public String shortLabel() {
+            return switch (overall) {
+                case PASS -> "ผ่านทุกเกณฑ์";
+                case FAIL -> "ไม่ผ่าน " + failedCount() + " ข้อ";
+                case INCOMPLETE -> "ข้อมูลไม่ครบ " + incompleteCount() + " ข้อ";
+                case NO_CRITERIA -> "ไม่มีเกณฑ์";
+            };
+        }
+
+        /** เกณฑ์ที่ไม่ผ่านหรือข้อมูลไม่ครบ (แสดงเหตุผลสั้นในรายชื่อผู้สมัคร) */
+        public List<CriterionResult> notPassed() {
+            return items.stream().filter(i -> i.outcome() != Outcome.PASS).toList();
+        }
+
         /** สรุปสั้นสำหรับตาราง/CSV เช่น "ไม่ผ่าน (ผ่าน 2 จาก 4 เกณฑ์)" */
         public String summary() {
             if (overall == Outcome.NO_CRITERIA) return overall.getLabel();

@@ -29,7 +29,35 @@
   <div class="right">
     <span class="match-score" th:classappend="${lv}" th:text="${c.score() == null ? 'ยังไม่มีคะแนน' : 'ทักษะตรงกับตำแหน่ง ' + #numbers.formatDecimal(s, 1, 1) + '%'}">ทักษะตรงกับตำแหน่ง 95%</span>
     <span class="status" th:classappend="${c.status().name()}" th:text="${'สถานะ: ' + c.status().label}">สถานะ: รอพิจารณา</span>
+    <a class="screen" style="text-decoration:none" href="#screening" th:classappend="${c.screening().overall().cssClass}" th:text="${'ผลคัดกรอง: ' + c.screening().shortLabel()}">ผลคัดกรอง: ผ่านทุกเกณฑ์</a>
   </div>
+</section>
+
+<!--/* เหตุผลคัดกรองรายเกณฑ์ (A04 รูปที่ 58, UC-33): บริษัทเห็นว่าผ่าน/ไม่ผ่านเพราะอะไร แล้วตัดสินใจเอง
+     ระบบไม่เปลี่ยนสถานะหรือ Shortlist ตามผลนี้ */-->
+<section class="card table-card" id="screening" aria-labelledby="screening-title" th:with="r=${c.screening()}">
+  <div class="card-head">
+    <h2 id="screening-title">ผลคัดกรองตามเกณฑ์ของประกาศ</h2>
+    <span class="screen" th:classappend="${r.overall().cssClass}" th:text="${r.summary()}">ผ่าน (ผ่าน 4 จาก 4 เกณฑ์)</span>
+  </div>
+  <p class="muted" style="margin:0 22px 20px" th:if="${#lists.isEmpty(r.items())}">ประกาศนี้ยังไม่ได้ตั้งเกณฑ์คัดกรอง
+    <a th:href="@{/company/jobs/{id}/criteria(id=${c.jobId()})}">ตั้งเกณฑ์คัดกรอง</a></p>
+  <th:block th:unless="${#lists.isEmpty(r.items())}">
+    <div class="table-wrap">
+      <table class="criteria-table">
+        <thead><tr><th scope="col">เกณฑ์</th><th scope="col">ผล</th><th scope="col">รายละเอียด</th></tr></thead>
+        <tbody>
+          <tr th:each="i : ${r.items()}">
+            <th scope="row" th:text="${i.criterion().label}">GPA ขั้นต่ำ</th>
+            <td><span class="screen" th:classappend="${i.outcome().cssClass}" th:text="${i.outcome().label}">ผ่าน</span></td>
+            <td th:text="${i.reason()}">GPA 3.20 ถึงเกณฑ์ 3.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:12px 22px 18px">ผลนี้ใช้ประกอบการตัดสินใจเท่านั้น ระบบไม่เปลี่ยนสถานะหรือ Shortlist ให้เอง
+      ถ้าคิดว่าระบบอ่านทักษะจากเรซูเม่พลาด ดูไฟล์เรซูเม่ด้านล่างประกอบได้ "ข้อมูลไม่ครบ" หมายถึงผู้สมัครยังไม่ได้กรอกข้อมูลนั้น หรือไม่ได้เปิดเผยให้บริษัท</p>
+  </th:block>
 </section>
 
 <section class="card" aria-labelledby="cover-title">

@@ -49,7 +49,8 @@ public class CompanyController {
     }
 
     @GetMapping("/company/applications")
-    public String applications(@RequestParam(required = false) String status, Model model) {
+    public String applications(@RequestParam(required = false) String status,
+                               @RequestParam(required = false) String screen, Model model) {
         User company = currentUserService.getCurrentUser();
         ApplicationStatus filter = null;
         try {
@@ -57,12 +58,21 @@ public class CompanyController {
         } catch (IllegalArgumentException ignored) {
             // ค่าไม่ถูกต้อง = แสดงทั้งหมด
         }
+        final ApplicationStatus statusFilter = filter;
+        final String screenFilter = ApplicationService.screenFilter(screen);
         var all = applicationService.forCompany(company, null);
+        // ตัวกรองผลคัดกรองนับเฉพาะผู้สมัครในแท็บสถานะที่เลือก
+        var inStatus = all.stream().filter(a -> statusFilter == null || a.status() == statusFilter).toList();
         model.addAttribute("counts", ApplicationService.countByStatus(all));
         model.addAttribute("total", all.size());
-        model.addAttribute("applications", filter == null ? all : applicationService.forCompany(company, filter));
+        model.addAttribute("applications",
+                inStatus.stream().filter(a -> ApplicationService.matchesScreen(a, screenFilter)).toList());
         model.addAttribute("statuses", ApplicationStatus.values());
         model.addAttribute("status", filter == null ? "" : filter.name());
+        model.addAttribute("screen", screenFilter);
+        model.addAttribute("screenFilters", ApplicationService.SCREEN_FILTERS);
+        model.addAttribute("screenCounts", ApplicationService.countByScreening(inStatus));
+        model.addAttribute("statusTotal", inStatus.size());
         return "company/applications";
     }
 

@@ -120,6 +120,15 @@ public class JobController {
         User company = currentUserService.getCurrentUser();
         model.addAttribute("jobs", jobService.listJobs(company));
         model.addAttribute("overview", jobPostingService.overview(company));
+        // Company Overview (A04 รูปที่ 59): ผลคัดกรอง, Shortlist, จำนวนแต่ละสถานะ และผู้ผ่านเกณฑ์ต่อประกาศ
+        List<ApplicantItem> all = applicationService.forCompany(company, null);
+        model.addAttribute("screenFilters", ApplicationService.SCREEN_FILTERS);
+        model.addAttribute("screenCounts", ApplicationService.countByScreening(all));
+        model.addAttribute("statusCounts", ApplicationService.countByStatus(all));
+        model.addAttribute("statuses", ApplicationStatus.values());
+        model.addAttribute("passByJob", all.stream()
+                .filter(a -> ApplicationService.matchesScreen(a, "PASS"))
+                .collect(java.util.stream.Collectors.groupingBy(ApplicantItem::jobId, java.util.stream.Collectors.counting())));
         return "company/jobs";
     }
 
@@ -243,7 +252,8 @@ public class JobController {
     }
 
     @GetMapping("/company/jobs/{id}")
-    public String detail(@PathVariable Long id, @RequestParam(required = false) String tab, Model model,
+    public String detail(@PathVariable Long id, @RequestParam(required = false) String tab,
+                         @RequestParam(required = false) String screen, Model model,
                          HttpServletResponse response) {
         User company = currentUserService.getCurrentUser();
         // getJobDetail ตรวจว่าเป็นประกาศของบริษัทนี้ก่อน แล้วค่อยดึงผู้สมัคร
@@ -262,10 +272,18 @@ public class JobController {
             current = "PENDING"; // ไม่ระบุ หรือแท็บที่ไม่มีแล้ว (เช่นลิงก์เก่า ?tab=RECOMMENDED) -> รอพิจารณา
         }
         final String selected = current;
-        model.addAttribute("applications", applications.stream().filter(a -> a.status().name().equals(selected)).toList());
+        final String screenFilter = ApplicationService.screenFilter(screen);
+        List<ApplicantItem> inTab = applications.stream().filter(a -> a.status().name().equals(selected)).toList();
+        model.addAttribute("applications",
+                inTab.stream().filter(a -> ApplicationService.matchesScreen(a, screenFilter)).toList());
         model.addAttribute("counts", ApplicationService.countByStatus(applications));
         model.addAttribute("statuses", ApplicationStatus.values());
         model.addAttribute("tab", selected);
+        // ตัวกรองผลคัดกรอง (ผ่านทุกเกณฑ์ / ไม่ผ่าน / ข้อมูลไม่ครบ / Shortlist) นับภายในแท็บสถานะที่เลือก
+        model.addAttribute("screen", screenFilter);
+        model.addAttribute("screenFilters", ApplicationService.SCREEN_FILTERS);
+        model.addAttribute("screenCounts", ApplicationService.countByScreening(inTab));
+        model.addAttribute("tabTotal", inTab.size());
         model.addAttribute("jobStatus", jobPostingService.companyJobs(company).stream()
                 .filter(r -> r.id().equals(id)).map(r -> r.status()).findFirst().orElse(JobStatus.OPEN));
         return "company/job-detail";
