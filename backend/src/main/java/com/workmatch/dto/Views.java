@@ -78,7 +78,8 @@ public final class Views {
     /** ผู้สมัครหนึ่งคนในหน้าบริษัท (รูปที่ 45) */
     public record ApplicantItem(Long applicationId, Long jobId, String jobTitle, String studentName,
                                 String studentInitials, String studentId, String major, List<String> matchedSkills,
-                                Double score, LocalDateTime appliedAt, ApplicationStatus status) { }
+                                Double score, LocalDateTime appliedAt, ApplicationStatus status,
+                                boolean shortlisted, Screening.Result screening) { }
 
     /** ทักษะที่ตำแหน่งต้องการ พร้อมบอกว่าผู้สมัครมีหรือไม่ (รูปที่ 46) */
     public record SkillCheck(String name, boolean matched) { }
@@ -89,7 +90,8 @@ public final class Views {
                                   String major, LocalDateTime appliedAt, ApplicationStatus status, String coverLetter,
                                   Double score, List<SkillCheck> skills, List<String> otherSkills, Long resumeFileId,
                                   String resumeFileName, Long resumeFileSize, BigDecimal gpa,
-                                  LocalDate coopStart, LocalDate coopEnd) { }
+                                  LocalDate coopStart, LocalDate coopEnd,
+                                  boolean shortlisted, LocalDateTime shortlistedAt, Screening.Result screening) { }
 
     /** สถิติผู้ดูแลระบบ (รูปที่ 48) */
     public record AdminOverview(long students, long approvedCompanies, long openJobs, long hired, long companies,

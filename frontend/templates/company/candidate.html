@@ -1,9 +1,9 @@
 <!--/*
   ==== Workmatch · Frontend · หน้า company/candidate.html ====
-  หน้าที่: รายละเอียดผู้สมัคร 1 คน + เปลี่ยนสถานะ + ดูเรซูเม่
+  หน้าที่: รายละเอียดผู้สมัคร 1 คน + เปลี่ยนสถานะ + ดูเรซูเม่ + เพิ่ม/นำออกจาก Shortlist
   แสดงโดย: CompanyController (GET /company/applications/{id})
-  ข้อมูลที่ได้รับจาก Controller: c
-  ส่งฟอร์มไปที่: POST /company/applications/{id}/status
+  ข้อมูลที่ได้รับจาก Controller: c (CandidateDetail รวม shortlisted, shortlistedAt, screening = ผลคัดกรองรายเกณฑ์)
+  ส่งฟอร์มไปที่: POST /company/applications/{id}/status, POST /company/applications/{id}/shortlist
   ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
 */-->
 <!DOCTYPE html>
@@ -62,6 +62,22 @@
     <form method="post" th:action="@{/company/applications/{id}/status(id=${c.applicationId()})}" data-confirm="ตั้งสถานะใบสมัครนี้เป็นไม่ผ่านการพิจารณา?"><input type="hidden" name="status" value="REJECTED" /><button type="submit" class="red" th:attr="aria-pressed=${c.status().name() == 'REJECTED'}">ไม่ผ่านการพิจารณา</button></form>
     <form method="post" th:action="@{/company/applications/{id}/status(id=${c.applicationId()})}"><input type="hidden" name="status" value="REVIEWED" /><button type="submit" class="amber" th:attr="aria-pressed=${c.status().name() == 'REVIEWED'}">ตรวจสอบแล้ว</button></form>
     <form method="post" th:action="@{/company/applications/{id}/status(id=${c.applicationId()})}"><input type="hidden" name="status" value="ACCEPTED" /><button type="submit" class="green" th:attr="aria-pressed=${c.status().name() == 'ACCEPTED'}">ผ่านการพิจารณา</button></form>
+  </div>
+</section>
+
+<!--/* Shortlist (A04 UC-34): เพิ่ม/นำออกได้ทุกเมื่อ ไม่ขึ้นกับผลคัดกรองหรือสถานะ */-->
+<section class="card decision" id="shortlist" aria-labelledby="shortlist-title">
+  <div>
+    <h2 id="shortlist-title" style="font-size:1rem;margin:0">Shortlist</h2>
+    <p th:if="${c.shortlisted()}" th:text="${'อยู่ใน Shortlist ตั้งแต่ ' + @fmt.date(c.shortlistedAt())}">อยู่ใน Shortlist</p>
+    <p th:unless="${c.shortlisted()}">ยังไม่อยู่ใน Shortlist นักศึกษาไม่เห็นรายการนี้</p>
+  </div>
+  <div class="actions">
+    <form method="post" th:action="@{/company/applications/{id}/shortlist(id=${c.applicationId()})}">
+      <input type="hidden" name="value" th:value="${!c.shortlisted()}" />
+      <button type="submit" th:class="${c.shortlisted()} ? 'secondary' : ''" th:attr="aria-pressed=${c.shortlisted()}"
+              th:text="${c.shortlisted()} ? 'นำออกจาก Shortlist' : 'เพิ่มเข้า Shortlist'">เพิ่มเข้า Shortlist</button>
+    </form>
   </div>
 </section>
 </main>
