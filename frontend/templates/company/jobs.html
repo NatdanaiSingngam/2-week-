@@ -3,7 +3,7 @@
   หน้าที่: ภาพรวมบริษัท (สถิติ + ประกาศงาน)
   แสดงโดย: JobController (GET /company/jobs)
   ข้อมูลที่ได้รับจาก Controller: overview, displayName, companyVerified,
-      screenFilters, screenCounts, statuses, statusCounts, passByJob (ผลคัดกรอง / สถานะ / ผู้ผ่านเกณฑ์ต่อประกาศ)
+      passByJob, criteriaJobIds (ผู้ผ่านเกณฑ์ต่อประกาศ / ประกาศที่ตั้งเกณฑ์แล้ว)
   ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
 */-->
 <!DOCTYPE html>
@@ -25,24 +25,7 @@
   <div class="stat"><span class="stat-label">ผ่านการพิจารณาแล้ว</span><div class="stat-row"><span class="stat-value green" th:text="${o.hired()}">0</span><span class="stat-note">คน</span></div></div>
 </div>
 
-<!--/* Company Overview (A04 รูปที่ 59): ผลคัดกรองจากเอนจิน + Shortlist + จำนวนผู้สมัครแต่ละสถานะ ทุกประกาศรวมกัน */-->
-<section class="card" aria-labelledby="screen-overview-title" th:if="${o.totalApplications() > 0}">
-  <div class="card-head"><h2 id="screen-overview-title">ผลคัดกรองผู้สมัคร</h2><a class="table-link" th:href="@{/company/applications}">ดูผู้สมัครทั้งหมด</a></div>
-  <div class="stats" style="margin:0 0 6px">
-    <a class="stat" style="text-decoration:none" th:each="f : ${screenFilters}" th:href="@{/company/applications(screen=${f.key})}">
-      <span class="stat-label" th:text="${f.value}">ผ่านทุกเกณฑ์</span>
-      <div class="stat-row"><span class="stat-value" th:classappend="${f.key == 'PASS' ? 'green' : (f.key == 'SHORTLIST' ? 'blue' : '')}" th:text="${screenCounts.get(f.key)}">0</span><span class="stat-note">คน</span></div>
-    </a>
-  </div>
-  <h3 style="font-size:.95rem;margin:16px 0 0">ผู้สมัครแต่ละสถานะ</h3>
-  <div class="stats" style="margin:8px 0 0">
-    <a class="stat" style="text-decoration:none" th:each="s : ${statuses}" th:href="@{/company/applications(status=${s.name()})}">
-      <span class="stat-label" th:text="${s.label}">รอพิจารณา</span>
-      <div class="stat-row"><span class="stat-value" th:text="${statusCounts.get(s)}">0</span><span class="stat-note">คน</span></div>
-    </a>
-  </div>
-  <p class="field-note" style="margin:12px 0 0">ผลคัดกรองคิดจากเกณฑ์ที่ตั้งไว้ในแต่ละประกาศ ประกาศที่ยังไม่ตั้งเกณฑ์จะไม่นับในกลุ่มใด</p>
-</section>
+<!--/* ผลคัดกรองผู้สมัคร (A04 รูปที่ 59) แยกดูที่หน้าตำแหน่งงานแต่ละตำแหน่ง ที่นี่เหลือคอลัมน์ "ผ่านเกณฑ์" ในตารางด้านล่าง */-->
 
 <section class="card empty" th:if="${#lists.isEmpty(o.recentJobs())}">
   <div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M12 11v6M9 14h6"/></svg></div>
@@ -61,7 +44,8 @@
           <td><strong th:text="${r.title()}">Software Engineer (Intern)</strong></td>
           <td th:text="${@fmt.date(r.createdAt())}">15 ส.ค. 2569</td>
           <td class="num" th:text="${r.applicationCount() + ' คน'}">8 คน</td>
-          <td class="num" th:text="${(passByJob.get(r.id()) == null ? 0 : passByJob.get(r.id())) + ' คน'}">3 คน</td>
+          <td class="num" th:if="${criteriaJobIds.contains(r.id())}" th:text="${(passByJob.get(r.id()) == null ? 0 : passByJob.get(r.id())) + ' คน'}">3 คน</td>
+          <td class="num muted" th:unless="${criteriaJobIds.contains(r.id())}" title="ประกาศนี้ยังไม่ได้ตั้งเกณฑ์คัดกรอง หรือยังไม่มีผู้สมัคร">–</td>
           <td><span class="status" th:classappend="${r.status().name()}" th:text="${r.status().label}">เปิดรับสมัคร</span></td>
           <td style="text-align:right"><a class="table-link" th:href="@{/company/jobs/{id}(id=${r.id()})}">ดูผู้สมัคร<span class="visually-hidden" th:text="${' ตำแหน่ง ' + r.title()}"></span></a></td>
         </tr>

@@ -3,7 +3,8 @@
   หน้าที่: รายละเอียดประกาศงาน + ผู้สมัครแยกตามสถานะ + ดาวน์โหลด CSV
   แสดงโดย: JobController (GET /company/jobs/{id})
   ข้อมูลที่ได้รับจาก Controller: job, jobStatus, statuses, tab, applications, counts,
-      screen, screenFilters, screenCounts, tabTotal (ตัวกรองผลคัดกรอง, ป้ายผลคัดกรองมาจาก a.screening())
+      screen, screenFilters, screenCounts, tabTotal (ตัวกรองผลคัดกรอง, ป้ายผลคัดกรองมาจาก a.screening()),
+      jobScreenCounts, jobTotal, criteria (สรุปผลคัดกรองทั้งตำแหน่ง + เกณฑ์ที่ตั้งไว้)
   ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
 */-->
 <!DOCTYPE html>
@@ -29,16 +30,38 @@
   <div class="actions"><a class="button secondary sm" th:href="@{/company/jobs/{id}/edit(id=${job.id})}">แก้ไขประกาศ</a><a class="button secondary sm" th:href="@{/company/jobs/{id}/applicants.csv(id=${job.id})}">ส่งออกข้อมูล (CSV)</a></div>
 </div>
 
+<!--/* ผลคัดกรองของตำแหน่งนี้ (A04 รูปที่ 59) นับผู้สมัครทุกสถานะ + เกณฑ์ที่ตั้งไว้ ยังไม่ตั้งเกณฑ์ = ชวนไปตั้ง แทนตัวเลข 0 */-->
+<section class="card screen-overview" aria-labelledby="screen-title" th:with="c=${criteria}">
+  <div class="card-head"><h2 id="screen-title" th:text="${'ผลคัดกรองผู้สมัคร (' + jobTotal + ' คน)'}">ผลคัดกรองผู้สมัคร</h2>
+    <a class="table-link" th:unless="${c.isEmpty()}" th:href="${'/company/jobs/' + job.id + '/edit#criteria'}">แก้ไขเกณฑ์</a></div>
+  <th:block th:unless="${c.isEmpty()}">
+    <ul class="screen-strip">
+      <li th:each="f : ${screenFilters}"><div th:classappend="${'k-' + f.key}">
+        <span class="screen-count" th:text="${jobScreenCounts.get(f.key)}">0</span><span class="screen-label" th:text="${f.value}">ผ่านทุกเกณฑ์</span></div></li>
+    </ul>
+    <ul class="criteria-line">
+      <li th:if="${c.minMatchScore() != null}"><b>คะแนนขั้นต่ำ</b> <span th:text="${c.minMatchScore().stripTrailingZeros().toPlainString() + '%'}">50%</span></li>
+      <li th:if="${c.minGpa() != null}"><b>GPA ขั้นต่ำ</b> <span th:text="${c.minGpa()}">2.50</span></li>
+      <li th:if="${c.requiredMajorText() != null}"><b>สาขาที่รับ</b> <span th:text="${c.requiredMajorText()}">วิทยาการคอมพิวเตอร์</span></li>
+      <li th:if="${c.hasCoopPeriod()}"><b>ช่วงฝึกสหกิจ</b> <span th:text="${@fmt.date(c.coopStart()) + ' – ' + @fmt.date(c.coopEnd())}">1 มิ.ย. 2570 – 30 ก.ย. 2570</span></li>
+      <li th:unless="${#lists.isEmpty(c.requiredSkills())}"><b>ทักษะที่ต้องมี</b> <span th:text="${#strings.listJoin(c.requiredSkills(), ', ')}">Python, SQL</span></li>
+    </ul>
+  </th:block>
+  <div class="screen-empty" th:if="${c.isEmpty()}">
+    <p><strong>ยังไม่ได้ตั้งเกณฑ์คัดกรองสำหรับตำแหน่งนี้</strong><br/>ตั้ง GPA สาขา หรือทักษะที่ต้องมี แล้วระบบจะบอกให้ว่าผู้สมัครคนไหนผ่านเกณฑ์</p>
+    <a class="button secondary" th:href="${'/company/jobs/' + job.id + '/edit#criteria'}">ตั้งเกณฑ์คัดกรอง</a>
+  </div>
+</section>
+
 <nav class="tabs" aria-label="สถานะผู้สมัคร">
   <a th:each="s : ${statuses}" th:href="@{/company/jobs/{id}(id=${job.id},tab=${s.name()},screen=${screen})}" th:attr="aria-current=${tab == s.name()} ? 'page'" th:text="${s.label + ' (' + counts.get(s) + ')'}">รอพิจารณา (3)</a>
 </nav>
 
 <!--/* ตัวกรองผลคัดกรอง (A04 รูปที่ 57): นับเฉพาะผู้สมัครในแท็บสถานะที่เลือก ใช้คู่กับแท็บได้ */-->
-<nav class="filter-chips" aria-label="กรองตามผลคัดกรอง">
+<nav class="filter-chips" aria-label="กรองตามผลคัดกรอง" th:unless="${criteria.isEmpty()}">
   <span class="label">ผลคัดกรอง:</span>
   <a th:href="@{/company/jobs/{id}(id=${job.id},tab=${tab})}" th:attr="aria-current=${screen == ''} ? 'page'" th:text="${'ทั้งหมด (' + tabTotal + ')'}">ทั้งหมด</a>
   <a th:each="f : ${screenFilters}" th:href="@{/company/jobs/{id}(id=${job.id},tab=${tab},screen=${f.key})}" th:attr="aria-current=${screen == f.key} ? 'page'" th:text="${f.value + ' (' + screenCounts.get(f.key) + ')'}">ผ่านทุกเกณฑ์ (0)</a>
-  <a class="table-link" th:href="@{/company/jobs/{id}/criteria(id=${job.id})}">ตั้งเกณฑ์คัดกรอง</a>
 </nav>
 
 <details class="card job-info" style="margin-bottom:16px">

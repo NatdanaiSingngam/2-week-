@@ -50,7 +50,10 @@
       <h2 id="criteria-title" class="form-section-title">เกณฑ์คัดกรองผู้สมัคร</h2>
       <p class="field-note" style="margin-top:0">เว้นว่างข้อที่ไม่ใช้ นักศึกษาจะเห็นเกณฑ์นี้ในหน้ารายละเอียดงานก่อนสมัคร</p>
       <div class="form-grid">
+        <div class="field"><label for="minMatchScore">คะแนนความสอดคล้องขั้นต่ำ (%)</label><input id="minMatchScore" name="minMatchScore" type="number" min="0" max="100" step="0.01" placeholder="เช่น 50" th:value="${c.minMatchScore()}" aria-describedby="minMatchScore-note" /><p id="minMatchScore-note" class="field-note">คะแนนที่ระบบจับคู่ทักษะในเรซูเม่กับประกาศนี้</p></div>
         <div class="field"><label for="minGpa">GPA ขั้นต่ำ</label><input id="minGpa" name="minGpa" type="number" min="0" max="4" step="0.01" placeholder="เช่น 2.50" th:value="${c.minGpa()}" /></div>
+        <div class="field"><label for="coopStart">ช่วงฝึกสหกิจ: เริ่ม</label><input id="coopStart" name="coopStart" type="date" th:value="${c.coopStart()}" /></div>
+        <div class="field"><label for="coopEnd">ถึง</label><input id="coopEnd" name="coopEnd" type="date" th:value="${c.coopEnd()}" aria-describedby="coop-note" /><p id="coop-note" class="field-note">นักศึกษาต้องฝึกได้ครบทั้งช่วงนี้ เว้นว่างทั้งคู่ถ้าไม่จำกัด</p></div>
         <fieldset class="field span-2 major-picker">
           <legend>สาขาวิชาที่รับ <span class="field-note" style="font-weight:400">เลือกได้หลายสาขา ไม่เลือกเลย = รับทุกสาขา</span></legend>
           <div class="skill-toggles major-toggles"><label class="skill-toggle" th:each="m : ${majors}"><input type="checkbox" name="requiredMajor" th:value="${m}" th:checked="${c.requiredMajors() != null and c.requiredMajors().contains(m)}" /><span th:text="${m}">วิทยาการคอมพิวเตอร์</span></label></div>

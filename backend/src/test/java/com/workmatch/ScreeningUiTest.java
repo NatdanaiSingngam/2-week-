@@ -178,21 +178,30 @@ class ScreeningUiTest {
         shortlist("passer@test.com");
         setStatus("failer@test.com", ApplicationStatus.REJECTED);
 
-        var result = mvc.perform(get("/company/jobs").with(company)).andExpect(status().isOk()).andReturn();
+        // หน้าหลัก: ไม่มีสรุปผลคัดกรองรวมแล้ว เหลือคอลัมน์ "ผ่านเกณฑ์" ต่อประกาศ
+        var home = mvc.perform(get("/company/jobs").with(company)).andExpect(status().isOk()).andReturn();
+        Map<String, Object> homeModel = home.getModelAndView().getModel();
+        assertThat((Map<Long, Long>) homeModel.get("passByJob")).containsEntry(jobId, 1L);
+        assertThat((java.util.Set<Long>) homeModel.get("criteriaJobIds")).contains(jobId);
+        assertThat(home.getResponse().getContentAsString()).contains("ผ่านเกณฑ์").doesNotContain("screen-strip");
+
+        // หน้าตำแหน่งงาน: สรุปผลคัดกรองของตำแหน่งนี้ นับทุกสถานะ (failer ถูกปฏิเสธแล้วก็ยังนับ) ตรงกับฐานข้อมูล
+        var result = mvc.perform(get("/company/jobs/" + jobId).with(company)).andExpect(status().isOk()).andReturn();
         Map<String, Object> model = result.getModelAndView().getModel();
-        Map<String, Long> screen = (Map<String, Long>) model.get("screenCounts");
+        Map<String, Long> screen = (Map<String, Long>) model.get("jobScreenCounts");
         assertThat(screen).containsEntry("PASS", 1L).containsEntry("FAIL", 1L)
                 .containsEntry("INCOMPLETE", 1L).containsEntry("SHORTLIST", 1L);
-        Map<ApplicationStatus, Long> st = (Map<ApplicationStatus, Long>) model.get("statusCounts");
-        assertThat(st).containsEntry(ApplicationStatus.PENDING, applications.findAll().stream()
-                .filter(a -> a.getStatus() == ApplicationStatus.PENDING).count())
-                .containsEntry(ApplicationStatus.REJECTED, 1L);
-        assertThat((Map<Long, Long>) model.get("passByJob")).containsEntry(jobId, 1L);
-
+        assertThat(model.get("jobTotal")).isEqualTo((int) applications.findAll().stream()
+                .filter(a -> a.getJob().getId().equals(jobId)).count());
         String html = result.getResponse().getContentAsString();
-        assertThat(html).contains("ผลคัดกรองผู้สมัคร").contains("ผู้สมัครแต่ละสถานะ")
-                .contains("href=\"/company/applications?screen=PASS\"")
-                .contains("ผ่านเกณฑ์");
+        assertThat(html).contains("ผลคัดกรองผู้สมัคร").contains("screen-strip").contains("criteria-line")
+                .contains("GPA ขั้นต่ำ").contains("แก้ไขเกณฑ์");
+
+        // ตำแหน่งที่ยังไม่ตั้งเกณฑ์: ไม่มีตัวเลข มีปุ่มไปตั้งเกณฑ์ในหน้าแก้ไขประกาศ
+        Long other = createJob("Data Intern", "Python");
+        String plain = page("/company/jobs/" + other);
+        assertThat(plain).contains("ยังไม่ได้ตั้งเกณฑ์คัดกรองสำหรับตำแหน่งนี้").doesNotContain("class=\"screen-strip\"")
+                .contains("/company/jobs/" + other + "/edit#criteria");
     }
 
     // ---------- ตัวช่วย ----------

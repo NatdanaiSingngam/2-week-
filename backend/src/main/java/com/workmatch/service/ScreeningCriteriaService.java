@@ -2,8 +2,7 @@
  * ==== Workmatch · Backend · Service (ตรรกะหลักของระบบ) ====
  * ไฟล์: backend/src/main/java/com/workmatch/service/ScreeningCriteriaService.java
  * หน้าที่: กำหนด/อ่านเกณฑ์คัดกรองผู้สมัครของประกาศงาน (A04 UC-32, 1.4.2.3.3, ตาราง 47 และ 52)
- *          เกณฑ์ 4 ข้อ: Minimum Match Score, Required Skills, Minimum GPA, Major
- *          (ตัดเกณฑ์ Coop Availability Period ออกแล้ว เพราะโปรไฟล์นิสิตไม่มีช่องวันสหกิจ)
+ *          เกณฑ์ 5 ข้อ: Minimum Match Score, Required Skills, Minimum GPA, Major, Coop Availability Period
  * ถูกเรียกโดย: JobController (ฟอร์มเกณฑ์ของบริษัท), JobPostingService (หน้ารายละเอียดงานของนิสิต)
  * เรียกใช้: JobRepository, JobSkillRepository, JobScreeningCriteriaRepository, Majors
  */
@@ -21,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -35,18 +35,25 @@ public class ScreeningCriteriaService {
 
     /** ค่าที่ผู้ใช้กรอกในฟอร์ม (ข้อความดิบ ยังไม่ตรวจ) ช่องว่าง = ไม่ใช้เกณฑ์ข้อนั้น */
     public record CriteriaInput(String minMatchScore, String minGpa, List<String> requiredMajors,
-                                List<String> requiredSkills) {
+                                String coopStart, String coopEnd, List<String> requiredSkills) {
         public static CriteriaInput empty() {
-            return new CriteriaInput("", "", List.of(), List.of());
+            return new CriteriaInput("", "", List.of(), "", "", List.of());
         }
     }
 
     /** เกณฑ์ที่บันทึกแล้ว + ทักษะทั้งหมดของประกาศ (ให้ติ๊กบังคับ) */
     public record CriteriaView(Long jobId, String jobTitle, BigDecimal minMatchScore, BigDecimal minGpa,
-                               List<String> requiredMajors, List<String> jobSkills, List<String> requiredSkills) {
+                               List<String> requiredMajors, LocalDate coopStart, LocalDate coopEnd,
+                               List<String> jobSkills, List<String> requiredSkills) {
         /** ยังไม่ได้ตั้งเกณฑ์ข้อใดเลย (รวมทักษะบังคับ) */
         public boolean isEmpty() {
-            return minMatchScore == null && minGpa == null && requiredMajors.isEmpty() && requiredSkills.isEmpty();
+            return minMatchScore == null && minGpa == null && requiredMajors.isEmpty() && coopStart == null
+                    && requiredSkills.isEmpty();
+        }
+
+        /** ตั้งช่วงฝึกสหกิจไว้หรือไม่ (บันทึกคู่กันเสมอ) */
+        public boolean hasCoopPeriod() {
+            return coopStart != null && coopEnd != null;
         }
 
         /** สาขาที่รับสำหรับแสดงผล เช่น "วิทยาการคอมพิวเตอร์, วิศวกรรมซอฟต์แวร์" (ว่าง = null) */
@@ -57,7 +64,8 @@ public class ScreeningCriteriaService {
         /** ค่าตั้งต้นของฟอร์ม */
         public CriteriaInput toInput() {
             return new CriteriaInput(minMatchScore == null ? "" : minMatchScore.stripTrailingZeros().toPlainString(),
-                    minGpa == null ? "" : minGpa.toPlainString(), requiredMajors, requiredSkills);
+                    minGpa == null ? "" : minGpa.toPlainString(), requiredMajors,
+                    coopStart == null ? "" : coopStart.toString(), coopEnd == null ? "" : coopEnd.toString(), requiredSkills);
         }
     }
 
@@ -102,6 +110,15 @@ public class ScreeningCriteriaService {
             majors.add(v);
         }
         majors.sort(java.util.Comparator.comparingInt(Majors.ALL::indexOf));
+        // ช่วงฝึกสหกิจที่ต้องการ: ตั้งทั้งวันเริ่มและวันสิ้นสุด หรือเว้นว่างทั้งคู่ วันสิ้นสุดต้องหลังวันเริ่ม
+        LocalDate coopStart = ProfileService.parseDate(in.coopStart(), "วันเริ่มฝึกสหกิจ");
+        LocalDate coopEnd = ProfileService.parseDate(in.coopEnd(), "วันสิ้นสุดฝึกสหกิจ");
+        if ((coopStart == null) != (coopEnd == null)) {
+            throw new IllegalArgumentException("กรุณากรอกช่วงฝึกสหกิจให้ครบทั้งวันเริ่มและวันสิ้นสุด หรือเว้นว่างทั้งคู่");
+        }
+        if (coopStart != null && !coopEnd.isAfter(coopStart)) {
+            throw new IllegalArgumentException("วันสิ้นสุดฝึกสหกิจต้องอยู่หลังวันเริ่ม");
+        }
 
         List<JobSkill> skills = jobSkills.findByJobId(job.getId());
         Set<String> names = new HashSet<>();
@@ -119,6 +136,8 @@ public class ScreeningCriteriaService {
         c.setMinMatchScore(score);
         c.setMinGpa(gpa);
         c.setRequiredMajors(majors);
+        c.setCoopStart(coopStart);
+        c.setCoopEnd(coopEnd);
         criteria.save(c);
         for (JobSkill s : skills) s.setRequired(required.contains(s.getSkillName()));
         jobSkills.saveAll(skills);
@@ -131,6 +150,8 @@ public class ScreeningCriteriaService {
                 c.map(JobScreeningCriteria::getMinMatchScore).orElse(null),
                 c.map(JobScreeningCriteria::getMinGpa).orElse(null),
                 c.map(JobScreeningCriteria::getRequiredMajors).orElse(List.of()),
+                c.map(JobScreeningCriteria::getCoopStart).orElse(null),
+                c.map(JobScreeningCriteria::getCoopEnd).orElse(null),
                 skills.stream().map(JobSkill::getSkillName).toList(),
                 skills.stream().filter(JobSkill::isRequired).map(JobSkill::getSkillName).toList());
     }

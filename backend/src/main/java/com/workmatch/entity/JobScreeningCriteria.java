@@ -48,6 +48,13 @@ public class JobScreeningCriteria {
     @Column(name = "required_major", length = 1000)
     private String requiredMajor;
 
+    /** ช่วงฝึกสหกิจที่บริษัทต้องการ (ตั้งคู่กันหรือเว้นว่างทั้งคู่) นักศึกษาต้องว่างครอบคลุมทั้งช่วง */
+    @Column(name = "available_start_date")
+    private java.time.LocalDate coopStart;
+
+    @Column(name = "available_end_date")
+    private java.time.LocalDate coopEnd;
+
     public Long getId() { return id; }
     public Job getJob() { return job; }
     public void setJob(Job job) { this.job = job; }
@@ -55,6 +62,10 @@ public class JobScreeningCriteria {
     public void setMinMatchScore(BigDecimal minMatchScore) { this.minMatchScore = minMatchScore; }
     public BigDecimal getMinGpa() { return minGpa; }
     public void setMinGpa(BigDecimal minGpa) { this.minGpa = minGpa; }
+    public java.time.LocalDate getCoopStart() { return coopStart; }
+    public void setCoopStart(java.time.LocalDate coopStart) { this.coopStart = coopStart; }
+    public java.time.LocalDate getCoopEnd() { return coopEnd; }
+    public void setCoopEnd(java.time.LocalDate coopEnd) { this.coopEnd = coopEnd; }
     public String getRequiredMajor() { return requiredMajor; }
     public void setRequiredMajor(String requiredMajor) { this.requiredMajor = requiredMajor; }
 
@@ -70,6 +81,6 @@ public class JobScreeningCriteria {
 
     /** ยังไม่ได้ตั้งเกณฑ์ข้อใดเลย */
     public boolean isEmpty() {
-        return minMatchScore == null && minGpa == null && requiredMajor == null;
+        return minMatchScore == null && minGpa == null && requiredMajor == null && coopStart == null && coopEnd == null;
     }
 }

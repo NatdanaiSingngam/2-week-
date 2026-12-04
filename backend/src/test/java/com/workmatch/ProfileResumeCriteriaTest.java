@@ -325,7 +325,7 @@ class ProfileResumeCriteriaTest {
 
         // หน้าแก้ไขแสดงเกณฑ์เดิมในส่วนเกณฑ์คัดกรอง
         String form = mvc.perform(get("/company/jobs/" + jobId + "/edit").with(co)).andReturn().getResponse().getContentAsString();
-        assertThat(form).contains("id=\"criteria\"").contains("value=\"2.50\"").doesNotContain("name=\"minMatchScore\"")
+        assertThat(form).contains("id=\"criteria\"").contains("value=\"2.50\"").contains("name=\"minMatchScore\"").contains("name=\"coopStart\"").contains("name=\"coopEnd\"")
                 .contains("name=\"requiredSkills\" value=\"Java\"").contains("data-important-note");
 
         // เกณฑ์ผิด = ไม่บันทึกทั้งประกาศและเกณฑ์ (ชื่อตำแหน่งยังเป็นค่าเดิม)

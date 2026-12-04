@@ -91,10 +91,12 @@ public class JobController {
                                @RequestParam(required = false) String minMatchScore,
                                @RequestParam(required = false) String minGpa,
                                @RequestParam(name = "requiredMajor", required = false) List<String> requiredMajor,
-                               @RequestParam(name = "requiredSkills", required = false) List<String> requiredSkills,
+                               @RequestParam(required = false) String coopStart,
+                         @RequestParam(required = false) String coopEnd,
+                         @RequestParam(name = "requiredSkills", required = false) List<String> requiredSkills,
                                Model model, RedirectAttributes redirect) {
         User company = currentUserService.getCurrentUser();
-        CriteriaInput input = new CriteriaInput(minMatchScore, minGpa, requiredMajor == null ? List.of() : requiredMajor,
+        CriteriaInput input = new CriteriaInput(minMatchScore, minGpa, requiredMajor == null ? List.of() : requiredMajor, coopStart, coopEnd,
                 requiredSkills == null ? List.of() : requiredSkills);
         try {
             screening.save(company, id, input);
@@ -120,15 +122,15 @@ public class JobController {
         User company = currentUserService.getCurrentUser();
         model.addAttribute("jobs", jobService.listJobs(company));
         model.addAttribute("overview", jobPostingService.overview(company));
-        // Company Overview (A04 รูปที่ 59): ผลคัดกรอง, Shortlist, จำนวนแต่ละสถานะ และผู้ผ่านเกณฑ์ต่อประกาศ
+        // ผลคัดกรองแยกดูที่หน้าตำแหน่งงานแต่ละตำแหน่ง (GET /company/jobs/{id}) หน้าหลักเหลือแค่คอลัมน์ "ผ่านเกณฑ์" ต่อประกาศ
         List<ApplicantItem> all = applicationService.forCompany(company, null);
-        model.addAttribute("screenFilters", ApplicationService.SCREEN_FILTERS);
-        model.addAttribute("screenCounts", ApplicationService.countByScreening(all));
-        model.addAttribute("statusCounts", ApplicationService.countByStatus(all));
-        model.addAttribute("statuses", ApplicationStatus.values());
         model.addAttribute("passByJob", all.stream()
                 .filter(a -> ApplicationService.matchesScreen(a, "PASS"))
                 .collect(java.util.stream.Collectors.groupingBy(ApplicantItem::jobId, java.util.stream.Collectors.counting())));
+        // ประกาศที่ตั้งเกณฑ์แล้ว (ดูจากผู้สมัครที่ได้ผลคัดกรองจริง) ใช้แยก "ยังไม่ตั้งเกณฑ์" ออกจาก "ผ่าน 0 คน"
+        model.addAttribute("criteriaJobIds", all.stream()
+                .filter(a -> a.screening().overall() != com.workmatch.dto.Screening.Outcome.NO_CRITERIA)
+                .map(ApplicantItem::jobId).collect(java.util.stream.Collectors.toSet()));
         return "company/jobs";
     }
 
@@ -160,6 +162,8 @@ public class JobController {
                          @RequestParam(required = false) String minMatchScore,
                          @RequestParam(required = false) String minGpa,
                          @RequestParam(name = "requiredMajor", required = false) List<String> requiredMajor,
+                         @RequestParam(required = false) String coopStart,
+                         @RequestParam(required = false) String coopEnd,
                          @RequestParam(name = "requiredSkills", required = false) List<String> requiredSkills,
                          @RequestParam(defaultValue = "false") boolean criteriaIncluded,
                          Model model, RedirectAttributes redirect) {
@@ -167,7 +171,7 @@ public class JobController {
         JobInput input = new JobInput(title, description, compensation, workSchedule, accommodation, transport,
                 skills == null ? List.of() : skills, "draft".equals(action),
                 location, workMode, openings, deadline, skillsEdited);
-        CriteriaInput crit = new CriteriaInput(minMatchScore, minGpa, requiredMajor == null ? List.of() : requiredMajor,
+        CriteriaInput crit = new CriteriaInput(minMatchScore, minGpa, requiredMajor == null ? List.of() : requiredMajor, coopStart, coopEnd,
                 requiredSkills == null ? List.of() : requiredSkills);
         Long id;
         try {
@@ -217,13 +221,15 @@ public class JobController {
                          @RequestParam(required = false) String minMatchScore,
                          @RequestParam(required = false) String minGpa,
                          @RequestParam(name = "requiredMajor", required = false) List<String> requiredMajor,
+                         @RequestParam(required = false) String coopStart,
+                         @RequestParam(required = false) String coopEnd,
                          @RequestParam(name = "requiredSkills", required = false) List<String> requiredSkills,
                          @RequestParam(defaultValue = "false") boolean criteriaIncluded,
                          Model model, RedirectAttributes redirect) {
         JobInput input = new JobInput(title, description, compensation, workSchedule, accommodation, transport,
                 skills == null ? List.of() : skills, "draft".equals(action),
                 location, workMode, openings, deadline, skillsEdited);
-        CriteriaInput crit = new CriteriaInput(minMatchScore, minGpa, requiredMajor == null ? List.of() : requiredMajor,
+        CriteriaInput crit = new CriteriaInput(minMatchScore, minGpa, requiredMajor == null ? List.of() : requiredMajor, coopStart, coopEnd,
                 requiredSkills == null ? List.of() : requiredSkills);
         try {
             jobPostingService.update(currentUserService.getCurrentUser(), id, input, criteriaIncluded ? crit : null);
@@ -284,6 +290,10 @@ public class JobController {
         model.addAttribute("screenFilters", ApplicationService.SCREEN_FILTERS);
         model.addAttribute("screenCounts", ApplicationService.countByScreening(inTab));
         model.addAttribute("tabTotal", inTab.size());
+        // ผลคัดกรองของตำแหน่งนี้ (ทุกสถานะรวมกัน) + เกณฑ์ที่ตั้งไว้ แสดงเป็นสรุปบนหัวหน้า
+        model.addAttribute("jobScreenCounts", ApplicationService.countByScreening(applications));
+        model.addAttribute("jobTotal", applications.size());
+        model.addAttribute("criteria", screening.forCompany(company, id));
         model.addAttribute("jobStatus", jobPostingService.companyJobs(company).stream()
                 .filter(r -> r.id().equals(id)).map(r -> r.status()).findFirst().orElse(JobStatus.OPEN));
         return "company/job-detail";

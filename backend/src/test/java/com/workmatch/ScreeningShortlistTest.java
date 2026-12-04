@@ -31,6 +31,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -158,6 +159,54 @@ class ScreeningShortlistTest {
         // "ไม่ผ่าน" สำคัญกว่า "ข้อมูลไม่ครบ": ขาดทักษะบังคับ + ไม่ได้กรอก GPA = ไม่ผ่าน
         User mixed = student("mixed@test.com", "Java Docker", null, false, CS);
         assertThat(screening.evaluate(job, mixed).overall()).isEqualTo(Outcome.FAIL);
+    }
+
+    @Test
+    void coopPeriodMustCoverCompanyPeriodAndBothDatesAreRequired() throws Exception {
+        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        Long jobId = createJob("Backend Intern", "Java SQL");
+        var co = user("a@co.com").roles("COMPANY");
+        // กรอกวันเดียว หรือวันสิ้นสุดก่อนวันเริ่ม = ไม่บันทึก
+        mvc.perform(post("/company/jobs/" + jobId + "/criteria").with(csrf()).with(co).param("coopStart", "2027-06-01"))
+                .andExpect(status().isOk()).andExpect(model().attribute("error",
+                        "กรุณากรอกช่วงฝึกสหกิจให้ครบทั้งวันเริ่มและวันสิ้นสุด หรือเว้นว่างทั้งคู่"));
+        mvc.perform(post("/company/jobs/" + jobId + "/criteria").with(csrf()).with(co)
+                        .param("coopStart", "2027-09-30").param("coopEnd", "2027-06-01"))
+                .andExpect(model().attribute("error", "วันสิ้นสุดฝึกสหกิจต้องอยู่หลังวันเริ่ม"));
+        mvc.perform(post("/company/jobs/" + jobId + "/criteria").with(csrf()).with(co)
+                        .param("coopStart", "2027-06-01").param("coopEnd", "2027-09-30"))
+                .andExpect(redirectedUrl("/company/jobs/" + jobId + "/criteria"));
+
+        User cover = coopStudent("cover@test.com", LocalDate.of(2027, 5, 15), LocalDate.of(2027, 10, 15));
+        User exact = coopStudent("exact@test.com", LocalDate.of(2027, 6, 1), LocalDate.of(2027, 9, 30));
+        User late = coopStudent("late@test.com", LocalDate.of(2027, 7, 1), LocalDate.of(2027, 10, 31));
+        User none = student("none@test.com", "Java", null, false, null);
+        Job job = jobs.findById(jobId).orElseThrow();
+
+        Result r = screening.evaluate(job, cover);
+        assertThat(r.items()).extracting(CriterionResult::criterion).containsExactly(Criterion.COOP_PERIOD);
+        assertThat(r.overall()).isEqualTo(Outcome.PASS);
+        assertThat(reasons(r).get(Criterion.COOP_PERIOD)).contains("ครอบคลุมช่วง");
+        assertThat(screening.evaluate(job, exact).overall()).isEqualTo(Outcome.PASS);
+        r = screening.evaluate(job, late);
+        assertThat(r.overall()).isEqualTo(Outcome.FAIL);
+        assertThat(reasons(r).get(Criterion.COOP_PERIOD)).contains("ไม่ครอบคลุมช่วง");
+        r = screening.evaluate(job, none);
+        assertThat(r.overall()).isEqualTo(Outcome.INCOMPLETE);
+        assertThat(reasons(r).get(Criterion.COOP_PERIOD)).contains("ยังไม่ได้กรอกช่วงที่ฝึกสหกิจได้");
+
+        // นักศึกษาเห็นช่วงฝึกสหกิจในหน้ารายละเอียดงานก่อนสมัคร
+        assertThat(mvc.perform(get("/student/jobs/" + jobId).with(user("none@test.com").roles("STUDENT")))
+                .andReturn().getResponse().getContentAsString()).contains("ช่วงฝึกสหกิจ");
+    }
+
+    private User coopStudent(String email, LocalDate from, LocalDate to) throws Exception {
+        User u = student(email, "Java", null, false, null);
+        StudentProfile p = studentProfiles.findByUserId(u.getId()).orElseThrow();
+        p.setCoopStart(from);
+        p.setCoopEnd(to);
+        studentProfiles.save(p);
+        return u;
     }
 
     @Test

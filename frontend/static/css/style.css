@@ -726,3 +726,21 @@ fieldset[data-skill-picker] .extract-row{margin:0 0 8px}
 .major-picker{border:0;padding:0;margin:0}
 .major-picker legend{font-weight:600;margin-bottom:6px;padding:0}
 .major-toggles{max-height:none;background:transparent;border:0;padding:0}
+
+/* หน้าตำแหน่งงาน: สรุปผลคัดกรองของตำแหน่งเป็นแถบเดียว (ตัวเลข + ชื่อกลุ่ม) และเกณฑ์ที่ตั้งไว้ */
+.screen-strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.screen-strip li+li{border-left:1px solid var(--line)}
+.screen-strip li>div{display:flex;align-items:baseline;gap:10px;padding:14px 18px;text-decoration:none;color:var(--text)}
+.screen-count{font-size:1.6rem;font-weight:700;line-height:1}
+.screen-label{font-size:.92rem;color:var(--muted)}
+.screen-strip .k-PASS .screen-count{color:var(--ok)}
+.screen-strip .k-FAIL .screen-count{color:var(--bad)}
+.screen-strip .k-INCOMPLETE .screen-count{color:var(--warn)}
+.screen-strip .k-SHORTLIST .screen-count{color:var(--plum)}
+.screen-empty{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 18px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--neutral-soft)}
+.screen-empty p{margin:0;color:var(--muted);line-height:1.6}
+.screen-empty strong{color:var(--heading)}
+@media (max-width:760px){.screen-strip{grid-template-columns:repeat(2,1fr)}.screen-strip li:nth-child(3){border-left:0}.screen-strip li:nth-child(n+3){border-top:1px solid var(--line)}}
+.screen-overview{margin-bottom:16px}
+.criteria-line{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.9rem;color:var(--text)}
+.criteria-line b{font-weight:600;color:var(--muted);margin-right:4px}

@@ -38,7 +38,8 @@ public final class Screening {
         MIN_MATCH_SCORE("คะแนนความสอดคล้องขั้นต่ำ"),
         REQUIRED_SKILLS("ทักษะบังคับ"),
         MIN_GPA("GPA ขั้นต่ำ"),
-        MAJOR("สาขาวิชาที่รับ");
+        MAJOR("สาขาวิชาที่รับ"),
+        COOP_PERIOD("ช่วงฝึกสหกิจ");
 
         private final String label;
 

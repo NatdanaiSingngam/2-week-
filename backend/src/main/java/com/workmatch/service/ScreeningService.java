@@ -33,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -89,11 +90,36 @@ public class ScreeningService {
         if (minGpa != null) items.add(gpa(profile, minGpa));
         List<String> majors = c.map(JobScreeningCriteria::getRequiredMajors).orElse(List.of());
         if (!majors.isEmpty()) items.add(major(profile, majors));
+        LocalDate needFrom = c.map(JobScreeningCriteria::getCoopStart).orElse(null);
+        LocalDate needTo = c.map(JobScreeningCriteria::getCoopEnd).orElse(null);
+        if (needFrom != null && needTo != null) items.add(coopPeriod(profile, needFrom, needTo));
 
         return Result.of(items);
     }
 
     // ---------- เกณฑ์แต่ละข้อ ----------
+
+    private static final java.time.format.DateTimeFormatter TH_DATE =
+            java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.forLanguageTag("th-TH"));
+
+    private static String thai(LocalDate d) {
+        return TH_DATE.format(java.time.chrono.ThaiBuddhistDate.from(d));
+    }
+
+    /** ช่วงฝึกสหกิจ: ช่วงที่นักศึกษาว่างต้องครอบคลุมช่วงที่บริษัทต้องการทั้งหมด ไม่ได้กรอกวัน = ข้อมูลไม่ครบ */
+    private CriterionResult coopPeriod(Optional<StudentProfile> profile, LocalDate from, LocalDate to) {
+        String need = thai(from) + " – " + thai(to);
+        LocalDate s = profile.map(StudentProfile::getCoopStart).orElse(null);
+        LocalDate e = profile.map(StudentProfile::getCoopEnd).orElse(null);
+        if (s == null || e == null) {
+            return new CriterionResult(Criterion.COOP_PERIOD, Outcome.INCOMPLETE,
+                    "นักศึกษายังไม่ได้กรอกช่วงที่ฝึกสหกิจได้ (บริษัทต้องการ " + need + ")");
+        }
+        String have = thai(s) + " – " + thai(e);
+        return !s.isAfter(from) && !e.isBefore(to)
+                ? new CriterionResult(Criterion.COOP_PERIOD, Outcome.PASS, "ว่าง " + have + " ครอบคลุมช่วง " + need)
+                : new CriterionResult(Criterion.COOP_PERIOD, Outcome.FAIL, "ว่าง " + have + " ไม่ครอบคลุมช่วง " + need);
+    }
 
     private CriterionResult matchScore(User student, Job job, BigDecimal min) {
         Optional<Double> score = matchService.matchFor(student.getId(), job.getId()).map(MatchView::getScore);
