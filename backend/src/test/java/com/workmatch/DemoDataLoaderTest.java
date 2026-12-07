@@ -59,8 +59,8 @@ class DemoDataLoaderTest {
 
         loader.run();
 
-        // 4 นักศึกษา + 3 บริษัท + 1 ผู้ดูแลระบบ (ส่วนเสริมตามเอกสารบทที่ 3)
-        assertThat(users.count()).isEqualTo(8);
+        // 4 นักศึกษา + 4 บริษัท + 1 ผู้ดูแลระบบ (ส่วนเสริมตามเอกสารบทที่ 3)
+        assertThat(users.count()).isEqualTo(9);
         assertThat(resumes.count()).isEqualTo(4);
         assertThat(jobs.count()).isEqualTo(7);
         assertThat(matches.count()).isEqualTo(28); // 4 เรซูเม่ x 7 ตำแหน่ง
@@ -69,7 +69,14 @@ class DemoDataLoaderTest {
         assertThat(encoder.matches(DemoDataLoader.DEMO_PASSWORD, s1.getPasswordHash())).isTrue();
         assertThat(users.findByEmail(DemoDataLoader.ADMIN_EMAIL).orElseThrow().getRole()).isEqualTo(Role.ADMIN);
         assertThat(studentProfiles.count()).isEqualTo(4);
-        assertThat(companyProfiles.count()).isEqualTo(3);
+        assertThat(companyProfiles.count()).isEqualTo(4);
+        // มีครบทุกสถานะไว้สาธิต: company1 ผ่าน, company2 รออนุมัติ, company4 ไม่อนุมัติ
+        for (var expected : java.util.Map.of("company1@demo.workmatch.test", com.workmatch.entity.VerificationStatus.APPROVED,
+                "company2@demo.workmatch.test", com.workmatch.entity.VerificationStatus.PENDING,
+                DemoDataLoader.REJECTED_COMPANY_EMAIL, com.workmatch.entity.VerificationStatus.REJECTED).entrySet()) {
+            Long id = users.findByEmail(expected.getKey()).orElseThrow().getId();
+            assertThat(companyProfiles.findByUserId(id).orElseThrow().getVerificationStatus()).isEqualTo(expected.getValue());
+        }
         for (String mail : List.of(DemoDataLoader.TEST_STUDENT_EMAIL, DemoDataLoader.TEST_COMPANY_EMAIL)) {
             assertThat(encoder.matches("Demo1234", users.findByEmail(mail).orElseThrow().getPasswordHash())).isTrue();
         }
@@ -77,7 +84,7 @@ class DemoDataLoaderTest {
         assertThat(applicationsAfterFirstRun).isEqualTo(7);
 
         loader.run(); // รันซ้ำต้องไม่สร้างซ้ำ
-        assertThat(users.count()).isEqualTo(8);
+        assertThat(users.count()).isEqualTo(9);
         assertThat(jobs.count()).isEqualTo(7);
         assertThat(matches.count()).isEqualTo(28);
         assertThat(applications.count()).isEqualTo(applicationsAfterFirstRun);
