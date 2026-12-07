@@ -19,4 +19,4 @@
 - คำสะกดไทย: จาวา, จาวาสคริปต์, เอ็กเซล/เอกเซล, ด็อกเกอร์, ลินุกซ์/ลีนุกซ์, เอสคิวแอล, ฟิกม่า, โฟโต้ช็อป, ฟลัตเตอร์, รีแอค/รีแอคท์
 - soft skill ภาษาอังกฤษ/ไทยเพิ่ม: leadership skills, ความเป็นผู้นำ, teamwork skills, ทำงานร่วมกันเป็นทีม, responsibility, presentation skills, public speaking, พูดในที่สาธารณะ
 - Software Testing: quality assurance, qa engineer, software tester
-- ลองแล้วเอาออก: collaboration (ไปจับ Collaboration Engine), team lead (เป็นชื่อตำแหน่ง) ทำให้ Precision ของ eval-real ลด
+- ลองแล้วเอาออก: collaboration (ไปจับคำที่เป็นชื่อระบบ), team lead (เป็นชื่อตำแหน่ง) ทำให้ Precision ของ eval-real ลด
