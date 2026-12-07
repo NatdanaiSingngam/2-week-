@@ -308,8 +308,8 @@ public class DemoDataLoader implements CommandLineRunner {
         p.setDocumentFileId(files.save(doc).getId());
         p.setVerificationStatus(status);
         p.setSubmittedAt(LocalDateTime.now().minusDays(status == VerificationStatus.APPROVED ? 10 : 1));
-        if (status == VerificationStatus.APPROVED) {
-            p.setReviewedAt(LocalDateTime.now().minusDays(9));
+        if (status == VerificationStatus.APPROVED || status == VerificationStatus.REJECTED) {
+            p.setReviewedAt(LocalDateTime.now().minusDays(status == VerificationStatus.APPROVED ? 9 : 0));
             p.setReviewedBy("ผู้ดูแลระบบ (ตัวอย่าง)");
         }
         companyProfiles.save(p);
