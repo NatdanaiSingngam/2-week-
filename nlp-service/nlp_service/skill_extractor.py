@@ -3,6 +3,7 @@
 # ดึงข้อมูลจาก: skill_dictionary.csv (ชื่อทักษะ คำพ้อง หมวด) + พจนานุกรมคำไทยของ PyThaiNLP
 # ถูกเรียกโดย: api_server.py (POST /extract, GET/PUT /dictionary), evaluation/*.py, tests/*.py
 # วิธีจับคำ: ภาษาอังกฤษจับแบบคำเต็มด้วย regex / ภาษาไทยตัดคำด้วย newmm แล้วเทียบทีละคำ
+# คำละตินที่ยังไม่ถูกจับ ลองจับคำใกล้เคียง (near_match.py) ปิดได้ด้วย env NLP_FUZZY=0
 # แล้วตัดทักษะที่อยู่หลังคำปฏิเสธ/สิ่งที่อยากเรียนในประโยคเดียวกันออก (negated_spans)
 # ====
 """สกัดทักษะจากข้อความภาษาไทย/อังกฤษ ด้วย PyThaiNLP + dictionary ทักษะ (skill_dictionary.csv)"""
@@ -14,6 +15,8 @@ from pathlib import Path
 from pythainlp.corpus.common import thai_words
 from pythainlp.tokenize import word_tokenize
 from pythainlp.util import Trie
+
+from . import near_match
 
 SKILLS_FILE = Path(__file__).parent / "skill_dictionary.csv"
 
@@ -165,29 +168,44 @@ def negated_spans(lowered: str) -> list[tuple[int, int]]:
     return spans
 
 
-def extract_skills(text: str, apply_negation: bool | None = None) -> list[dict]:
+MATCH_RANK = {"exact": 0, "alias": 1, "fuzzy": 2}
+
+
+def extract_skills(text: str, apply_negation: bool | None = None, apply_fuzzy: bool | None = None) -> list[dict]:
     """คืนรายการทักษะที่เจอ ไม่ซ้ำ เรียงตามลำดับที่เจอในข้อความ
     คำภาษาอังกฤษ: จับแบบคำเต็มด้วย regex / คำภาษาไทย: ตัดคำด้วย PyThaiNLP (newmm) แล้วเทียบทีละ token
-    apply_negation: None = ตาม NEGATION_RULES (ใช้ False ตอนวัดผลแบบ "ก่อนแก้")"""
+    apply_negation: None = ตาม NEGATION_RULES (ใช้ False ตอนวัดผลแบบ "ก่อนแก้")
+    apply_fuzzy: None = ตาม env NLP_FUZZY (ค่าเริ่มต้นเปิด)
+    แต่ละรายการ: {"name", "category", "match_type": exact | alias | fuzzy}"""
     surface, categories, _ = load_skills()
     cleaned = clean(text)
     lowered = cleaned.lower()  # ความยาวเท่าเดิม ตำแหน่งตัวอักษรตรงกับ cleaned
-    hits = []  # (ตำแหน่ง, ชื่อทักษะ)
+    hits = []  # (ตำแหน่ง, ชื่อทักษะ, match_type)
+    used = []  # ช่วงตัวอักษรที่ตรงพจนานุกรมแล้ว (แม้ถูกปัดตก) ห้ามนำไปทำ fuzzy
+
+    def match_type(form: str, name: str) -> str:
+        return "exact" if form == name.lower() else "alias"
 
     pattern = _latin_pattern()
     if pattern:
         for m in pattern.finditer(lowered):
+            used.append(m.span())
             if m.group(0) in CASE_SENSITIVE and not cleaned[m.start()].isupper():
                 continue  # เช่น "จะ excel ในสายงาน" ไม่ใช่โปรแกรม Excel
-            hits.append((m.start(), surface[m.group(0)]))
+            name = surface[m.group(0)]
+            hits.append((m.start(), name, match_type(m.group(0), name)))
 
     if THAI.search(lowered):
         pos = 0
         for tok in word_tokenize(lowered, engine="newmm", custom_dict=_trie()):
             key = tok.strip()
             if key and _is_thai(key) and key in surface:
-                hits.append((pos, surface[key]))
+                hits.append((pos, surface[key], match_type(key, surface[key])))
             pos += len(tok)
+
+    if near_match.enabled() if apply_fuzzy is None else apply_fuzzy:
+        # ใช้ข้อความก่อน clean() เพื่อไม่ต่อคำข้ามเครื่องหมายวรรคตอน (ความยาวเท่าเดิม ตำแหน่งตรงกัน)
+        hits += [(p, name, "fuzzy") for p, name in near_match.find_near_matches(text, surface, used, CASE_SENSITIVE)]
 
     if NEGATION_RULES if apply_negation is None else apply_negation:
         # ใช้ข้อความก่อน clean() เพราะ clean() ลบ , ; ออก (ความยาวเท่าเดิม ตำแหน่งตรงกัน)
@@ -195,9 +213,9 @@ def extract_skills(text: str, apply_negation: bool | None = None) -> list[dict]:
         spans = negated_spans(original if len(original) == len(lowered) else lowered)
         hits = [h for h in hits if not any(s <= h[0] < e for s, e in spans)]
 
-    found, seen = [], set()
-    for _, name in sorted(hits, key=lambda h: h[0]):
-        if name not in seen:
-            seen.add(name)
-            found.append({"name": name, "category": categories[name]})
-    return found
+    found = {}  # ชื่อทักษะ -> รายการ (เรียงตามที่เจอครั้งแรก เก็บ match_type ที่ตรงที่สุด)
+    for _, name, kind in sorted(hits, key=lambda h: h[0]):
+        item = found.setdefault(name, {"name": name, "category": categories[name], "match_type": kind})
+        if MATCH_RANK[kind] < MATCH_RANK[item["match_type"]]:
+            item["match_type"] = kind
+    return list(found.values())

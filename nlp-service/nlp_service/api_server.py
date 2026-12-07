@@ -24,6 +24,7 @@ class ExtractIn(BaseModel):
 class Skill(BaseModel):
     name: str
     category: str
+    match_type: str | None = Field(None, description="พบแบบใด: exact | alias | fuzzy (ฟิลด์เสริม)")
 
 
 class ExtractOut(BaseModel):
