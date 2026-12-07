@@ -43,6 +43,7 @@ class JobNotFoundPageTest {
     @Autowired JobSkillRepository jobSkills;
     @Autowired MatchRepository matches;
     @Autowired PasswordEncoder encoder;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     @BeforeEach
@@ -60,6 +61,7 @@ class JobNotFoundPageTest {
             u.setPasswordHash(encoder.encode("password123"));
             u.setRole(Role.COMPANY);
             users.save(u);
+            TestCompanies.approve(companyProfiles, u);
         }
         when(nlpClient.extractSkills(anyString())).thenReturn(List.of(new ExtractedSkill("Java", "programming")));
     }

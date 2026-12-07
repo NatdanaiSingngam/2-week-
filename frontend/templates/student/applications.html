@@ -30,7 +30,7 @@
               <td><strong th:text="${a.jobTitle()}">Software Engineer (Intern)</strong><div class="muted" style="font-size:.84rem" th:text="${a.companyName()}">บริษัท</div></td>
               <td th:text="${@fmt.date(a.appliedAt())}">31 ส.ค. 2569</td>
               <td><span class="status" th:classappend="${a.status().name()}" th:text="${a.status().label}">รอพิจารณา</span></td>
-              <td style="text-align:right"><a class="table-link" th:href="@{/student/jobs/{id}(id=${a.jobId()})}">ดูประกาศ</a></td>
+              <td style="text-align:right"><a class="table-link" th:if="${a.jobVisible()}" th:href="@{/student/jobs/{id}(id=${a.jobId()})}">ดูประกาศ</a><span class="muted" style="font-size:.82rem" th:unless="${a.jobVisible()}">ประกาศถูกซ่อน</span></td>
             </tr>
           </tbody>
         </table>

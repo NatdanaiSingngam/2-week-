@@ -15,6 +15,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface CompanyProfileRepository extends JpaRepository<CompanyProfile, Long> {
     Optional<CompanyProfile> findByUserId(Long userId);
@@ -25,6 +26,10 @@ public interface CompanyProfileRepository extends JpaRepository<CompanyProfile, 
             + "and p.verificationStatus <> com.workmatch.entity.VerificationStatus.NONE order by p.submittedAt desc")
     List<CompanyProfile> findSubmitted();
 
-    @Query("select distinct p.businessType from CompanyProfile p where p.businessType is not null and p.businessType <> '' order by p.businessType")
+    @Query("select p.user.id from CompanyProfile p where p.verificationStatus = com.workmatch.entity.VerificationStatus.APPROVED")
+    Set<Long> findApprovedUserIds();
+
+    // เฉพาะบริษัทที่ผ่านแล้ว เพราะนักศึกษาเห็นแค่ประกาศของบริษัทกลุ่มนี้
+    @Query("select distinct p.businessType from CompanyProfile p where p.verificationStatus = com.workmatch.entity.VerificationStatus.APPROVED and p.businessType is not null and p.businessType <> '' order by p.businessType")
     List<String> findBusinessTypes();
 }

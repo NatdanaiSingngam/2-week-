@@ -123,9 +123,10 @@ public class ProfileService {
     /**
      * บันทึกข้อมูลสถานประกอบการ ถ้าแนบเอกสาร PDF จะส่งคำขอยืนยันตัวตนใหม่ (สถานะ "รออนุมัติ")
      * เปลี่ยนเลขประจำตัวผู้เสียภาษีหลังอนุมัติแล้ว ต้องส่งตรวจใหม่
+     * คืน true ถ้าการบันทึกครั้งนี้ทำให้บริษัทที่เคยผ่านแล้วกลับไปรออนุมัติ (ผู้เรียกใช้แจ้งผลกระทบให้บริษัททราบ)
      */
     @Transactional
-    public void updateCompany(User company, String companyName, String taxId, String address, String businessType,
+    public boolean updateCompany(User company, String companyName, String taxId, String address, String businessType,
                               String employeeCount, String selectionMethod, String about, String website,
                               MultipartFile document) {
         String name = trim(companyName);
@@ -144,6 +145,7 @@ public class ProfileService {
             n.setUser(company);
             return n;
         });
+        boolean wasApproved = p.isVerified();
         boolean taxChanged = p.getTaxId() != null && !p.getTaxId().equals(tax);
         p.setTaxId(blankToNull(tax));
         p.setAddress(blankToNull(limit(trim(address), 2000)));
@@ -169,6 +171,7 @@ public class ProfileService {
         User u = users.findById(company.getId()).orElseThrow();
         u.setDisplayName(name);
         users.save(u);
+        return wasApproved && !p.isVerified();
     }
 
     private static void markPending(CompanyProfile p) {

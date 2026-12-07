@@ -55,6 +55,7 @@ public class MatchService {
     private final ResumeSkillRepository resumeSkills;
     private final NlpClient nlpClient;
     private final ObjectMapper objectMapper;
+    private final CompanyAccessService companyAccess;
 
     /** ขั้นต่ำที่นับว่า "จับคู่ได้" = คะแนนมากกว่าค่านี้ คือระดับ "ปานกลาง" ขึ้นไป (เกณฑ์ระดับอยู่ที่ MatchLevels) */
     public static final double RECOMMEND_MIN_SCORE = MatchLevels.UNSUITABLE_MAX;
@@ -62,7 +63,7 @@ public class MatchService {
 
     public MatchService(MatchRepository matches, JobRepository jobs, JobSkillRepository jobSkills,
                         ResumeRepository resumes, ResumeSkillRepository resumeSkills,
-                        NlpClient nlpClient, ObjectMapper objectMapper) {
+                        NlpClient nlpClient, ObjectMapper objectMapper, CompanyAccessService companyAccess) {
         this.matches = matches;
         this.jobs = jobs;
         this.jobSkills = jobSkills;
@@ -70,6 +71,7 @@ public class MatchService {
         this.resumeSkills = resumeSkills;
         this.nlpClient = nlpClient;
         this.objectMapper = objectMapper;
+        this.companyAccess = companyAccess;
     }
 
     /** คำนวณ resume นี้กับทุกประกาศงาน (ข้ามประกาศที่ไม่มีทักษะ) คืนจำนวนคู่ที่คำนวณ */
@@ -121,9 +123,10 @@ public class MatchService {
     /** ข้อมูลหน้า Dashboard นักศึกษา เรียงคะแนนมากไปน้อย (ยังไม่มี resume = list ว่าง) */
     @Transactional(readOnly = true)
     public List<MatchView> dashboardFor(User student) {
+        java.util.Set<Long> approved = companyAccess.approvedCompanyIds();
         return resumes.findByUserId(student.getId())
                 .map(resume -> matches.findByResumeId(resume.getId()).stream()
-                        .filter(m -> m.getJob().isAccepting())
+                        .filter(m -> m.getJob().isAccepting() && approved.contains(m.getJob().getCompany().getId()))
                         .map(m -> new MatchView(
                                 m.getJob().getId(),
                                 m.getJob().getTitle(),

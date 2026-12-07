@@ -211,6 +211,7 @@ public class JobPostingService {
         for (Job j : jobs.findOpenJobs()) {
             if (j.isExpired()) continue;
             CompanyProfile p = profiles.get(j.getCompany().getId());
+            if (p == null || !p.isVerified()) continue; // บริษัทที่ไม่ผ่านการยืนยัน นักศึกษาไม่เห็นประกาศ
             List<String> skills = jobSkills.findByJobId(j.getId()).stream().map(JobSkill::getSkillName).toList();
             if (!type.isEmpty() && (p == null || !type.equals(p.getBusinessType()))) continue;
             if (!q.isEmpty()) {
@@ -241,6 +242,7 @@ public class JobPostingService {
         Job j = jobs.findById(jobId).orElseThrow(JobNotFoundException::new);
         if (j.getStatus() == JobStatus.DRAFT) throw new JobNotFoundException();
         Optional<CompanyProfile> p = companyProfiles.findByUserId(j.getCompany().getId());
+        if (!p.map(CompanyProfile::isVerified).orElse(false)) throw new JobNotFoundException();
         List<SkillView> skills = jobSkills.findByJobId(j.getId()).stream()
                 .map(s -> new SkillView(s.getSkillName(), s.getCategory())).toList();
         MatchView match = matchService.matchFor(student.getId(), jobId).orElse(null);

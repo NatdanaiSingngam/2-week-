@@ -11,14 +11,14 @@
      สถานประกอบการ (รูปที่ 43-47): พื้นคราม + "สำหรับสถานประกอบการ" หน้าหลัก / จัดการประกาศงาน / ผู้สมัครทั้งหมด / โปรไฟล์บริษัท
      ผู้ดูแลระบบใช้แถบด้านซ้าย (adminSidebar) แทน */-->
 <header class="site-header" th:fragment="navbar"><a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a><div class="nav-wrap">
-  <a class="brand" href="/" th:href="${role == 'STUDENT'} ? @{/student/dashboard} : (${role == 'COMPANY'} ? @{/company/jobs} : (${role == 'ADMIN'} ? @{/admin} : @{/}))">
+  <a class="brand" href="/" th:href="${role == 'STUDENT'} ? @{/student/dashboard} : (${role == 'COMPANY'} ? (${companyVerified == false} ? @{/company/profile} : @{/company/jobs}) : (${role == 'ADMIN'} ? @{/admin} : @{/}))">
     <img th:if="${role != 'COMPANY'}" src="/images/workmatch.svg" th:src="@{/images/workmatch.svg}" alt="Workmatch หน้าหลัก" width="140" height="30" />
     <img th:if="${role == 'COMPANY'}" src="/images/workmatch-light.svg" th:src="@{/images/workmatch-light.svg}" alt="Workmatch หน้าหลัก" width="140" height="30" />
     <span class="brand-sub" th:if="${role == 'COMPANY'}">สำหรับสถานประกอบการ</span>
   </a>
   <nav class="nav-links" aria-label="เมนูหลัก">
     <th:block th:if="${role == 'STUDENT'}"><a th:href="@{/student/dashboard}">หน้าหลัก</a><a th:href="@{/student/jobs}" data-prefix="/student/jobs">ค้นหางาน</a><a th:href="@{/student/resume}">เรซูเม่ของฉัน</a><a th:href="@{/student/bookmarks}">งานที่บันทึกไว้</a><a th:href="@{/student/applications}">ใบสมัครของฉัน</a></th:block>
-    <th:block th:if="${role == 'COMPANY'}"><a th:href="@{/company/jobs}">หน้าหลัก</a><a th:href="@{/company/postings}" data-prefix="/company/postings">จัดการประกาศงาน</a><a th:href="@{/company/applications}" data-prefix="/company/applications">ผู้สมัครทั้งหมด</a><a th:href="@{/company/profile}">โปรไฟล์บริษัท</a></th:block>
+    <th:block th:if="${role == 'COMPANY'}"><th:block th:unless="${companyVerified == false}"><a th:href="@{/company/jobs}">หน้าหลัก</a><a th:href="@{/company/postings}" data-prefix="/company/postings">จัดการประกาศงาน</a><a th:href="@{/company/applications}" data-prefix="/company/applications">ผู้สมัครทั้งหมด</a></th:block><a th:href="@{/company/profile}">โปรไฟล์บริษัท</a></th:block>
     <th:block th:if="${role == 'ADMIN'}"><a th:href="@{/admin}">แผงผู้ดูแลระบบ</a></th:block>
     <th:block th:if="${role == null}"><a class="nav-login" th:href="@{/login}">เข้าสู่ระบบ</a><a class="nav-cta" th:href="@{/register}">สมัครสมาชิก</a></th:block>
   </nav>
@@ -28,7 +28,7 @@
       <strong th:text="${displayName}">ชื่อผู้ใช้</strong>
       <span th:text="${role == 'COMPANY' ? 'บัญชีสถานประกอบการ' : (role == 'ADMIN' ? 'ผู้ดูแลระบบ' : 'บัญชีนักศึกษา')}">บัญชีนักศึกษา</span>
       <nav class="menu-links" aria-label="บัญชีของฉัน" th:if="${role == 'STUDENT'}"><a th:href="@{/student/profile}">ข้อมูลส่วนตัว</a><a th:href="@{/student/bookmarks}">งานที่บันทึกไว้</a><a th:href="@{/student/applications}">ใบสมัครของฉัน</a></nav>
-      <nav class="menu-links" aria-label="บัญชีของฉัน" th:if="${role == 'COMPANY'}"><a th:href="@{/company/profile}">โปรไฟล์และยืนยันตัวตน</a><a th:href="@{/company/jobs/new}">สร้างประกาศงานใหม่</a></nav>
+      <nav class="menu-links" aria-label="บัญชีของฉัน" th:if="${role == 'COMPANY'}"><a th:href="@{/company/profile}">โปรไฟล์และยืนยันตัวตน</a><a th:unless="${companyVerified == false}" th:href="@{/company/jobs/new}">สร้างประกาศงานใหม่</a></nav>
       <form method="post" th:action="@{/logout}"><button class="danger-ghost" type="submit">ออกจากระบบ</button></form>
     </div>
   </details>

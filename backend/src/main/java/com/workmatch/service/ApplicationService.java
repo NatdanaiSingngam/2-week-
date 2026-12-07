@@ -59,11 +59,13 @@ public class ApplicationService {
     private final StoredFileRepository files;
     private final MatchService matchService;
     private final ScreeningService screeningService;
+    private final CompanyAccessService companyAccess;
 
     public ApplicationService(JobApplicationRepository applications, JobRepository jobs, JobSkillRepository jobSkills,
                               ResumeRepository resumes, ResumeSkillRepository resumeSkills,
                               StudentProfileRepository studentProfiles, StoredFileRepository files, MatchService matchService,
-                              ScreeningService screeningService) {
+                              ScreeningService screeningService, CompanyAccessService companyAccess) {
+        this.companyAccess = companyAccess;
         this.applications = applications;
         this.jobs = jobs;
         this.jobSkills = jobSkills;
@@ -81,6 +83,8 @@ public class ApplicationService {
     @Transactional
     public Long apply(User student, Long jobId, String coverLetter) {
         Job job = jobs.findById(jobId).orElseThrow(JobNotFoundException::new);
+        // บริษัทที่ไม่ผ่านการยืนยัน: ประกาศถูกซ่อน สมัครใหม่ไม่ได้ (ใบสมัครเดิมยังเก็บไว้)
+        if (!companyAccess.isApproved(job.getCompany().getId())) throw new JobNotFoundException();
         if (!job.isAccepting()) throw new IllegalArgumentException("ตำแหน่งนี้ปิดรับสมัครแล้ว");
         if (resumes.findByUserId(student.getId()).isEmpty()) {
             throw new IllegalArgumentException("กรุณาบันทึกเรซูเม่ก่อนสมัครงาน เพื่อให้บริษัทเห็นทักษะของคุณ");
@@ -100,9 +104,11 @@ public class ApplicationService {
 
     @Transactional(readOnly = true)
     public List<StudentApplicationItem> forStudent(User student) {
+        java.util.Set<Long> approved = companyAccess.approvedCompanyIds();
         return applications.findForStudent(student.getId()).stream()
                 .map(a -> new StudentApplicationItem(a.getId(), a.getJob().getId(), a.getJob().getTitle(),
-                        a.getJob().getCompany().getDisplayName(), a.getAppliedAt(), a.getStatus()))
+                        a.getJob().getCompany().getDisplayName(), a.getAppliedAt(), a.getStatus(),
+                        approved.contains(a.getJob().getCompany().getId())))
                 .toList();
     }
 

@@ -28,8 +28,11 @@ public class BookmarkService {
     private final BookmarkRepository bookmarks;
     private final JobRepository jobs;
     private final JobApplicationRepository applications;
+    private final CompanyAccessService companyAccess;
 
-    public BookmarkService(BookmarkRepository bookmarks, JobRepository jobs, JobApplicationRepository applications) {
+    public BookmarkService(BookmarkRepository bookmarks, JobRepository jobs, JobApplicationRepository applications,
+                           CompanyAccessService companyAccess) {
+        this.companyAccess = companyAccess;
         this.bookmarks = bookmarks;
         this.jobs = jobs;
         this.applications = applications;
@@ -43,7 +46,9 @@ public class BookmarkService {
             return false;
         }).orElseGet(() -> {
             Job job = jobs.findById(jobId).orElseThrow(JobNotFoundException::new);
-            if (job.getStatus() == JobStatus.DRAFT) throw new JobNotFoundException();
+            if (job.getStatus() == JobStatus.DRAFT || !companyAccess.isApproved(job.getCompany().getId())) {
+                throw new JobNotFoundException();
+            }
             Bookmark b = new Bookmark();
             b.setStudent(student);
             b.setJob(job);
@@ -59,8 +64,9 @@ public class BookmarkService {
 
     @Transactional(readOnly = true)
     public List<BookmarkItem> list(User student) {
+        java.util.Set<Long> approved = companyAccess.approvedCompanyIds();
         return bookmarks.findForStudent(student.getId()).stream()
-                .filter(b -> b.getJob().getStatus() != JobStatus.DRAFT)
+                .filter(b -> b.getJob().getStatus() != JobStatus.DRAFT && approved.contains(b.getJob().getCompany().getId()))
                 .map(b -> new BookmarkItem(b.getJob().getId(), b.getJob().getTitle(),
                         b.getJob().getCompany().getDisplayName(), b.getCreatedAt(), b.getJob().isAccepting(),
                         applications.existsByStudentIdAndJobId(student.getId(), b.getJob().getId())))
