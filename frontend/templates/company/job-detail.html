@@ -79,8 +79,7 @@
       <div class="ring" th:classappend="${lv}" th:style="${'--p:' + s}" role="img" th:aria-label="${'คะแนนความเหมาะสม ' + #numbers.formatDecimal(s, 1, 1) + '%'}"><strong th:text="${#numbers.formatDecimal(s, 1, 1) + '%'}">0.0%</strong></div>
       <div class="applicant-info" th:with="r=${a.screening()}">
         <h3><span th:text="${a.studentName()}">ชื่อนักศึกษา</span>
-          <span class="screen" th:classappend="${r.overall().cssClass}" th:text="${r.shortLabel()}" th:title="${r.summary()}">ผ่านทุกเกณฑ์</span>
-          <span class="screen shortlist" th:if="${a.shortlisted()}">Shortlist</span></h3>
+          <span class="screen" th:classappend="${r.overall().cssClass}" th:text="${r.shortLabel()}" th:title="${r.summary()}">ผ่านทุกเกณฑ์</span></h3>
         <div class="applicant-meta"><span th:text="${(a.major() != null ? a.major() : 'นักศึกษา') + (a.studentId() != null ? ' · ' + a.studentId() : '')}">สาขา</span><span class="level" th:classappend="${lv}" th:text="${@fmt.levelLabel(lv)}">ระดับ</span></div>
         <!--/* เหตุผลสั้นของเกณฑ์ที่ไม่ผ่าน/ข้อมูลไม่ครบ ดูครบทุกเกณฑ์ได้ที่หน้าผู้สมัครรายคน */-->
         <ul class="screen-notes" th:if="${not #lists.isEmpty(r.notPassed())}">

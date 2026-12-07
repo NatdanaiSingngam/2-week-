@@ -49,17 +49,6 @@ public class JobApplication {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    /**
-     * Shortlist (A04 UC-34, ตาราง 51): บริษัทเพิ่ม/นำออกเอง ไม่ขึ้นกับผลคัดกรองหรือสถานะใบสมัคร
-     * มีค่าเริ่มต้นในฐานข้อมูล เพื่อให้ ddl-auto=update เพิ่มคอลัมน์ให้ตารางที่มีข้อมูลเดิมได้
-     */
-    @Column(name = "is_shortlisted", nullable = false, columnDefinition = "boolean default false not null")
-    private boolean shortlisted = false;
-
-    /** เวลาที่เพิ่มเข้า Shortlist ล่าสุด (นำออก = null) */
-    @Column(name = "shortlisted_at")
-    private LocalDateTime shortlistedAt;
-
     @PrePersist
     void onCreate() {
         appliedAt = LocalDateTime.now();
@@ -82,13 +71,4 @@ public class JobApplication {
     public void setStatus(ApplicationStatus status) { this.status = status; }
     public LocalDateTime getAppliedAt() { return appliedAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public boolean isShortlisted() { return shortlisted; }
-    public LocalDateTime getShortlistedAt() { return shortlistedAt; }
-
-    /** เพิ่ม/นำออกจาก Shortlist (เพิ่มซ้ำไม่เปลี่ยนเวลาเดิม) */
-    public void setShortlisted(boolean value) {
-        if (value && !shortlisted) shortlistedAt = LocalDateTime.now();
-        if (!value) shortlistedAt = null;
-        this.shortlisted = value;
-    }
 }

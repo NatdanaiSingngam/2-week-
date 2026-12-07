@@ -1,9 +1,9 @@
 /*
  * ==== Workmatch · Backend · ทดสอบ (JUnit) ====
  * ทดสอบ: แผนวันที่ 3–5 ธ.ค. (โมดูล 4 ฝั่ง Frontend)
- *   3 ธ.ค. หน้าผู้สมัครแสดงป้ายผลคัดกรอง + กรองตามผล (ผ่านทุกเกณฑ์ / ไม่ผ่าน / ข้อมูลไม่ครบ / Shortlist)
+ *   3 ธ.ค. หน้าผู้สมัครแสดงป้ายผลคัดกรอง + กรองตามผล (ผ่านทุกเกณฑ์ / ไม่ผ่าน / ข้อมูลไม่ครบ)
  *   4 ธ.ค. หน้าผู้สมัครรายคนแสดงเหตุผลคัดกรองรายเกณฑ์
- *   5 ธ.ค. Company Overview: ผู้สมัคร ผ่านคัดกรอง Shortlist และจำนวนแต่ละสถานะ ตรงกับฐานข้อมูล
+ *   5 ธ.ค. Company Overview: ผู้สมัคร ผ่านคัดกรอง และจำนวนแต่ละสถานะ ตรงกับฐานข้อมูล
  * รัน: cd backend แล้ว mvnw test (H2 + NLP จำลอง ไม่ต้องเปิด MySQL/NLP)
  */
 package com.workmatch;
@@ -116,7 +116,7 @@ class ScreeningUiTest {
         assertThat(html).contains("ผ่านทุกเกณฑ์").contains("ไม่ผ่าน 1 ข้อ").contains("ข้อมูลไม่ครบ 1 ข้อ")
                 .contains("GPA 2.80 ต่ำกว่าเกณฑ์ 3.00")            // เหตุผลสั้นของข้อที่ไม่ผ่าน
                 .contains("ทั้งหมด (3)").contains("ผ่านทุกเกณฑ์ (1)").contains("ไม่ผ่าน (1)")
-                .contains("ข้อมูลไม่ครบ (1)").contains("Shortlist (0)");
+                .contains("ข้อมูลไม่ครบ (1)").doesNotContain("Shortlist");
 
         // กรองเฉพาะผ่านทุกเกณฑ์
         html = page("/company/jobs/" + jobId + "?tab=PENDING&screen=PASS");
@@ -124,10 +124,9 @@ class ScreeningUiTest {
         html = page("/company/jobs/" + jobId + "?tab=PENDING&screen=FAIL");
         assertThat(html).contains("failer").doesNotContain("passer");
 
-        // Shortlist ที่บริษัทเลือกเอง (ไม่ขึ้นกับผลคัดกรอง)
-        shortlist("failer@test.com");
-        html = page("/company/jobs/" + jobId + "?tab=PENDING&screen=SHORTLIST");
-        assertThat(html).contains("failer").doesNotContain("passer").contains("Shortlist (1)");
+        // ตัวกรอง SHORTLIST เดิมไม่มีแล้ว = แสดงทั้งหมด
+        assertThat(page("/company/jobs/" + jobId + "?tab=PENDING&screen=SHORTLIST"))
+                .contains("passer").contains("failer").contains("nogpa");
 
         // แท็บสถานะอื่นไม่มีผู้สมัคร = ข้อความว่าง, ค่า screen ที่ไม่รู้จัก = แสดงทั้งหมด
         assertThat(page("/company/jobs/" + jobId + "?tab=ACCEPTED&screen=PASS")).contains("ไม่มีผู้สมัครที่ตรงกับตัวกรองนี้");
@@ -175,7 +174,6 @@ class ScreeningUiTest {
     @Test
     @SuppressWarnings("unchecked")
     void companyOverviewCountsMatchDatabase() throws Exception {
-        shortlist("passer@test.com");
         setStatus("failer@test.com", ApplicationStatus.REJECTED);
 
         // หน้าหลัก: ไม่มีสรุปผลคัดกรองรวมแล้ว เหลือคอลัมน์ "ผ่านเกณฑ์" ต่อประกาศ
@@ -190,7 +188,7 @@ class ScreeningUiTest {
         Map<String, Object> model = result.getModelAndView().getModel();
         Map<String, Long> screen = (Map<String, Long>) model.get("jobScreenCounts");
         assertThat(screen).containsEntry("PASS", 1L).containsEntry("FAIL", 1L)
-                .containsEntry("INCOMPLETE", 1L).containsEntry("SHORTLIST", 1L);
+                .containsEntry("INCOMPLETE", 1L).doesNotContainKey("SHORTLIST");
         assertThat(model.get("jobTotal")).isEqualTo((int) applications.findAll().stream()
                 .filter(a -> a.getJob().getId().equals(jobId)).count());
         String html = result.getResponse().getContentAsString();
@@ -214,11 +212,6 @@ class ScreeningUiTest {
         Long studentId = users.findByEmail(email).orElseThrow().getId();
         return applications.findAll().stream().filter(a -> a.getStudent().getId().equals(studentId))
                 .map(JobApplication::getId).findFirst().orElseThrow();
-    }
-
-    private void shortlist(String email) throws Exception {
-        mvc.perform(post("/company/applications/" + appOf(email) + "/shortlist").with(csrf()).with(company).param("value", "true"))
-                .andExpect(status().is3xxRedirection());
     }
 
     private void setStatus(String email, ApplicationStatus s) throws Exception {

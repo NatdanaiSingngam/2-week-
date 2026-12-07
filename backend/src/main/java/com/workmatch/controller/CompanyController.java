@@ -3,7 +3,7 @@
  * ไฟล์: backend/src/main/java/com/workmatch/controller/CompanyController.java
  * หน้าที่: หน้าบริษัท: ผู้สมัครทั้งหมด, รายละเอียดผู้สมัคร + เปลี่ยนสถานะ, โปรไฟล์องค์กร + เอกสาร ภ.พ.20
  * URL ที่รับ: GET /company/applications, GET /company/applications/{id},
- *     POST /company/applications/{id}/status, POST /company/applications/{id}/shortlist,
+ *     POST /company/applications/{id}/status,
  *     GET /company/applications/{id}/resume, GET /company/profile,
  *     POST /company/profile, GET /company/profile/document
  * แสดงผลที่หน้า: frontend/templates/company/applications.html, frontend/templates/company/candidate.html,
@@ -87,17 +87,6 @@ public class CompanyController {
         ApplicationStatus s = ApplicationStatus.valueOf(status);
         applicationService.updateStatus(currentUserService.getCurrentUser(), id, s);
         redirect.addFlashAttribute("message", "อัปเดตสถานะเป็น \"" + s.getLabel() + "\" แล้ว");
-        return "redirect:/company/applications/" + id;
-    }
-
-    /** เพิ่ม (value=true) หรือนำออก (value=false) จาก Shortlist (A04 UC-34) แล้วกลับไปหน้ารายละเอียดผู้สมัคร */
-    @PostMapping("/company/applications/{id}/shortlist")
-    public String shortlist(@PathVariable Long id, @RequestParam(defaultValue = "true") boolean value,
-                            RedirectAttributes redirect) {
-        boolean changed = applicationService.setShortlisted(currentUserService.getCurrentUser(), id, value);
-        String msg = value ? (changed ? "เพิ่มผู้สมัครเข้า Shortlist แล้ว" : "ผู้สมัครอยู่ใน Shortlist อยู่แล้ว")
-                           : (changed ? "นำผู้สมัครออกจาก Shortlist แล้ว" : "ผู้สมัครไม่ได้อยู่ใน Shortlist");
-        redirect.addFlashAttribute("message", msg);
         return "redirect:/company/applications/" + id;
     }
 

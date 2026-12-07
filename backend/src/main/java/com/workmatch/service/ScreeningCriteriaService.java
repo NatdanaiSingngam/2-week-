@@ -28,7 +28,7 @@ import java.util.Set;
 
 /**
  * เกณฑ์เป็นแค่ "ตัวกำหนด" การตัดสินผู้สมัครอยู่ใน ScreeningService (เอนจินคัดกรอง แผนวันที่ 2 ธ.ค.)
- * การบันทึกเกณฑ์ไม่เปลี่ยนคะแนนจับคู่หรือ Shortlist (Postconditions ของ UC-32)
+ * การบันทึกเกณฑ์ไม่เปลี่ยนคะแนนจับคู่ (Postconditions ของ UC-32)
  */
 @Service
 public class ScreeningCriteriaService {

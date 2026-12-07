@@ -34,8 +34,7 @@
           <td><strong th:text="${a.studentName()}">ชื่อ</strong><div class="muted" style="font-size:.82rem" th:text="${a.major() != null ? a.major() : ''}">สาขา</div></td>
           <td><a class="table-link" style="color:var(--text);white-space:normal" th:href="@{/company/jobs/{id}(id=${a.jobId()})}" th:text="${a.jobTitle()}">ตำแหน่ง</a></td>
           <td><span class="score-pill" th:classappend="${lv}" th:text="${s == null ? '-' : #numbers.formatDecimal(s, 1, 1) + '%'}">95%</span></td>
-          <td><span class="screen" th:classappend="${a.screening().overall().cssClass}" th:text="${a.screening().shortLabel()}" th:title="${a.screening().summary()}">ผ่านทุกเกณฑ์</span>
-            <div th:if="${a.shortlisted()}" style="margin-top:4px"><span class="screen shortlist">Shortlist</span></div></td>
+          <td><span class="screen" th:classappend="${a.screening().overall().cssClass}" th:text="${a.screening().shortLabel()}" th:title="${a.screening().summary()}">ผ่านทุกเกณฑ์</span></td>
           <td class="nowrap" th:text="${@fmt.date(a.appliedAt())}">31 ส.ค. 2569</td>
           <td><span class="status" th:classappend="${a.status().name()}" th:text="${a.status().label}">รอพิจารณา</span></td>
           <td style="text-align:right"><a class="table-link" th:href="@{/company/applications/{id}(id=${a.applicationId()})}">ดูรายละเอียด</a></td>

@@ -1,7 +1,7 @@
 /*
  * ==== Workmatch · Backend · Service (ตรรกะหลักของระบบ) ====
  * ไฟล์: backend/src/main/java/com/workmatch/service/ApplicationService.java
- * หน้าที่: การสมัครงาน: นักศึกษาสมัคร/ดูสถานะ, บริษัทดูผู้สมัครและเปลี่ยนสถานะ + ผลคัดกรองผู้สมัคร และ Shortlist
+ * หน้าที่: การสมัครงาน: นักศึกษาสมัคร/ดูสถานะ, บริษัทดูผู้สมัครและเปลี่ยนสถานะ + ผลคัดกรองผู้สมัคร
  * เรียกใช้: JobApplicationRepository, JobRepository, JobSkillRepository, ResumeRepository,
  *     ResumeSkillRepository, StudentProfileRepository, StoredFileRepository, MatchService, ScreeningService
  * ถูกเรียกโดย: CompanyController, GlobalModelAdvice, JobController, StudentController
@@ -135,7 +135,7 @@ public class ApplicationService {
 
     /**
      * ตัวกรองผลคัดกรองในหน้ารายชื่อผู้สมัคร (?screen=) คีย์ -> ชื่อที่แสดง
-     * PASS/FAIL/INCOMPLETE = ผลรวมจาก ScreeningService, SHORTLIST = บริษัทเลือกไว้เอง
+     * PASS/FAIL/INCOMPLETE = ผลรวมจาก ScreeningService
      */
     public static final Map<String, String> SCREEN_FILTERS = screenFilters();
 
@@ -144,7 +144,6 @@ public class ApplicationService {
         m.put("PASS", "ผ่านทุกเกณฑ์");
         m.put("FAIL", "ไม่ผ่าน");
         m.put("INCOMPLETE", "ข้อมูลไม่ครบ");
-        m.put("SHORTLIST", "Shortlist");
         return java.util.Collections.unmodifiableMap(m);
     }
 
@@ -155,7 +154,6 @@ public class ApplicationService {
 
     public static boolean matchesScreen(ApplicantItem a, String screen) {
         if (screen == null || screen.isEmpty()) return true;
-        if ("SHORTLIST".equals(screen)) return a.shortlisted();
         return a.screening().overall().name().equals(screen);
     }
 
@@ -193,7 +191,7 @@ public class ApplicationService {
                 file.map(f -> f.getSizeBytes()).orElse(null),
                 p.filter(StudentProfile::isGpaVisible).map(StudentProfile::getGpa).orElse(null), // ส่ง GPA เมื่อนักศึกษายินยอมเท่านั้น
                 p.map(StudentProfile::getCoopStart).orElse(null), p.map(StudentProfile::getCoopEnd).orElse(null),
-                a.isShortlisted(), a.getShortlistedAt(), screeningService.evaluate(a.getJob(), s));
+                screeningService.evaluate(a.getJob(), s));
     }
 
     @Transactional
@@ -202,19 +200,6 @@ public class ApplicationService {
         a.setStatus(status);
         applications.save(a);
         return a.getJob().getId();
-    }
-
-    /**
-     * เพิ่ม/นำผู้สมัครออกจาก Shortlist (A04 UC-34) เฉพาะใบสมัครของประกาศตัวเอง
-     * ไม่บังคับว่าต้องผ่านเกณฑ์ และไม่เปลี่ยนสถานะใบสมัคร คืน true ถ้ามีการเปลี่ยนแปลง
-     */
-    @Transactional
-    public boolean setShortlisted(User company, Long applicationId, boolean value) {
-        JobApplication a = ownedApplication(company, applicationId);
-        if (a.isShortlisted() == value) return false;
-        a.setShortlisted(value);
-        applications.save(a);
-        return true;
     }
 
     /** ไฟล์เรซูเม่ PDF ของผู้สมัคร (บริษัทเปิดได้เฉพาะของผู้ที่สมัครตำแหน่งของตัวเอง) */
@@ -230,7 +215,7 @@ public class ApplicationService {
         List<ApplicantItem> items = forJob(company, jobId);
         DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         StringBuilder sb = new StringBuilder("﻿");
-        sb.append("ลำดับ,ชื่อ-นามสกุล,รหัสนิสิต,สาขาวิชา,คะแนนความสอดคล้อง (%),ทักษะที่ตรง,ผลคัดกรอง,Shortlist,สถานะ,วันที่สมัคร\r\n");
+        sb.append("ลำดับ,ชื่อ-นามสกุล,รหัสนิสิต,สาขาวิชา,คะแนนความสอดคล้อง (%),ทักษะที่ตรง,ผลคัดกรอง,สถานะ,วันที่สมัคร\r\n");
         int i = 1;
         for (ApplicantItem a : items) {
             sb.append(i++).append(',')
@@ -240,7 +225,6 @@ public class ApplicationService {
               .append(a.score() == null ? "" : String.format(Locale.ROOT, "%.1f", a.score())).append(',')
               .append(cell(String.join(" | ", a.matchedSkills()))).append(',')
               .append(cell(a.screening().summary())).append(',')
-              .append(a.shortlisted() ? "ใช่" : "").append(',')
               .append(cell(a.status().getLabel())).append(',')
               .append(a.appliedAt() == null ? "" : a.appliedAt().format(f)).append("\r\n");
         }
@@ -256,7 +240,7 @@ public class ApplicationService {
         return new ApplicantItem(a.getId(), job.getId(), job.getTitle(), s.getDisplayName(), initials(s.getDisplayName()),
                 p.map(StudentProfile::getStudentId).orElse(null), p.map(StudentProfile::getMajor).orElse(null),
                 m.map(MatchView::getMatched).orElse(List.of()), m.map(MatchView::getScore).orElse(null),
-                a.getAppliedAt(), a.getStatus(), a.isShortlisted(), screeningService.evaluate(job, s));
+                a.getAppliedAt(), a.getStatus(), screeningService.evaluate(job, s));
     }
 
     private Job owned(User company, Long jobId) {

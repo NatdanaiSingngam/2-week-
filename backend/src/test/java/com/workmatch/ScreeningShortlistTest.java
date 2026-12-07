@@ -2,7 +2,7 @@
  * ==== Workmatch · Backend · ทดสอบ (JUnit) ====
  * ทดสอบ: แผนวันที่ 2–3 ธ.ค. (โมดูล 4 ฝั่ง Backend)
  *   2 ธ.ค. เอนจินคัดกรอง (ScreeningService): ผ่าน / ไม่ผ่าน / ข้อมูลไม่ครบ / ไม่มีเกณฑ์ พร้อมเหตุผลรายเกณฑ์
- *   3 ธ.ค. Shortlist: บริษัทเพิ่ม/นำออก, บริษัทอื่นทำไม่ได้, ไม่เปลี่ยนสถานะใบสมัคร, ส่งออกใน CSV
+ *   Shortlist ถูกนำออกจากระบบแล้ว: ไม่มีปุ่ม ไม่มีตัวกรอง ไม่มีคอลัมน์ใน CSV
  * รัน: cd backend แล้ว mvnw test (H2 + NLP จำลอง ไม่ต้องเปิด MySQL/NLP)
  */
 package com.workmatch;
@@ -246,65 +246,26 @@ class ScreeningShortlistTest {
                         .with(user("a@co.com").roles("COMPANY")))
                 .andExpect(status().isOk()).andReturn().getModelAndView().getModel().get("c");
         assertThat(c.screening().overall()).isEqualTo(Outcome.FAIL);
-        assertThat(c.shortlisted()).isFalse();
     }
 
-    // ---------- 3 ธ.ค. Shortlist ----------
+    // ---------- Shortlist ถูกนำออกจากระบบแล้ว ----------
 
     @Test
-    void companyAddsAndRemovesShortlistWithoutChangingStatus() throws Exception {
+    void shortlistFeatureIsRemoved() throws Exception {
         registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
-        registration.register("บริษัท ข", "b@co.com", "password123", "COMPANY");
         Long jobId = createJob("Backend Intern", "Java SQL");
         student("s@test.com", "Java SQL", new BigDecimal("3.00"), true, CS);
         apply("s@test.com", jobId);
         Long appId = applications.findAll().get(0).getId();
         var co = user("a@co.com").roles("COMPANY");
 
-        // หน้ารายละเอียดมีปุ่มเพิ่มเข้า Shortlist
         assertThat(mvc.perform(get("/company/applications/" + appId).with(co)).andReturn().getResponse().getContentAsString())
-                .contains("action=\"/company/applications/" + appId + "/shortlist\"").contains("เพิ่มเข้า Shortlist");
-
-        mvc.perform(post("/company/applications/" + appId + "/shortlist").with(csrf()).with(co).param("value", "true"))
-                .andExpect(redirectedUrl("/company/applications/" + appId))
-                .andExpect(flash().attribute("message", "เพิ่มผู้สมัครเข้า Shortlist แล้ว"));
-        JobApplication a = applications.findById(appId).orElseThrow();
-        assertThat(a.isShortlisted()).isTrue();
-        assertThat(a.getShortlistedAt()).isNotNull();
-        assertThat(a.getStatus()).isEqualTo(ApplicationStatus.PENDING); // สถานะไม่เปลี่ยน
-        var firstTime = a.getShortlistedAt();
-
-        // เพิ่มซ้ำ: ไม่เปลี่ยนเวลาเดิม
-        mvc.perform(post("/company/applications/" + appId + "/shortlist").with(csrf()).with(co).param("value", "true"))
-                .andExpect(flash().attribute("message", "ผู้สมัครอยู่ใน Shortlist อยู่แล้ว"));
-        assertThat(applications.findById(appId).orElseThrow().getShortlistedAt()).isEqualTo(firstTime);
-
-        // หน้ารายละเอียดเปลี่ยนเป็นปุ่มนำออก, CSV มีคอลัมน์ผลคัดกรองและ Shortlist
-        assertThat(mvc.perform(get("/company/applications/" + appId).with(co)).andReturn().getResponse().getContentAsString())
-                .contains("นำออกจาก Shortlist").contains("อยู่ใน Shortlist ตั้งแต่");
+                .doesNotContain("Shortlist").doesNotContain("/shortlist");
+        assertThat(mvc.perform(get("/company/jobs/" + jobId).with(co)).andReturn().getResponse().getContentAsString())
+                .doesNotContain("Shortlist");
         String csv = mvc.perform(get("/company/jobs/" + jobId + "/applicants.csv").with(co))
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertThat(csv).contains("ผลคัดกรอง,Shortlist").contains("\"ไม่มีเกณฑ์\",ใช่,");
-
-        // การบันทึกเกณฑ์ไม่เปลี่ยน Shortlist (UC-32 Postconditions)
-        saveCriteria(jobId, "90", "", List.of(), List.of());
-        assertThat(applications.findById(appId).orElseThrow().isShortlisted()).isTrue();
-
-        // นำออก
-        mvc.perform(post("/company/applications/" + appId + "/shortlist").with(csrf()).with(co).param("value", "false"))
-                .andExpect(flash().attribute("message", "นำผู้สมัครออกจาก Shortlist แล้ว"));
-        a = applications.findById(appId).orElseThrow();
-        assertThat(a.isShortlisted()).isFalse();
-        assertThat(a.getShortlistedAt()).isNull();
-
-        // บริษัทอื่น = 404, นักศึกษา = 403, ไม่มี CSRF = 403
-        mvc.perform(post("/company/applications/" + appId + "/shortlist").with(csrf()).with(user("b@co.com").roles("COMPANY")))
-                .andExpect(status().isNotFound());
-        mvc.perform(post("/company/applications/" + appId + "/shortlist").with(csrf()).with(user("s@test.com").roles("STUDENT")))
-                .andExpect(status().isForbidden());
-        mvc.perform(post("/company/applications/" + appId + "/shortlist").with(co))
-                .andExpect(status().isForbidden());
-        assertThat(applications.findById(appId).orElseThrow().isShortlisted()).isFalse();
+        assertThat(csv).contains("ผลคัดกรอง,สถานะ").doesNotContain("Shortlist");
     }
 
     // ---------- ตัวช่วย ----------

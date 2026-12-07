@@ -285,7 +285,7 @@ public class JobController {
         model.addAttribute("counts", ApplicationService.countByStatus(applications));
         model.addAttribute("statuses", ApplicationStatus.values());
         model.addAttribute("tab", selected);
-        // ตัวกรองผลคัดกรอง (ผ่านทุกเกณฑ์ / ไม่ผ่าน / ข้อมูลไม่ครบ / Shortlist) นับภายในแท็บสถานะที่เลือก
+        // ตัวกรองผลคัดกรอง (ผ่านทุกเกณฑ์ / ไม่ผ่าน / ข้อมูลไม่ครบ) นับภายในแท็บสถานะที่เลือก
         model.addAttribute("screen", screenFilter);
         model.addAttribute("screenFilters", ApplicationService.SCREEN_FILTERS);
         model.addAttribute("screenCounts", ApplicationService.countByScreening(inTab));
