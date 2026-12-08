@@ -187,4 +187,48 @@ class CompanyVerificationTest {
         assertThat(mvc.perform(get("/login").param("suspended", "")).andReturn().getResponse().getContentAsString())
                 .contains("บัญชีนี้ใช้งานไม่ได้");
     }
+
+    @Test
+    void suspendingAVerifiedCompanyHidesItsJobsUntilTheAccountIsEnabledAgain() throws Exception {
+        Long jobId = publishedJob();
+        var profile = companyProfiles.findByUserId(companyUser.getId()).orElseThrow();
+        profile.setBusinessType("กิจการทดสอบระงับบัญชี");
+        companyProfiles.save(profile);
+        mvc.perform(post("/student/jobs/" + jobId + "/bookmark").with(csrf()).with(student));
+        mvc.perform(post("/student/jobs/" + jobId + "/apply").with(csrf()).with(student));
+        User other = registration.register("นักศึกษา คนที่สอง", "m5-st2@test.com", "password123", "STUDENT");
+        RequestPostProcessor second = user("m5-st2@test.com").roles("STUDENT");
+        mvc.perform(post("/student/resume").with(csrf()).with(second).param("text", "เขียน Java"));
+        assertThat(page("/student/jobs", second)).contains("ตำแหน่งทดสอบโมดูลห้า").contains("กิจการทดสอบระงับบัญชี");
+
+        mvc.perform(post("/admin/users/" + companyUser.getId() + "/toggle").with(csrf()).with(admin));
+
+        // ไม่เห็น (ค้นหา ตัวกรอง แดชบอร์ด รายการที่บันทึก) และเปิดไม่ได้
+        for (RequestPostProcessor who : List.of(student, second)) {
+            assertThat(page("/student/jobs", who))
+                    .doesNotContain("ตำแหน่งทดสอบโมดูลห้า").doesNotContain("กิจการทดสอบระงับบัญชี");
+            assertThat(page("/student/dashboard", who)).doesNotContain("ตำแหน่งทดสอบโมดูลห้า");
+            assertThat(page("/student/bookmarks", who)).doesNotContain("ตำแหน่งทดสอบโมดูลห้า");
+            mvc.perform(get("/student/jobs/" + jobId).with(who)).andExpect(status().isNotFound());
+        }
+        // บันทึกและสมัครใหม่ไม่ได้
+        mvc.perform(post("/student/jobs/" + jobId + "/bookmark").with(csrf()).with(second)).andExpect(status().isNotFound());
+        mvc.perform(post("/student/jobs/" + jobId + "/apply").with(csrf()).with(second)).andExpect(status().isNotFound());
+        assertThat(bookmarks.existsByStudentIdAndJobId(other.getId(), jobId)).isFalse();
+        assertThat(applications.findByStudentIdAndJobId(other.getId(), jobId)).isEmpty();
+        // ใบสมัครและรายการบันทึกเดิมยังเก็บไว้
+        assertThat(page("/student/applications", student))
+                .contains("ตำแหน่งทดสอบโมดูลห้า").contains("ประกาศถูกซ่อน").doesNotContain("href=\"/student/jobs/" + jobId + "\"");
+        assertThat(applications.findByStudentIdAndJobId(studentUser.getId(), jobId)).get()
+                .extracting(a -> a.getStatus()).isEqualTo(ApplicationStatus.PENDING);
+        assertThat(bookmarks.existsByStudentIdAndJobId(studentUser.getId(), jobId)).isTrue();
+
+        // เปิดบัญชีอีกครั้ง ประกาศกลับมาเห็น เปิด และสมัครได้
+        mvc.perform(post("/admin/users/" + companyUser.getId() + "/toggle").with(csrf()).with(admin));
+        assertThat(page("/student/jobs", second)).contains("ตำแหน่งทดสอบโมดูลห้า").contains("กิจการทดสอบระงับบัญชี");
+        assertThat(page("/student/bookmarks", student)).contains("ตำแหน่งทดสอบโมดูลห้า");
+        mvc.perform(get("/student/jobs/" + jobId).with(second)).andExpect(status().isOk());
+        mvc.perform(post("/student/jobs/" + jobId + "/apply").with(csrf()).with(second));
+        assertThat(applications.findByStudentIdAndJobId(other.getId(), jobId)).isPresent();
+    }
 }

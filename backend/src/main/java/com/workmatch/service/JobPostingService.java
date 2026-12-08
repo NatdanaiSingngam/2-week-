@@ -3,7 +3,7 @@
  * ไฟล์: backend/src/main/java/com/workmatch/service/JobPostingService.java
  * หน้าที่: ประกาศงานแบบเต็ม: สร้าง/แก้ไข/ลบ/แบบร่าง/เปลี่ยนสถานะ, ค้นหางาน, รายละเอียดงานฝั่งนักศึกษา
  * เรียกใช้: JobRepository, JobSkillRepository, MatchRepository, ResumeRepository, JobApplicationRepository,
- *     BookmarkRepository, CompanyProfileRepository, NlpClient, DictionaryService, MatchService
+ *     BookmarkRepository, CompanyProfileRepository, NlpClient, DictionaryService, MatchService, CompanyAccessService
  * ถูกเรียกโดย: GlobalModelAdvice, JobController, StudentController, ThaiFormat
  */
 package com.workmatch.service;
@@ -75,12 +75,13 @@ public class JobPostingService {
     private final MatchService matchService;
     private final com.workmatch.repository.JobScreeningCriteriaRepository criteria;
     private final ScreeningCriteriaService screening;
+    private final CompanyAccessService companyAccess;
 
     public JobPostingService(JobRepository jobs, JobSkillRepository jobSkills, MatchRepository matches,
                              ResumeRepository resumes, JobApplicationRepository applications, BookmarkRepository bookmarks,
                              CompanyProfileRepository companyProfiles, NlpClient nlpClient, DictionaryService dictionary,
                              MatchService matchService, com.workmatch.repository.JobScreeningCriteriaRepository criteria,
-                             ScreeningCriteriaService screening) {
+                             ScreeningCriteriaService screening, CompanyAccessService companyAccess) {
         this.jobs = jobs;
         this.jobSkills = jobSkills;
         this.matches = matches;
@@ -93,6 +94,7 @@ public class JobPostingService {
         this.matchService = matchService;
         this.criteria = criteria;
         this.screening = screening;
+        this.companyAccess = companyAccess;
     }
 
     // ---------- บริษัท: สร้าง / แก้ไข / ลบ ----------
@@ -207,11 +209,12 @@ public class JobPostingService {
                 .collect(Collectors.toMap(p -> p.getUser().getId(), Function.identity(), (a, b) -> a));
         Set<Long> saved = new HashSet<>(bookmarks.findJobIdsForStudent(student.getId()));
         Long resumeId = resumes.findByUserId(student.getId()).map(r -> r.getId()).orElse(null);
+        Set<Long> visible = companyAccess.studentVisibleCompanyIds();
         List<ExploreItem> out = new ArrayList<>();
         for (Job j : jobs.findOpenJobs()) {
             if (j.isExpired()) continue;
             CompanyProfile p = profiles.get(j.getCompany().getId());
-            if (p == null || !p.isVerified()) continue; // บริษัทที่ไม่ผ่านการยืนยัน นักศึกษาไม่เห็นประกาศ
+            if (!visible.contains(j.getCompany().getId())) continue; // ประกาศที่นักศึกษาไม่มีสิทธิ์เห็น
             List<String> skills = jobSkills.findByJobId(j.getId()).stream().map(JobSkill::getSkillName).toList();
             if (!type.isEmpty() && (p == null || !type.equals(p.getBusinessType()))) continue;
             if (!q.isEmpty()) {
@@ -242,7 +245,7 @@ public class JobPostingService {
         Job j = jobs.findById(jobId).orElseThrow(JobNotFoundException::new);
         if (j.getStatus() == JobStatus.DRAFT) throw new JobNotFoundException();
         Optional<CompanyProfile> p = companyProfiles.findByUserId(j.getCompany().getId());
-        if (!p.map(CompanyProfile::isVerified).orElse(false)) throw new JobNotFoundException();
+        if (!companyAccess.isVisibleToStudents(j.getCompany().getId())) throw new JobNotFoundException();
         List<SkillView> skills = jobSkills.findByJobId(j.getId()).stream()
                 .map(s -> new SkillView(s.getSkillName(), s.getCategory())).toList();
         MatchView match = matchService.matchFor(student.getId(), jobId).orElse(null);

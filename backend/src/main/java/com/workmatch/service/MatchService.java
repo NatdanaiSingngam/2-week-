@@ -123,10 +123,10 @@ public class MatchService {
     /** ข้อมูลหน้า Dashboard นักศึกษา เรียงคะแนนมากไปน้อย (ยังไม่มี resume = list ว่าง) */
     @Transactional(readOnly = true)
     public List<MatchView> dashboardFor(User student) {
-        java.util.Set<Long> approved = companyAccess.approvedCompanyIds();
+        java.util.Set<Long> visible = companyAccess.studentVisibleCompanyIds();
         return resumes.findByUserId(student.getId())
                 .map(resume -> matches.findByResumeId(resume.getId()).stream()
-                        .filter(m -> m.getJob().isAccepting() && approved.contains(m.getJob().getCompany().getId()))
+                        .filter(m -> m.getJob().isAccepting() && visible.contains(m.getJob().getCompany().getId()))
                         .map(m -> new MatchView(
                                 m.getJob().getId(),
                                 m.getJob().getTitle(),

@@ -1,9 +1,9 @@
 /*
  * ==== Workmatch · Backend · Service (ตรรกะหลักของระบบ) ====
  * ไฟล์: backend/src/main/java/com/workmatch/service/CompanyAccessService.java
- * หน้าที่: ตอบว่าสถานประกอบการผ่านการยืนยันตัวตนหรือยัง (เกณฑ์เดียวที่ใช้ทั้งฝั่งบริษัทและฝั่งนักศึกษา)
+ * หน้าที่: ตอบว่าสถานประกอบการผ่านการยืนยันตัวตนหรือยัง (ฝั่งบริษัท) และนักศึกษามองเห็นประกาศได้หรือไม่ (ฝั่งนักศึกษา)
  * เรียกใช้: CompanyProfileRepository
- * ถูกเรียกโดย: CompanyVerificationInterceptor, MatchService, ApplicationService, BookmarkService
+ * ถูกเรียกโดย: CompanyVerificationInterceptor, JobPostingService, MatchService, ApplicationService, BookmarkService
  */
 package com.workmatch.service;
 
@@ -32,9 +32,18 @@ public class CompanyAccessService {
         return companyProfiles.findByUserId(companyUserId).map(CompanyProfile::isVerified).orElse(false);
     }
 
-    /** รหัสผู้ใช้ของบริษัทที่ผ่านแล้วทั้งหมด ใช้กรองรายการประกาศฝั่งนักศึกษา */
+    /**
+     * นักศึกษามองเห็นประกาศของบริษัทนี้ได้หรือไม่ (ผ่านการยืนยัน และบัญชีไม่ถูกระงับ)
+     * ทุกหน้าฝั่งนักศึกษา รวมถึงตอนบันทึกและสมัคร ต้องใช้เมธอดนี้หรือ studentVisibleCompanyIds()
+     */
     @Transactional(readOnly = true)
-    public Set<Long> approvedCompanyIds() {
-        return companyProfiles.findApprovedUserIds();
+    public boolean isVisibleToStudents(Long companyUserId) {
+        return studentVisibleCompanyIds().contains(companyUserId);
+    }
+
+    /** รหัสผู้ใช้ของบริษัทที่นักศึกษามองเห็นทั้งหมด ใช้กรองรายการฝั่งนักศึกษา */
+    @Transactional(readOnly = true)
+    public Set<Long> studentVisibleCompanyIds() {
+        return companyProfiles.findStudentVisibleUserIds();
     }
 }

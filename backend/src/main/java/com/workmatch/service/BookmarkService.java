@@ -46,7 +46,7 @@ public class BookmarkService {
             return false;
         }).orElseGet(() -> {
             Job job = jobs.findById(jobId).orElseThrow(JobNotFoundException::new);
-            if (job.getStatus() == JobStatus.DRAFT || !companyAccess.isApproved(job.getCompany().getId())) {
+            if (job.getStatus() == JobStatus.DRAFT || !companyAccess.isVisibleToStudents(job.getCompany().getId())) {
                 throw new JobNotFoundException();
             }
             Bookmark b = new Bookmark();
@@ -64,9 +64,9 @@ public class BookmarkService {
 
     @Transactional(readOnly = true)
     public List<BookmarkItem> list(User student) {
-        java.util.Set<Long> approved = companyAccess.approvedCompanyIds();
+        java.util.Set<Long> visible = companyAccess.studentVisibleCompanyIds();
         return bookmarks.findForStudent(student.getId()).stream()
-                .filter(b -> b.getJob().getStatus() != JobStatus.DRAFT && approved.contains(b.getJob().getCompany().getId()))
+                .filter(b -> b.getJob().getStatus() != JobStatus.DRAFT && visible.contains(b.getJob().getCompany().getId()))
                 .map(b -> new BookmarkItem(b.getJob().getId(), b.getJob().getTitle(),
                         b.getJob().getCompany().getDisplayName(), b.getCreatedAt(), b.getJob().isAccepting(),
                         applications.existsByStudentIdAndJobId(student.getId(), b.getJob().getId())))
