@@ -59,17 +59,17 @@ class DemoDataLoaderTest {
 
         loader.run();
 
-        // 4 นักศึกษา + 4 บริษัท + 1 ผู้ดูแลระบบ (ส่วนเสริมตามเอกสารบทที่ 3)
-        assertThat(users.count()).isEqualTo(9);
+        // 4 นักศึกษา + 5 บริษัท (รวมบริษัทที่ถูกระงับ) + 1 ผู้ดูแลระบบ (ส่วนเสริมตามเอกสารบทที่ 3)
+        assertThat(users.count()).isEqualTo(10);
         assertThat(resumes.count()).isEqualTo(4);
-        assertThat(jobs.count()).isEqualTo(7);
-        assertThat(matches.count()).isEqualTo(28); // 4 เรซูเม่ x 7 ตำแหน่ง
+        assertThat(jobs.count()).isEqualTo(8);
+        assertThat(matches.count()).isEqualTo(29); // 4 เรซูเม่ x 7 ตำแหน่ง + 1 คู่ของประกาศบริษัทที่ถูกระงับ
         User s1 = users.findByEmail(DemoDataLoader.MARKER_EMAIL).orElseThrow();
         assertThat(s1.getPasswordHash()).startsWith("$2");
         assertThat(encoder.matches(DemoDataLoader.DEMO_PASSWORD, s1.getPasswordHash())).isTrue();
         assertThat(users.findByEmail(DemoDataLoader.ADMIN_EMAIL).orElseThrow().getRole()).isEqualTo(Role.ADMIN);
         assertThat(studentProfiles.count()).isEqualTo(4);
-        assertThat(companyProfiles.count()).isEqualTo(4);
+        assertThat(companyProfiles.count()).isEqualTo(5);
         // มีครบทุกสถานะไว้สาธิต: company1 ผ่าน, company2 รออนุมัติ, company4 ไม่อนุมัติ
         for (var expected : java.util.Map.of("company1@demo.workmatch.test", com.workmatch.entity.VerificationStatus.APPROVED,
                 "company2@demo.workmatch.test", com.workmatch.entity.VerificationStatus.PENDING,
@@ -80,13 +80,21 @@ class DemoDataLoaderTest {
         for (String mail : List.of(DemoDataLoader.TEST_STUDENT_EMAIL, DemoDataLoader.TEST_COMPANY_EMAIL)) {
             assertThat(encoder.matches("Demo1234", users.findByEmail(mail).orElseThrow().getPasswordHash())).isTrue();
         }
+        // บริษัทที่ถูกระงับ: อนุมัติแล้วแต่บัญชีถูกปิด
+        User suspended = users.findByEmail(DemoDataLoader.SUSPENDED_COMPANY_EMAIL).orElseThrow();
+        assertThat(suspended.isEnabled()).isFalse();
+        assertThat(companyProfiles.findByUserId(suspended.getId()).orElseThrow().getVerificationStatus())
+                .isEqualTo(com.workmatch.entity.VerificationStatus.APPROVED);
+        // ใบสมัครตัวอย่าง: ล็อกคะแนนแล้ว 6 ใบ และมี 1 ใบที่ตั้งใจให้ยังไม่ล็อก
+        assertThat(applications.findAll().stream().filter(com.workmatch.entity.JobApplication::isScoreLocked).count()).isEqualTo(6);
+        assertThat(applications.findAll().stream().filter(a -> !a.isScoreLocked()).count()).isEqualTo(1);
         long applicationsAfterFirstRun = applications.count();
         assertThat(applicationsAfterFirstRun).isEqualTo(7);
 
         loader.run(); // รันซ้ำต้องไม่สร้างซ้ำ
-        assertThat(users.count()).isEqualTo(9);
-        assertThat(jobs.count()).isEqualTo(7);
-        assertThat(matches.count()).isEqualTo(28);
+        assertThat(users.count()).isEqualTo(10);
+        assertThat(jobs.count()).isEqualTo(8);
+        assertThat(matches.count()).isEqualTo(29);
         assertThat(applications.count()).isEqualTo(applicationsAfterFirstRun);
     }
 }

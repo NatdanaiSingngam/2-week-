@@ -77,6 +77,7 @@ class ScoreLockTest {
         when(nlpClient.extractSkills(anyString())).thenReturn(List.of(new ExtractedSkill("Java", "programming")));
         stubScore(62.5);
         companyUser = registration.register("บริษัท โมดูลเจ็ด", "m7-co@test.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, companyUser); // โมดูล 5: บริษัทต้องได้รับอนุมัติก่อนลงประกาศ
         studentUser = registration.register("นักศึกษา โมดูลเจ็ด", "m7-st@test.com", "password123", "STUDENT");
         mvc.perform(post("/company/jobs").with(csrf()).with(company).param("title", "ตำแหน่งโมดูลเจ็ด").param("description", "ใช้ Java"));
         mvc.perform(post("/student/resume").with(csrf()).with(student).param("text", "เขียน Java"));

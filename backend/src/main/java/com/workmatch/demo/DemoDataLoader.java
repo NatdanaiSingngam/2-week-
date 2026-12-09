@@ -108,6 +108,8 @@ public class DemoDataLoader implements CommandLineRunner {
     public static final String TEST_COMPANY_EMAIL = "company3@demo.workmatch.test";
     // บริษัทสมมติสถานะ "ไม่อนุมัติ" ไว้สาธิตหน้าที่ถูกจำกัดสิทธิ์ (company1 = ผ่านแล้ว, company2 = รออนุมัติ)
     public static final String REJECTED_COMPANY_EMAIL = "company4@demo.workmatch.test";
+    /** บริษัทที่ผ่านการอนุมัติแล้วแต่ถูกผู้ดูแลระงับบัญชี (ประกาศของบริษัทนี้ต้องไม่โผล่ให้นักศึกษา) */
+    public static final String SUSPENDED_COMPANY_EMAIL = "company5@demo.workmatch.test";
 
     private final UserRepository users;
     private final RegistrationService registrationService;
@@ -224,6 +226,16 @@ public class DemoDataLoader implements CommandLineRunner {
         companyProfile(rejected, "0105500000004", "4 ถนนตัวอย่าง อำเภอเมือง จังหวัดลำปาง 52000 (ที่อยู่สมมติ)",
                 "ไอที / เทคโนโลยีสารสนเทศ", "10", "สัมภาษณ์ออนไลน์", VerificationStatus.REJECTED);
 
+        // บริษัทที่ถูกระงับ: อนุมัติแล้วแต่บัญชีถูกปิด มี 1 ประกาศไว้ดูว่านักศึกษาไม่เห็น
+        if (users.findByEmail(SUSPENDED_COMPANY_EMAIL).isEmpty()) {
+            User suspended = registrationService.register("บริษัท ถูกระงับตัวอย่าง จำกัด", SUSPENDED_COMPANY_EMAIL, DEMO_PASSWORD, "COMPANY");
+            companyProfile(suspended, "0105500000005", "5 ถนนตัวอย่าง อำเภอเมือง จังหวัดสงขลา 90000 (ที่อยู่สมมติ)",
+                    "ไอที / เทคโนโลยีสารสนเทศ", "25", "สัมภาษณ์ออนไลน์", VerificationStatus.APPROVED);
+            jobService.createJob(suspended, "Support Engineer (บริษัทถูกระงับ)", "ดูแลระบบหลังบ้านและตอบคำถามผู้ใช้ ใช้ Linux และ SQL (ประกาศตัวอย่าง)");
+            suspended.setEnabled(false);
+            users.save(suspended);
+        }
+
         Optional<User> s1 = users.findByEmail(STUDENTS.get(0).email());
         Optional<User> s2 = users.findByEmail(STUDENTS.get(1).email());
         Optional<User> s3 = users.findByEmail(STUDENTS.get(2).email());
@@ -234,7 +246,8 @@ public class DemoDataLoader implements CommandLineRunner {
         apply(s2, "Frontend Developer", ApplicationStatus.REVIEWED, "ถนัดงานหน้าเว็บด้วย React และ Figma ค่ะ (ข้อความตัวอย่าง)");
         apply(s3, "Data Analyst", ApplicationStatus.ACCEPTED, "สนใจงานวิเคราะห์ข้อมูลด้วย Python และ SQL ครับ (ข้อความตัวอย่าง)");
         apply(s3, "Backend Developer", ApplicationStatus.REJECTED, null);
-        apply(s1, "DevOps / QA", ApplicationStatus.PENDING, null);
+        // ใบสมัครนี้ตั้งใจให้ "ยังไม่ล็อก" (จำลองใบสมัครที่ส่งก่อนมีการล็อกคะแนน) ไว้สาธิตป้ายยังไม่ล็อก
+        applyUnlocked(s1, "DevOps / QA", ApplicationStatus.PENDING);
         bookmark(s1, "Frontend Developer");
         bookmark(s1, "Mobile App Developer");
     }
@@ -324,7 +337,15 @@ public class DemoDataLoader implements CommandLineRunner {
         jobs.save(j);
     }
 
+    private void applyUnlocked(Optional<User> student, String titlePrefix, ApplicationStatus status) {
+        apply(student, titlePrefix, status, null, false);
+    }
+
     private void apply(Optional<User> student, String titlePrefix, ApplicationStatus status, String coverLetter) {
+        apply(student, titlePrefix, status, coverLetter, true);
+    }
+
+    private void apply(Optional<User> student, String titlePrefix, ApplicationStatus status, String coverLetter, boolean lock) {
         student.ifPresent(s -> findJob(titlePrefix).ifPresent(job -> {
             if (applications.existsByStudentIdAndJobId(s.getId(), job.getId())) return;
             JobApplication a = new JobApplication();
@@ -332,6 +353,13 @@ public class DemoDataLoader implements CommandLineRunner {
             a.setJob(job);
             a.setCoverLetter(coverLetter);
             a.setStatus(status);
+            if (lock) {
+                try {
+                    matchService.snapshot(s.getId(), job.getId()).ifPresent(a::lockScore);
+                } catch (RuntimeException e) {
+                    log.warn("[demo] ล็อกคะแนนใบสมัครตัวอย่างไม่ได้ (NLP ไม่พร้อม): {}", e.getMessage());
+                }
+            }
             applications.save(a);
         }));
     }
