@@ -21,6 +21,14 @@ public interface BookmarkRepository extends JpaRepository<Bookmark, Long> {
     @Query("select b from Bookmark b join fetch b.job j join fetch j.company where b.student.id = ?1 order by b.createdAt desc")
     List<Bookmark> findForStudent(Long studentId);
 
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from Bookmark b where b.student.id = ?1")
+    void deleteByStudentId(Long studentId);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from Bookmark b where b.job.id = ?1")
+    void deleteByJobId(Long jobId);
+
     @Query("select b.job.id from Bookmark b where b.student.id = ?1")
     List<Long> findJobIdsForStudent(Long studentId);
 }

@@ -18,7 +18,16 @@ import com.workmatch.entity.Role;
 import com.workmatch.entity.User;
 import com.workmatch.entity.VerificationStatus;
 import com.workmatch.nlp.NlpClient;
+import com.workmatch.entity.Job;
+import com.workmatch.entity.Resume;
+import com.workmatch.repository.BookmarkRepository;
 import com.workmatch.repository.CompanyProfileRepository;
+import com.workmatch.repository.JobScreeningCriteriaRepository;
+import com.workmatch.repository.JobSkillRepository;
+import com.workmatch.repository.ResumeRepository;
+import com.workmatch.repository.ResumeSkillRepository;
+import com.workmatch.repository.StoredFileRepository;
+import com.workmatch.repository.StudentProfileRepository;
 import com.workmatch.repository.JobApplicationRepository;
 import com.workmatch.repository.JobRepository;
 import com.workmatch.repository.MatchRepository;
@@ -26,6 +35,8 @@ import com.workmatch.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+import java.util.regex.Pattern;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
@@ -49,10 +60,31 @@ public class AdminService {
     private final MatchRepository matches;
     private final NlpClient nlpClient;
     private final ErrorLogService errorLogs;
+    private final RegistrationService registration;
+    private final BookmarkRepository bookmarks;
+    private final StudentProfileRepository studentProfiles;
+    private final ResumeRepository resumes;
+    private final ResumeSkillRepository resumeSkills;
+    private final JobSkillRepository jobSkills;
+    private final JobScreeningCriteriaRepository criteria;
+    private final StoredFileRepository storedFiles;
+
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     public AdminService(UserRepository users, CompanyProfileRepository companyProfiles, JobRepository jobs,
                         JobApplicationRepository applications, MatchRepository matches, NlpClient nlpClient,
-                        ErrorLogService errorLogs) {
+                        ErrorLogService errorLogs, RegistrationService registration, BookmarkRepository bookmarks,
+                        StudentProfileRepository studentProfiles, ResumeRepository resumes,
+                        ResumeSkillRepository resumeSkills, JobSkillRepository jobSkills,
+                        JobScreeningCriteriaRepository criteria, StoredFileRepository storedFiles) {
+        this.registration = registration;
+        this.bookmarks = bookmarks;
+        this.studentProfiles = studentProfiles;
+        this.resumes = resumes;
+        this.resumeSkills = resumeSkills;
+        this.jobSkills = jobSkills;
+        this.criteria = criteria;
+        this.storedFiles = storedFiles;
         this.users = users;
         this.companyProfiles = companyProfiles;
         this.jobs = jobs;
@@ -139,6 +171,85 @@ public class AdminService {
         u.setEnabled(!u.isEnabled());
         users.save(u);
         return u.isEnabled();
+    }
+
+    // ---------- จัดการผู้ใช้: เพิ่ม / แก้ไข / ลบ ----------
+
+    /**
+     * เพิ่มบัญชีโดยผู้ดูแล: ผู้ดูแลตั้งรหัสเริ่มต้น เก็บแบบ hash เหมือนการสมัครปกติ (ไม่เก็บ/แสดงรหัสเดิมอีก)
+     * นักศึกษา/บริษัทที่สร้างด้วยวิธีนี้ยังไม่มีข้อมูลโปรไฟล์ ผู้ใช้กรอกเองตอนเข้าระบบ
+     */
+    @Transactional
+    public User createUser(String displayName, String email, String password, String role) {
+        if ("ADMIN".equals(role)) return registration.createAdmin(displayName == null ? "" : displayName.trim(), email, password);
+        return registration.register(displayName, email, password, role);
+    }
+
+    /** แก้ชื่อที่แสดงและอีเมล (บัญชีผู้ดูแลระบบแก้ผ่านหน้านี้ไม่ได้) */
+    @Transactional
+    public void updateUser(Long userId, String displayName, String email) {
+        User u = users.findById(userId).orElseThrow(() -> new IllegalArgumentException("ไม่พบผู้ใช้"));
+        if (u.getRole() == Role.ADMIN) throw new IllegalArgumentException("แก้ข้อมูลบัญชีผู้ดูแลระบบจากหน้านี้ไม่ได้");
+        String name = displayName == null ? "" : displayName.trim();
+        String mail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        if (name.isEmpty()) throw new IllegalArgumentException("กรุณากรอกชื่อที่แสดง");
+        if (name.length() > 150) throw new IllegalArgumentException("ชื่อยาวเกิน 150 ตัวอักษร");
+        if (!EMAIL.matcher(mail).matches() || mail.length() > 255) throw new IllegalArgumentException("รูปแบบอีเมลไม่ถูกต้อง");
+        if (!mail.equals(u.getEmail()) && users.existsByEmail(mail)) throw new IllegalArgumentException("อีเมลนี้ถูกใช้แล้ว");
+        u.setDisplayName(name);
+        u.setEmail(mail);
+        users.save(u);
+    }
+
+    @Transactional(readOnly = true)
+    public User userById(Long userId) {
+        return users.findById(userId).orElseThrow(() -> new IllegalArgumentException("ไม่พบผู้ใช้"));
+    }
+
+    /** จำนวนใบสมัครที่จะหายไปหรือที่ขวางการลบ (ใช้แสดงในหน้ายืนยัน) */
+    @Transactional(readOnly = true)
+    public long applicationCountFor(User u) {
+        return u.getRole() == Role.COMPANY ? applications.countByJobCompanyId(u.getId())
+                : applications.findForStudent(u.getId()).size();
+    }
+
+    /**
+     * ลบบัญชีถาวร ทุกขั้นอยู่ใน transaction เดียว ถ้าขั้นใดพังจะย้อนกลับทั้งหมด
+     * ห้ามลบบัญชีผู้ดูแลและห้ามลบตัวเอง
+     * นักศึกษา: ลบโปรไฟล์ เรซูเม่ ทักษะ ผลจับคู่ ใบสมัคร งานที่บันทึก และไฟล์ของเขา
+     * บริษัท: ถ้ามีใบสมัครในประกาศของบริษัท ห้ามลบ (ให้ใช้การระงับ) ถ้าไม่มี ลบประกาศและข้อมูลของบริษัทพร้อมกัน
+     */
+    @Transactional
+    public void deleteUser(Long userId, User actingAdmin) {
+        User u = users.findById(userId).orElseThrow(() -> new IllegalArgumentException("ไม่พบผู้ใช้"));
+        if (u.getRole() == Role.ADMIN) throw new IllegalArgumentException("ลบบัญชีผู้ดูแลระบบไม่ได้");
+        if (actingAdmin != null && actingAdmin.getId().equals(u.getId())) throw new IllegalArgumentException("ลบบัญชีของตัวเองไม่ได้");
+        if (u.getRole() == Role.COMPANY) {
+            long apps = applications.countByJobCompanyId(u.getId());
+            if (apps > 0) {
+                throw new IllegalArgumentException("ลบบริษัทนี้ไม่ได้ เพราะมีใบสมัคร " + apps + " ใบในประกาศของบริษัท ให้ใช้การระงับบัญชีแทน");
+            }
+            for (Job job : jobs.findByCompanyId(u.getId())) {
+                bookmarks.deleteByJobId(job.getId());
+                matches.deleteByJobId(job.getId());
+                criteria.deleteByJobId(job.getId());
+                jobSkills.deleteByJobId(job.getId());
+                jobs.delete(job);
+            }
+            companyProfiles.findByUserId(u.getId()).ifPresent(companyProfiles::delete);
+        } else {
+            bookmarks.deleteByStudentId(u.getId());
+            applications.deleteByStudentId(u.getId());
+            resumes.findByUserId(u.getId()).ifPresent((Resume r) -> {
+                matches.deleteByResumeId(r.getId());
+                resumeSkills.deleteByResumeId(r.getId());
+                resumes.delete(r);
+            });
+            studentProfiles.findByUserId(u.getId()).ifPresent(studentProfiles::delete);
+        }
+        storedFiles.deleteByOwnerId(u.getId());
+        users.delete(u);
+        users.flush();
     }
 
     @SuppressWarnings("unused")

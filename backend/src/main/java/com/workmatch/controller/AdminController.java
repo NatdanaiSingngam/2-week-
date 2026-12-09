@@ -4,8 +4,10 @@
  * หน้าที่: หน้าผู้ดูแลระบบ: ภาพรวม, อนุมัติบริษัท, พจนานุกรมทักษะ, คำพ้อง, บันทึกข้อผิดพลาด, จัดการผู้ใช้
  * URL ที่รับ: GET /admin, GET /admin/companies, POST /admin/companies/{userId}/review,
  *     GET /admin/companies/{userId}/document, GET /admin/skills, POST /admin/skills,
- *     POST /admin/skills/{id}, POST /admin/skills/{id}/toggle, GET /admin/synonyms, POST /admin/synonyms,
- *     POST /admin/synonyms/{id}/delete, GET /admin/logs, GET /admin/users, POST /admin/users/{id}/toggle,
+ *     POST /admin/skills/{id}, POST /admin/skills/{id}/toggle, POST /admin/skills/{id}/delete,
+ *     GET /admin/synonyms, POST /admin/synonyms, POST /admin/synonyms/{id}, POST /admin/synonyms/{id}/delete,
+ *     GET /admin/logs, GET /admin/users, POST /admin/users, POST /admin/users/{id}, POST /admin/users/{id}/toggle,
+ *     GET /admin/users/{id}/delete (หน้ายืนยัน), POST /admin/users/{id}/delete,
  *     POST /admin/skills/reextract (สกัดทักษะเรซูเม่ใหม่ทั้งหมด), POST /admin/files/cleanup (ลบไฟล์ PDF ที่ค้าง)
  * แสดงผลที่หน้า: frontend/templates/admin/companies.html, frontend/templates/admin/logs.html,
  *     frontend/templates/admin/overview.html, frontend/templates/admin/skills.html,
@@ -176,10 +178,23 @@ public class AdminController {
         return "redirect:/admin/skills";
     }
 
+    /** ลบทักษะถาวร (ถ้ายังมีประกาศที่เปิดรับใช้อยู่จะไม่ลบ และบอกให้ใช้ปิดใช้งาน) */
+    @PostMapping("/admin/skills/{id}/delete")
+    public String deleteSkill(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            dictionary.deleteSkill(id);
+            synced(redirect, "ลบทักษะแล้ว");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/skills";
+    }
+
     // ---------- คำพ้องความหมาย ----------
 
     @GetMapping("/admin/synonyms")
-    public String synonyms(Model model) {
+    public String synonyms(@RequestParam(required = false) Long edit, Model model) {
+        model.addAttribute("edit", edit);
         model.addAttribute("synonyms", dictionary.allSynonyms());
         model.addAttribute("skills", dictionary.activeSkills());
         model.addAttribute("section", "synonyms");
@@ -194,6 +209,19 @@ public class AdminController {
             synced(redirect, "เชื่อม \"" + alias.trim() + "\" กับ " + target + " แล้ว");
         } catch (IllegalArgumentException | NullPointerException e) {
             redirect.addFlashAttribute("error", e instanceof NullPointerException ? "กรุณากรอกคำศัพท์" : e.getMessage());
+        }
+        return "redirect:/admin/synonyms";
+    }
+
+    @PostMapping("/admin/synonyms/{id}")
+    public String updateSynonym(@PathVariable Long id, @RequestParam(required = false) String alias,
+                                @RequestParam(required = false) String target, RedirectAttributes redirect) {
+        try {
+            dictionary.updateSynonym(id, alias, target);
+            synced(redirect, "บันทึกการแก้ไขคำพ้องแล้ว");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/synonyms?edit=" + id;
         }
         return "redirect:/admin/synonyms";
     }
@@ -215,10 +243,66 @@ public class AdminController {
     }
 
     @GetMapping("/admin/users")
-    public String users(Model model) {
+    public String users(@RequestParam(required = false) Long edit, Model model) {
+        model.addAttribute("edit", edit);
+        model.addAttribute("me", currentUserService.getCurrentUser().getId());
         model.addAttribute("users", adminService.usersList());
         model.addAttribute("section", "users");
         return "admin/users";
+    }
+
+    /** เพิ่มบัญชีโดยผู้ดูแล: รหัสผ่านที่กรอกเก็บแบบ hash และไม่แสดงซ้ำหลังบันทึก */
+    @PostMapping("/admin/users")
+    public String createUser(@RequestParam(required = false) String name, @RequestParam(required = false) String email,
+                             @RequestParam(required = false) String password, @RequestParam(required = false) String role,
+                             RedirectAttributes redirect) {
+        try {
+            adminService.createUser(name, email, password, role);
+            redirect.addFlashAttribute("message", "เพิ่มบัญชีแล้ว แจ้งรหัสผ่านเริ่มต้นให้เจ้าของบัญชีเอง ระบบจะไม่แสดงรหัสนี้อีก");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/users";
+    }
+
+    @PostMapping("/admin/users/{id}")
+    public String updateUser(@PathVariable Long id, @RequestParam(required = false) String name,
+                             @RequestParam(required = false) String email, RedirectAttributes redirect) {
+        try {
+            adminService.updateUser(id, name, email);
+            redirect.addFlashAttribute("message", "บันทึกข้อมูลผู้ใช้แล้ว");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/users?edit=" + id;
+        }
+        return "redirect:/admin/users";
+    }
+
+    /** หน้ายืนยันก่อนลบบัญชี (แสดงว่าจะลบอะไรบ้าง) */
+    @GetMapping("/admin/users/{id}/delete")
+    public String confirmDelete(@PathVariable Long id, Model model, RedirectAttributes redirect) {
+        try {
+            var target = adminService.userById(id);
+            model.addAttribute("target", target);
+            model.addAttribute("applicationCount", adminService.applicationCountFor(target));
+            model.addAttribute("isSelf", target.getId().equals(currentUserService.getCurrentUser().getId()));
+            model.addAttribute("section", "users");
+            return "admin/user-delete";
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/users";
+        }
+    }
+
+    @PostMapping("/admin/users/{id}/delete")
+    public String deleteUser(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            adminService.deleteUser(id, currentUserService.getCurrentUser());
+            redirect.addFlashAttribute("message", "ลบบัญชีและข้อมูลของบัญชีนั้นแล้ว");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/users";
     }
 
     @PostMapping("/admin/users/{id}/toggle")

@@ -1,0 +1,36 @@
+<!--/*
+  ==== Workmatch · Frontend · หน้า admin/user-delete.html ====
+  หน้าที่: หน้ายืนยันก่อนลบบัญชีผู้ใช้ถาวร (บอกว่าจะลบอะไร และกรณีที่ลบไม่ได้)
+  แสดงโดย: AdminController (GET /admin/users/{id}/delete)
+  ข้อมูลที่ได้รับจาก Controller: section, target, applicationCount, isSelf
+  ส่งฟอร์มไปที่: POST /admin/users/{id}/delete
+  ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
+*/-->
+<!DOCTYPE html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('ยืนยันการลบบัญชี')}"><title>ยืนยันการลบบัญชี | Workmatch</title></head>
+<body class="admin-body">
+<aside th:replace="~{fragments/layout :: adminSidebar(${section})}"></aside>
+<main id="main" class="admin-main">
+<div class="page-title"><h1>ยืนยันการลบบัญชี</h1><p>การลบถาวร กู้คืนไม่ได้</p></div>
+<section class="card danger-zone" aria-labelledby="del-title">
+  <h2 id="del-title" th:text="${target.displayName + ' (' + target.email + ')'}">ชื่อ (อีเมล)</h2>
+  <p th:text="${target.role.name() == 'STUDENT' ? 'นักศึกษา' : (target.role.name() == 'COMPANY' ? 'สถานประกอบการ' : 'ผู้ดูแลระบบ')}">นักศึกษา</p>
+
+  <p th:if="${target.role.name() == 'ADMIN'}"><strong>ลบบัญชีผู้ดูแลระบบไม่ได้</strong></p>
+  <p th:if="${isSelf}"><strong>ลบบัญชีของตัวเองไม่ได้</strong></p>
+  <p th:if="${target.role.name() == 'COMPANY' and applicationCount > 0}"><strong th:text="${'ลบบริษัทนี้ไม่ได้ เพราะมีใบสมัคร ' + applicationCount + ' ใบในประกาศของบริษัท ให้ใช้การระงับบัญชีแทน'}">ลบไม่ได้</strong></p>
+
+  <th:block th:if="${target.role.name() != 'ADMIN' and !isSelf and !(target.role.name() == 'COMPANY' and applicationCount > 0)}">
+    <p th:if="${target.role.name() == 'STUDENT'}" th:text="${'ระบบจะลบโปรไฟล์ เรซูเม่ ทักษะ ผลจับคู่ งานที่บันทึก ไฟล์ และใบสมัครทั้งหมดของนักศึกษาคนนี้ (' + applicationCount + ' ใบ)'}">จะลบอะไรบ้าง</p>
+    <p th:if="${target.role.name() == 'COMPANY'}">ระบบจะลบข้อมูลสถานประกอบการ เอกสารยืนยันตัวตน และประกาศงานทั้งหมดของบริษัทนี้ (ไม่มีใบสมัครค้างอยู่)</p>
+    <form method="post" class="actions" th:action="@{/admin/users/{id}/delete(id=${target.id})}">
+      <button type="submit" class="danger">ลบบัญชีถาวร</button>
+      <a class="button secondary" th:href="@{/admin/users}">ยกเลิก</a>
+    </form>
+  </th:block>
+  <p th:if="${target.role.name() == 'ADMIN' or isSelf or (target.role.name() == 'COMPANY' and applicationCount > 0)}"><a class="button secondary" th:href="@{/admin/users}">กลับไปรายการผู้ใช้</a></p>
+</section>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body></html>
