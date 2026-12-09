@@ -95,6 +95,12 @@ public class ApplicationService {
         a.setJob(job);
         a.setCoverLetter(letter.isEmpty() ? null : letter);
         a.setStatus(ApplicationStatus.PENDING);
+        // ล็อกคะแนน ณ วันที่สมัคร (NLP ไม่พร้อม = สมัครได้ แต่ใบสมัครนี้จะแสดงว่า "ยังไม่ล็อก")
+        try {
+            matchService.snapshot(student.getId(), jobId).ifPresent(a::lockScore);
+        } catch (com.workmatch.nlp.NlpUnavailableException e) {
+            org.slf4j.LoggerFactory.getLogger(ApplicationService.class).warn("[apply] ล็อกคะแนนไม่ได้ เพราะเชื่อมต่อ NLP ไม่ได้ (ใบสมัคร {} / ประกาศ {})", student.getId(), jobId);
+        }
         return applications.save(a).getId();
     }
 
@@ -172,17 +178,21 @@ public class ApplicationService {
         User s = a.getStudent();
         Optional<StudentProfile> p = studentProfiles.findByUserId(s.getId());
         Optional<Resume> resume = resumes.findByUserId(s.getId());
-        Set<String> have = resume.map(r -> resumeSkills.findByResumeId(r.getId()).stream()
-                .map(ResumeSkill::getSkillName).collect(Collectors.toCollection(java.util.LinkedHashSet::new)))
-                .orElse(new java.util.LinkedHashSet<>());
+        // ล็อกคะแนนแล้ว: ใช้ทักษะ ณ วันที่สมัคร (เรซูเม่/ประกาศที่แก้ทีหลังไม่ทำให้ภาพเปลี่ยน) ยังไม่ล็อก: ใช้ข้อมูลปัจจุบัน
+        Set<String> have = a.isScoreLocked()
+                ? new java.util.LinkedHashSet<>(matchService.skillsFromJson(a.getLockedResumeSkills()))
+                : resume.map(r -> resumeSkills.findByResumeId(r.getId()).stream()
+                        .map(ResumeSkill::getSkillName).collect(Collectors.toCollection(java.util.LinkedHashSet::new)))
+                        .orElse(new java.util.LinkedHashSet<>());
         Set<String> haveLower = have.stream().map(x -> x.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
-        List<String> required = jobSkills.findByJobId(a.getJob().getId()).stream().map(JobSkill::getSkillName).toList();
+        List<String> required = a.isScoreLocked() ? matchService.skillsFromJson(a.getLockedJobSkills())
+                : jobSkills.findByJobId(a.getJob().getId()).stream().map(JobSkill::getSkillName).toList();
         Set<String> requiredLower = required.stream().map(x -> x.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
         List<SkillCheck> checks = required.stream().map(n -> new SkillCheck(n, haveLower.contains(n.toLowerCase(Locale.ROOT)))).toList();
         List<String> others = have.stream().filter(n -> !requiredLower.contains(n.toLowerCase(Locale.ROOT))).toList();
         Long fileId = resume.map(Resume::getResumeFileId).orElse(null);
         var file = fileId == null ? Optional.<com.workmatch.entity.StoredFile>empty() : files.findById(fileId);
-        Double score = matchService.matchFor(s.getId(), a.getJob().getId()).map(MatchView::getScore).orElse(null);
+        Double score = lockedScore(a);
         return new CandidateDetail(a.getId(), a.getJob().getId(), a.getJob().getTitle(), s.getDisplayName(),
                 initials(s.getDisplayName()), s.getEmail(), p.map(StudentProfile::getPhone).orElse(null),
                 p.map(StudentProfile::getStudentId).orElse(null), p.map(StudentProfile::getFaculty).orElse(null),
@@ -191,7 +201,7 @@ public class ApplicationService {
                 file.map(f -> f.getSizeBytes()).orElse(null),
                 p.filter(StudentProfile::isGpaVisible).map(StudentProfile::getGpa).orElse(null), // ส่ง GPA เมื่อนักศึกษายินยอมเท่านั้น
                 p.map(StudentProfile::getCoopStart).orElse(null), p.map(StudentProfile::getCoopEnd).orElse(null),
-                screeningService.evaluate(a.getJob(), s));
+                screeningService.evaluate(a.getJob(), s, score));
     }
 
     @Transactional
@@ -215,14 +225,14 @@ public class ApplicationService {
         List<ApplicantItem> items = forJob(company, jobId);
         DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         StringBuilder sb = new StringBuilder("﻿");
-        sb.append("ลำดับ,ชื่อ-นามสกุล,รหัสนิสิต,สาขาวิชา,คะแนนความสอดคล้อง (%),ทักษะที่ตรง,ผลคัดกรอง,สถานะ,วันที่สมัคร\r\n");
+        sb.append("ลำดับ,ชื่อ-นามสกุล,รหัสนิสิต,สาขาวิชา,คะแนน ณ วันที่สมัคร (%),ทักษะที่ตรง,ผลคัดกรอง,สถานะ,วันที่สมัคร\r\n");
         int i = 1;
         for (ApplicantItem a : items) {
             sb.append(i++).append(',')
               .append(cell(a.studentName())).append(',')
               .append(cell(a.studentId())).append(',')
               .append(cell(a.major())).append(',')
-              .append(a.score() == null ? "" : String.format(Locale.ROOT, "%.1f", a.score())).append(',')
+              .append(a.score() == null ? "ยังไม่ล็อก" : String.format(Locale.ROOT, "%.1f", a.score())).append(',')
               .append(cell(String.join(" | ", a.matchedSkills()))).append(',')
               .append(cell(a.screening().summary())).append(',')
               .append(cell(a.status().getLabel())).append(',')
@@ -236,11 +246,17 @@ public class ApplicationService {
     private ApplicantItem item(JobApplication a, Job job) {
         User s = a.getStudent();
         Optional<StudentProfile> p = studentProfiles.findByUserId(s.getId());
-        Optional<MatchView> m = matchService.matchFor(s.getId(), job.getId());
+        // คะแนนและทักษะที่ตรงมาจากที่ล็อกตอนสมัคร (ใบสมัครที่ยังไม่ล็อก: score เป็น null)
+        Double score = lockedScore(a);
         return new ApplicantItem(a.getId(), job.getId(), job.getTitle(), s.getDisplayName(), initials(s.getDisplayName()),
                 p.map(StudentProfile::getStudentId).orElse(null), p.map(StudentProfile::getMajor).orElse(null),
-                m.map(MatchView::getMatched).orElse(List.of()), m.map(MatchView::getScore).orElse(null),
-                a.getAppliedAt(), a.getStatus(), screeningService.evaluate(job, s));
+                a.isScoreLocked() ? matchService.skillsFromJson(a.getLockedMatchedSkills()) : List.of(), score,
+                a.getAppliedAt(), a.getStatus(), screeningService.evaluate(job, s, score));
+    }
+
+    /** คะแนน ณ วันที่สมัคร (null = ใบสมัครนี้ยังไม่ล็อก) */
+    private static Double lockedScore(JobApplication a) {
+        return a.getLockedScore() == null ? null : a.getLockedScore().doubleValue();
     }
 
     private Job owned(User company, Long jobId) {

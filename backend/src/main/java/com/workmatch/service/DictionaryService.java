@@ -122,6 +122,35 @@ public class DictionaryService {
         }
     }
 
+    /**
+     * เวอร์ชันพจนานุกรม ณ ตอนนี้: hash ของชุดทักษะที่เปิดใช้งานพร้อมหมวดและคำพ้อง (เปลี่ยนเมื่อพจนานุกรมเปลี่ยน)
+     * จดคู่กับคะแนนที่ล็อกตอนสมัคร เพื่อรู้ว่าคะแนนเก่าใช้พจนานุกรมชุดไหน (12 ตัวอักษรแรกของ SHA-256)
+     */
+    @Transactional(readOnly = true)
+    public String version() {
+        java.util.TreeMap<String, java.util.TreeSet<String>> byName = new java.util.TreeMap<>();
+        Map<Long, String> names = new LinkedHashMap<>();
+        for (SkillEntry e : skills.findAllByOrderByIdAsc()) {
+            if (!e.isActive()) continue;
+            names.put(e.getId(), e.getName().toLowerCase(Locale.ROOT));
+            byName.put(e.getName().toLowerCase(Locale.ROOT) + "|" + e.getCategory(), new java.util.TreeSet<>());
+        }
+        for (SkillSynonym s : synonyms.findAll()) {
+            String n = names.get(s.getSkill().getId());
+            if (n == null) continue;
+            byName.entrySet().stream().filter(en -> en.getKey().startsWith(n + "|")).findFirst()
+                    .ifPresent(en -> en.getValue().add(s.getAlias().toLowerCase(Locale.ROOT)));
+        }
+        StringBuilder sb = new StringBuilder();
+        byName.forEach((k, v) -> sb.append(k).append('=').append(String.join(",", v)).append(';'));
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(h).substring(0, 12);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     // ---------- ทักษะ ----------
 
     @Transactional(readOnly = true)

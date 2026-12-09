@@ -55,6 +55,7 @@ public class MatchService {
     private final ResumeSkillRepository resumeSkills;
     private final NlpClient nlpClient;
     private final ObjectMapper objectMapper;
+    private final DictionaryService dictionary;
 
     /** ขั้นต่ำที่นับว่า "จับคู่ได้" = คะแนนมากกว่าค่านี้ คือระดับ "ปานกลาง" ขึ้นไป (เกณฑ์ระดับอยู่ที่ MatchLevels) */
     public static final double RECOMMEND_MIN_SCORE = MatchLevels.UNSUITABLE_MAX;
@@ -62,7 +63,8 @@ public class MatchService {
 
     public MatchService(MatchRepository matches, JobRepository jobs, JobSkillRepository jobSkills,
                         ResumeRepository resumes, ResumeSkillRepository resumeSkills,
-                        NlpClient nlpClient, ObjectMapper objectMapper) {
+                        NlpClient nlpClient, ObjectMapper objectMapper, DictionaryService dictionary) {
+        this.dictionary = dictionary;
         this.matches = matches;
         this.jobs = jobs;
         this.jobSkills = jobSkills;
@@ -83,7 +85,7 @@ public class MatchService {
             if (!job.isOpen()) continue; // แบบร่าง / ปิดรับสมัคร ไม่นำมาจับคู่
             List<String> jobSkillNames = jobSkillNames(job.getId());
             if (jobSkillNames.isEmpty()) continue; // ประกาศที่ไม่มีทักษะ ข้ามและไม่สร้างแถว
-            upsert(resume, job, nlpClient.match(resumeSkillNames, jobSkillNames, stats));
+            upsert(resume, job, score(resumeSkillNames, jobSkillNames, stats));
             count++;
         }
         return count;
@@ -99,7 +101,7 @@ public class MatchService {
         CorpusStats stats = corpusStats();
         int count = 0;
         for (Resume resume : resumes.findAll()) {
-            upsert(resume, job, nlpClient.match(resumeSkillNames(resume.getId()), jobSkillNames, stats));
+            upsert(resume, job, score(resumeSkillNames(resume.getId()), jobSkillNames, stats));
             count++;
         }
         return count;
@@ -156,6 +158,48 @@ public class MatchService {
     // ---------- ภายใน ----------
 
     /** ถ้ามีแถวของคู่นี้แล้วให้อัปเดต ไม่สร้างแถวซ้ำ (unique resume_id + job_id) */
+    /**
+     * จุดเดียวที่ขอคะแนนจาก NLP (ทั้งคำนวณทั้งระบบและล็อกตอนสมัครเรียกผ่านที่นี่)
+     * สูตรอยู่ที่ NLP เท่านั้น Java ไม่คิดเอง
+     */
+    private MatchResult score(List<String> resumeSkillNames, List<String> jobSkillNames, CorpusStats stats) {
+        return nlpClient.match(resumeSkillNames, jobSkillNames, stats);
+    }
+
+    /**
+     * ภาพคะแนน ณ ตอนนี้ของเรซูเม่ x ประกาศ สำหรับล็อกตอนสมัคร: คิดสดด้วยทักษะและคลังเอกสารปัจจุบัน
+     * ไม่เขียนตาราง matches คืนค่าว่างถ้านักศึกษายังไม่มีเรซูเม่หรือประกาศไม่มีทักษะ
+     * NLP ไม่พร้อมจะโยน NlpUnavailableException (ผู้เรียกตัดสินใจเอง)
+     */
+    // noRollbackFor: ผู้เรียก (apply) จับ NlpUnavailableException แล้วสมัครต่อ ต้องไม่ทำให้ transaction ของการสมัครถูกมาร์ก rollback-only
+    @Transactional(readOnly = true, noRollbackFor = com.workmatch.nlp.NlpUnavailableException.class)
+    public java.util.Optional<ScoreSnapshot> snapshot(Long studentUserId, Long jobId) {
+        java.util.Optional<Resume> resume = resumes.findByUserId(studentUserId);
+        if (resume.isEmpty()) return java.util.Optional.empty();
+        List<String> resumeNames = resumeSkillNames(resume.get().getId());
+        List<String> jobNames = jobSkillNames(jobId);
+        if (jobNames.isEmpty()) return java.util.Optional.empty();
+        MatchResult r = score(resumeNames, jobNames, corpusStats());
+        if (r == null) return java.util.Optional.empty();
+        return java.util.Optional.of(new ScoreSnapshot(oneDecimal(r.score()), toJson(r.matched()), toJson(r.missing()),
+                toJson(resumeNames), toJson(jobNames),
+                toJsonObject(r.idf()), r.formulaVersion() == null ? "unknown" : r.formulaVersion(),
+                dictionary.version(), java.time.LocalDateTime.now()));
+    }
+
+    /** อ่านรายการ JSON ที่เก็บไว้ (ใช้แสดงทักษะที่ตรง/ขาด ณ วันที่สมัคร) */
+    public List<String> skillsFromJson(String json) {
+        return fromJson(json);
+    }
+
+    private String toJsonObject(java.util.Map<String, Double> map) {
+        try {
+            return objectMapper.writeValueAsString(map == null ? java.util.Map.of() : map);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private void upsert(Resume resume, Job job, MatchResult result) {
         Match row = matches.findByResumeIdAndJobId(resume.getId(), job.getId()).orElseGet(() -> {
             Match m = new Match();

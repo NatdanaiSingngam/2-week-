@@ -17,7 +17,9 @@ class MatchLevelsTest {
         assertThat(MatchLevels.level(40.0)).isEqualTo("low");
         assertThat(MatchLevels.level(40.1)).isEqualTo("medium");
         assertThat(MatchLevels.level(41)).isEqualTo("medium");
-        assertThat(MatchLevels.level(89.9)).isEqualTo("medium");
+        assertThat(MatchLevels.level(69.9)).isEqualTo("medium");
+        assertThat(MatchLevels.level(70)).isEqualTo("high");   // A4: เหมาะ = 70 ขึ้นไป (เดิม 90 ขึ้นไป)
+        assertThat(MatchLevels.level(89.9)).isEqualTo("high");
         assertThat(MatchLevels.level(90)).isEqualTo("high");
         assertThat(MatchLevels.level(100)).isEqualTo("high");
         assertThat(MatchLevels.level(null)).isEqualTo("low");

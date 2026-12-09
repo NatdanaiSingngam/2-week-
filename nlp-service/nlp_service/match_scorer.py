@@ -20,6 +20,9 @@
 """
 import math
 
+# เวอร์ชันสูตรคะแนน: เปลี่ยนค่านี้ทุกครั้งที่เปลี่ยนวิธีคิดคะแนน (ระบบจดไว้คู่กับคะแนนที่ล็อกตอนสมัคร เพื่ออธิบายคะแนนเก่าได้)
+FORMULA_VERSION = "tfidf-cosine-v1"
+
 
 def _norm(skills):
     """ตัดซ้ำ/ช่องว่าง/ตัวพิมพ์ แต่เก็บชื่อเดิมไว้แสดงผล"""
@@ -64,7 +67,10 @@ def match_skills(resume_skills: list[str], job_skills: list[str],
     # สูตรเทียบ: Cosine แบบ 0/1 (ทุกทักษะน้ำหนักเท่ากัน) เก็บไว้ใช้ในรายงาน ไม่แสดงบนหน้าเว็บ
     cosine01 = _cosine(resume, job, lambda k: 1.0)
 
+    weights = {k: round(idf.get(k, default_idf) if idf else 1.0, 4) for k in (*resume, *job)}
     return {
+        "formula_version": FORMULA_VERSION,
+        "idf": weights,  # น้ำหนัก IDF ที่ใช้จริงของแต่ละทักษะ (บันทึกคู่คะแนนที่ล็อก)
         "score": round(score * 100, 1),
         "cosine": round(cosine01 * 100, 1),
         "matched": [job[k] for k in matched_keys],
