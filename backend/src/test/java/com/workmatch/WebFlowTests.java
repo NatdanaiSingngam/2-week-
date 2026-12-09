@@ -47,6 +47,7 @@ class WebFlowTests {
     @Autowired JobSkillRepository jobSkills;
     @Autowired MatchRepository matches;
     @Autowired PasswordEncoder encoder;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     @BeforeEach
@@ -65,7 +66,9 @@ class WebFlowTests {
         u.setDisplayName(email.substring(0, email.indexOf('@')));
         u.setPasswordHash(encoder.encode("password123"));
         u.setRole(role);
-        return users.save(u);
+        users.save(u);
+        if (role == Role.COMPANY) TestCompanies.approve(companyProfiles, u);
+        return u;
     }
 
     // ---------- หน้าแรก (Landing Page ตามเอกสาร รูปที่ 32) ----------
@@ -81,6 +84,8 @@ class WebFlowTests {
 
     @Test
     void loggedInRootRedirectsToRoleHome() throws Exception {
+        createUser("s@test.com", Role.STUDENT);
+        createUser("c@test.com", Role.COMPANY);
         mvc.perform(get("/").with(user("s@test.com").roles("STUDENT")))
                 .andExpect(redirectedUrl("/student/dashboard"));
         mvc.perform(get("/").with(user("c@test.com").roles("COMPANY")))

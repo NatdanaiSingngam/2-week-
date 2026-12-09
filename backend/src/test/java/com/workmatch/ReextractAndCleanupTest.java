@@ -67,6 +67,7 @@ class ReextractAndCleanupTest {
     @Autowired RegistrationService registration;
     @Autowired StoredFileCleanupService cleanup;
     @Autowired JdbcTemplate jdbc;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     @BeforeEach
@@ -108,7 +109,7 @@ class ReextractAndCleanupTest {
 
     @Test
     void editingDictionaryReextractsOldResumesButKeepsStudentEdits() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         registration.registerStudent("นิสิต", "เก่า", "66000201", "old@test.com", "password123");
         // Docker มีในฐานข้อมูลพจนานุกรมแล้ว แต่ NLP ยังไม่รู้จัก (ยังไม่ได้ซิงก์) บริษัทเลือก Docker จากรายการเอง
         Long dockerId = dictionary.addSkill("Docker", "tools").getId();

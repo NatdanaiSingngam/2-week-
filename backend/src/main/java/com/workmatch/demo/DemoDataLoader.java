@@ -106,6 +106,8 @@ public class DemoDataLoader implements CommandLineRunner {
     public static final String TEST_PASSWORD = "Demo1234";
     public static final String TEST_STUDENT_EMAIL = "student4@demo.workmatch.test";
     public static final String TEST_COMPANY_EMAIL = "company3@demo.workmatch.test";
+    // บริษัทสมมติสถานะ "ไม่อนุมัติ" ไว้สาธิตหน้าที่ถูกจำกัดสิทธิ์ (company1 = ผ่านแล้ว, company2 = รออนุมัติ)
+    public static final String REJECTED_COMPANY_EMAIL = "company4@demo.workmatch.test";
 
     private final UserRepository users;
     private final RegistrationService registrationService;
@@ -217,6 +219,11 @@ public class DemoDataLoader implements CommandLineRunner {
         c2.ifPresent(u -> jobs.findByCompanyId(u.getId()).forEach(j -> jobExtras(j,
                 "เบี้ยเลี้ยง 6,000 บาท/เดือน", "5 วัน / สัปดาห์ (จันทร์ - ศุกร์) 09:00-17:00", "มี", "ไม่มี")));
 
+        User rejected = users.findByEmail(REJECTED_COMPANY_EMAIL).orElseGet(() -> registrationService.register(
+                "บริษัท เอกสารไม่ครบตัวอย่าง จำกัด", REJECTED_COMPANY_EMAIL, DEMO_PASSWORD, "COMPANY"));
+        companyProfile(rejected, "0105500000004", "4 ถนนตัวอย่าง อำเภอเมือง จังหวัดลำปาง 52000 (ที่อยู่สมมติ)",
+                "ไอที / เทคโนโลยีสารสนเทศ", "10", "สัมภาษณ์ออนไลน์", VerificationStatus.REJECTED);
+
         Optional<User> s1 = users.findByEmail(STUDENTS.get(0).email());
         Optional<User> s2 = users.findByEmail(STUDENTS.get(1).email());
         Optional<User> s3 = users.findByEmail(STUDENTS.get(2).email());
@@ -301,8 +308,8 @@ public class DemoDataLoader implements CommandLineRunner {
         p.setDocumentFileId(files.save(doc).getId());
         p.setVerificationStatus(status);
         p.setSubmittedAt(LocalDateTime.now().minusDays(status == VerificationStatus.APPROVED ? 10 : 1));
-        if (status == VerificationStatus.APPROVED) {
-            p.setReviewedAt(LocalDateTime.now().minusDays(9));
+        if (status == VerificationStatus.APPROVED || status == VerificationStatus.REJECTED) {
+            p.setReviewedAt(LocalDateTime.now().minusDays(status == VerificationStatus.APPROVED ? 9 : 0));
             p.setReviewedBy("ผู้ดูแลระบบ (ตัวอย่าง)");
         }
         companyProfiles.save(p);

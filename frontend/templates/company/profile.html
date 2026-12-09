@@ -19,10 +19,13 @@
   </div>
   <th:block th:replace="~{fragments/layout :: flash}"></th:block>
   <div class="alert error" role="status" th:if="${vs.name() == 'REJECTED'}">ผู้ดูแลระบบไม่อนุมัติเอกสาร กรุณาตรวจสอบข้อมูลและแนบเอกสารใหม่</div>
+  <div class="alert info" role="status" th:if="${vs.name() == 'NONE'}">ยังไม่ได้ยืนยันตัวตน กรุณากรอกเลขประจำตัวผู้เสียภาษีและแนบเอกสารเพื่อส่งคำขอ</div>
+  <div class="alert info" role="status" th:if="${vs.name() == 'PENDING'}">ส่งคำขอแล้ว รอผู้ดูแลระบบอนุมัติ</div>
+  <div class="alert info" role="status" th:if="${vs.name() != 'APPROVED'}">ก่อนได้รับการอนุมัติ ใช้ได้เฉพาะหน้านี้ ประกาศงานและผู้สมัครจะเปิดใช้เมื่อยืนยันตัวตนแล้ว</div>
   <form method="post" enctype="multipart/form-data" th:action="@{/company/profile}" data-busy="กำลังบันทึก...">
     <div class="form-grid">
       <div class="field"><label for="companyName">ชื่อสถานประกอบการ (ภาษาไทย) <span class="req" aria-hidden="true">*</span></label><input id="companyName" name="companyName" required="required" maxlength="150" autocomplete="organization" th:value="${displayName}" /></div>
-      <div class="field"><label for="taxId">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label><input id="taxId" name="taxId" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" th:value="${p.taxId}" placeholder="0105XXXXXXXXX" /></div>
+      <div class="field"><label for="taxId">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label><input id="taxId" name="taxId" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" th:value="${p.taxId}" placeholder="0105XXXXXXXXX" /><p class="field-note" th:if="${vs.name() == 'APPROVED'}">เปลี่ยนเลขนี้จะต้องรออนุมัติใหม่</p></div>
       <div class="field span-2"><label for="address">ที่ตั้งสำนักงาน</label><textarea id="address" name="address" rows="2" maxlength="2000" style="min-height:80px" th:text="${p.address}" placeholder="เลขที่ อาคาร ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"></textarea></div>
     </div>
     <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -41,9 +44,9 @@
         <small th:if="${documentName == null}">แนบเอกสารเพื่อส่งคำขอยืนยันตัวตน</small>
         <input type="file" name="document" accept="application/pdf,.pdf" aria-label="เลือกไฟล์เอกสาร PDF" />
       </div>
-      <p class="field-note" th:if="${documentName != null}"><a th:href="@{/company/profile/document}" target="_blank" rel="noopener">เปิดดูเอกสารที่ส่งแล้ว</a> · แนบไฟล์ใหม่จะส่งคำขอตรวจสอบอีกครั้ง</p>
+      <p class="field-note" th:if="${documentName != null}"><a th:href="@{/company/profile/document}" target="_blank" rel="noopener">เปิดดูเอกสารที่ส่งแล้ว</a> · แนบไฟล์ใหม่จะส่งคำขอตรวจสอบอีกครั้ง<span th:if="${vs.name() == 'APPROVED'}"> ระหว่างรอ เมนูอื่นจะใช้ไม่ได้ และประกาศถูกซ่อนจากนักศึกษา</span></p>
     </fieldset>
-    <div class="form-actions"><a class="button secondary" th:href="@{/company/jobs}">ยกเลิก</a><button type="submit">บันทึกข้อมูล</button></div>
+    <div class="form-actions"><a class="button secondary" th:if="${vs.name() == 'APPROVED'}" th:href="@{/company/jobs}">ยกเลิก</a><button type="submit">บันทึกข้อมูล</button></div>
   </form>
 </section>
 </main>

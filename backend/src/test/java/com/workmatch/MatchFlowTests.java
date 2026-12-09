@@ -50,6 +50,7 @@ class MatchFlowTests {
     @Autowired JobSkillRepository jobSkills;
     @Autowired MatchRepository matches;
     @Autowired PasswordEncoder encoder;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     // ข้อความ -> ทักษะ ที่ NLP จำลองจะตอบ
@@ -90,6 +91,7 @@ class MatchFlowTests {
         u.setPasswordHash(encoder.encode("password123"));
         u.setRole(role);
         users.save(u);
+        if (role == Role.COMPANY) TestCompanies.approve(companyProfiles, u);
     }
 
     private String postJob(String company, String title, String description) throws Exception {
