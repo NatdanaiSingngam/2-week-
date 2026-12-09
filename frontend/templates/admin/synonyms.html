@@ -2,8 +2,8 @@
   ==== Workmatch · Frontend · หน้า admin/synonyms.html ====
   หน้าที่: คำพ้องความหมายของทักษะ
   แสดงโดย: AdminController (GET /admin/synonyms)
-  ข้อมูลที่ได้รับจาก Controller: section, skills, synonyms
-  ส่งฟอร์มไปที่: POST /admin/synonyms, POST /admin/synonyms/{id}/delete
+  ข้อมูลที่ได้รับจาก Controller: section, skills, synonyms, edit
+  ส่งฟอร์มไปที่: POST /admin/synonyms, POST /admin/synonyms/{id}, POST /admin/synonyms/{id}/delete
   ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
 */-->
 <!DOCTYPE html>
@@ -29,10 +29,21 @@
     <p class="muted" th:if="${#lists.isEmpty(synonyms)}">ยังไม่มีคำพ้องความหมาย</p>
     <div style="max-height:520px;overflow:auto">
       <div class="map-row" th:each="m : ${synonyms}">
+       <th:block th:if="${edit != null and edit == m.id}">
+        <form method="post" class="actions" th:action="@{/admin/synonyms/{id}(id=${m.id})}">
+          <label class="visually-hidden" for="edit-alias">คำพ้อง</label><input id="edit-alias" name="alias" maxlength="100" required="required" th:value="${m.alias}" style="max-width:180px" />
+          <span aria-hidden="true">→</span>
+          <label class="visually-hidden" for="edit-target">นับเป็นทักษะ</label><input id="edit-target" name="target" maxlength="100" required="required" list="skill-list" th:value="${m.skill.name}" style="max-width:180px" />
+          <button type="submit" class="sm">บันทึก</button> <a class="link-button" th:href="@{/admin/synonyms}">ยกเลิก</a>
+        </form>
+       </th:block>
+       <th:block th:unless="${edit != null and edit == m.id}">
         <span class="from" th:text="${'“' + m.alias + '”'}">"JS"</span>
         <span aria-hidden="true">→</span><span class="visually-hidden">แปลงเป็น</span>
         <span class="to" th:text="${m.skill.name}">JavaScript</span>
+        <a class="link-button" th:href="@{/admin/synonyms(edit=${m.id})}" th:aria-label="${'แก้ไขคำพ้อง ' + m.alias}">แก้ไข</a>
         <form method="post" th:action="@{/admin/synonyms/{id}/delete(id=${m.id})}" th:attr="data-confirm=${'ลบคำพ้อง ' + m.alias + '?'}"><button type="submit" class="icon-button" th:aria-label="${'ลบคำพ้อง ' + m.alias}" title="ลบ"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></form>
+       </th:block>
       </div>
     </div>
   </section>
