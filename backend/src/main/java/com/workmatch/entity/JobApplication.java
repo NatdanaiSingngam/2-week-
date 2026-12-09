@@ -49,6 +49,36 @@ public class JobApplication {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    // ---- คะแนน ณ วันที่สมัคร (โมดูล 7) ล็อกตอนกดสมัคร ไม่เปลี่ยนตามเรซูเม่/พจนานุกรม/คลังเอกสารที่เปลี่ยนทีหลัง ----
+    // ทุกคอลัมน์เว้นว่างได้: ใบสมัครเก่าก่อนมีคอลัมน์นี้ = ยังไม่ล็อก (ไม่เติมย้อนหลัง)
+    @Column(name = "locked_score", precision = 5, scale = 1)
+    private java.math.BigDecimal lockedScore;
+
+    @Column(name = "locked_matched_skills", columnDefinition = "TEXT")
+    private String lockedMatchedSkills;
+
+    @Column(name = "locked_missing_skills", columnDefinition = "TEXT")
+    private String lockedMissingSkills;
+
+    @Column(name = "locked_resume_skills", columnDefinition = "TEXT")
+    private String lockedResumeSkills;
+
+    @Column(name = "locked_job_skills", columnDefinition = "TEXT")
+    private String lockedJobSkills;
+
+    /** น้ำหนัก IDF ที่ใช้จริง (JSON {ทักษะตัวพิมพ์เล็ก: น้ำหนัก}) */
+    @Column(name = "locked_idf", columnDefinition = "TEXT")
+    private String lockedIdf;
+
+    @Column(name = "score_formula_version", length = 40)
+    private String scoreFormulaVersion;
+
+    @Column(name = "score_dictionary_version", length = 40)
+    private String scoreDictionaryVersion;
+
+    @Column(name = "score_locked_at")
+    private LocalDateTime scoreLockedAt;
+
     @PrePersist
     void onCreate() {
         appliedAt = LocalDateTime.now();
@@ -71,4 +101,28 @@ public class JobApplication {
     public void setStatus(ApplicationStatus status) { this.status = status; }
     public LocalDateTime getAppliedAt() { return appliedAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+
+    public java.math.BigDecimal getLockedScore() { return lockedScore; }
+    public String getLockedMatchedSkills() { return lockedMatchedSkills; }
+    public String getLockedMissingSkills() { return lockedMissingSkills; }
+    public String getLockedResumeSkills() { return lockedResumeSkills; }
+    public String getLockedJobSkills() { return lockedJobSkills; }
+    public String getLockedIdf() { return lockedIdf; }
+    public String getScoreFormulaVersion() { return scoreFormulaVersion; }
+    public String getScoreDictionaryVersion() { return scoreDictionaryVersion; }
+    public LocalDateTime getScoreLockedAt() { return scoreLockedAt; }
+    public boolean isScoreLocked() { return lockedScore != null; }
+
+    /** ล็อกคะแนน ณ วันที่สมัคร (เรียกครั้งเดียวตอนสร้างใบสมัคร โดย ApplicationService.apply) */
+    public void lockScore(com.workmatch.service.ScoreSnapshot s) {
+        this.lockedScore = s.score();
+        this.lockedMatchedSkills = s.matchedJson();
+        this.lockedMissingSkills = s.missingJson();
+        this.lockedResumeSkills = s.resumeSkillsJson();
+        this.lockedJobSkills = s.jobSkillsJson();
+        this.lockedIdf = s.idfJson();
+        this.scoreFormulaVersion = s.formulaVersion();
+        this.scoreDictionaryVersion = s.dictionaryVersion();
+        this.scoreLockedAt = s.lockedAt();
+    }
 }

@@ -76,7 +76,7 @@
   <div class="card empty" th:if="${#lists.isEmpty(applications)}"><div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><p th:text="${screen == '' ? 'ยังไม่มีผู้สมัครในสถานะนี้' : 'ไม่มีผู้สมัครที่ตรงกับตัวกรองนี้'}">ยังไม่มีผู้สมัครในสถานะนี้</p></div>
   <div class="applicant-list">
     <article class="applicant" th:each="a : ${applications}" th:with="s=${a.score() == null ? 0 : a.score()}, lv=${@fmt.level(s)}">
-      <div class="ring" th:classappend="${lv}" th:style="${'--p:' + s}" role="img" th:aria-label="${'คะแนนความเหมาะสม ' + #numbers.formatDecimal(s, 1, 1) + '%'}"><strong th:text="${#numbers.formatDecimal(s, 1, 1) + '%'}">0.0%</strong></div>
+      <div class="ring" th:classappend="${lv}" th:style="${'--p:' + s}" role="img" th:title="${a.score() == null ? 'ยังไม่ล็อกคะแนน ณ วันที่สมัคร' : 'คะแนน ณ วันที่สมัคร'}" th:aria-label="${a.score() == null ? 'ยังไม่ล็อกคะแนน ณ วันที่สมัคร' : 'คะแนน ณ วันที่สมัคร ' + #numbers.formatDecimal(s, 1, 1) + '%'}"><strong th:text="${a.score() == null ? '-' : #numbers.formatDecimal(s, 1, 1) + '%'}">0.0%</strong></div>
       <div class="applicant-info" th:with="r=${a.screening()}">
         <h3><span th:text="${a.studentName()}">ชื่อนักศึกษา</span>
           <span class="screen" th:classappend="${r.overall().cssClass}" th:text="${r.shortLabel()}" th:title="${r.summary()}">ผ่านทุกเกณฑ์</span></h3>

@@ -85,6 +85,16 @@ public class ThaiFormat {
         return com.workmatch.service.MatchLevels.level(score);
     }
 
+    /** เกณฑ์ขั้นต่ำของ "เหมาะ" เรียกด้วย ${@fmt.suitableMin()} (ค่าเดียวกับ MatchLevels.SUITABLE_MIN) */
+    public double suitableMin() {
+        return com.workmatch.service.MatchLevels.SUITABLE_MIN;
+    }
+
+    /** ข้อความเกณฑ์ของแต่ละระดับ สำหรับคำอธิบายสีบนหน้าเว็บ */
+    public String suitableText() { return com.workmatch.service.MatchLevels.suitableText(); }
+    public String mediumText() { return com.workmatch.service.MatchLevels.mediumText(); }
+    public String unsuitableText() { return com.workmatch.service.MatchLevels.unsuitableText(); }
+
     /** ชื่อไทยของระดับ: เหมาะ / ปานกลาง / ไม่เหมาะ เรียกด้วย ${@fmt.levelLabel(lv)} */
     public String levelLabel(String level) {
         return com.workmatch.service.MatchLevels.label(level);

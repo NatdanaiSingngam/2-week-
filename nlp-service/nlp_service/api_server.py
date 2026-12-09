@@ -42,6 +42,8 @@ class MatchOut(BaseModel):
     cosine: float = Field(..., description="Cosine แบบ 0/1 x 100 (ทุกทักษะน้ำหนักเท่ากัน ไว้เทียบในรายงาน)")
     matched: list[str]
     missing: list[str]
+    formula_version: str = Field("", description="เวอร์ชันสูตรคะแนน (match_scorer.FORMULA_VERSION)")
+    idf: dict[str, float] = Field(default_factory=dict, description="น้ำหนัก IDF ที่ใช้จริง คีย์เป็นชื่อทักษะตัวพิมพ์เล็ก")
 
 
 @app.get("/health")

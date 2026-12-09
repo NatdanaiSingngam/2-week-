@@ -36,6 +36,7 @@ class MatchServiceTest {
     @Mock ResumeSkillRepository resumeSkills;
     @Mock NlpClient nlpClient;
     @Mock com.workmatch.service.CompanyAccessService companyAccess;
+    @Mock com.workmatch.service.DictionaryService dictionary;
     MatchService service;
 
     Resume resume;
@@ -43,7 +44,7 @@ class MatchServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new MatchService(matches, jobs, jobSkills, resumes, resumeSkills, nlpClient, new ObjectMapper(), companyAccess);
+        service = new MatchService(matches, jobs, jobSkills, resumes, resumeSkills, nlpClient, new ObjectMapper(), companyAccess, dictionary);
         resume = new Resume();
         resume.setId(1L);
         job = new Job();
