@@ -231,7 +231,8 @@ public class DemoDataLoader implements CommandLineRunner {
             User suspended = registrationService.register("บริษัท ถูกระงับตัวอย่าง จำกัด", SUSPENDED_COMPANY_EMAIL, DEMO_PASSWORD, "COMPANY");
             companyProfile(suspended, "0105500000005", "5 ถนนตัวอย่าง อำเภอเมือง จังหวัดสงขลา 90000 (ที่อยู่สมมติ)",
                     "ไอที / เทคโนโลยีสารสนเทศ", "25", "สัมภาษณ์ออนไลน์", VerificationStatus.APPROVED);
-            jobService.createJob(suspended, "Support Engineer (บริษัทถูกระงับ)", "ดูแลระบบหลังบ้านและตอบคำถามผู้ใช้ ใช้ Linux และ SQL (ประกาศตัวอย่าง)");
+            Long suspendedJobId = jobService.createJob(suspended, "Support Engineer (บริษัทถูกระงับ)", "ดูแลระบบหลังบ้านและตอบคำถามผู้ใช้ ใช้ Linux และ SQL (ประกาศตัวอย่าง)");
+            matchService.recalculateForJob(suspendedJobId); // createJob ไม่คำนวณคะแนนเอง ต้องเรียกเหมือนประกาศ Full Stack (ไม่งั้นเรซูเม่เดิมไม่มีคะแนนกับประกาศนี้)
             suspended.setEnabled(false);
             users.save(suspended);
         }

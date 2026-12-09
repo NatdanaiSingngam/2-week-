@@ -63,7 +63,7 @@ class DemoDataLoaderTest {
         assertThat(users.count()).isEqualTo(10);
         assertThat(resumes.count()).isEqualTo(4);
         assertThat(jobs.count()).isEqualTo(8);
-        assertThat(matches.count()).isEqualTo(29); // 4 เรซูเม่ x 7 ตำแหน่ง + 1 คู่ของประกาศบริษัทที่ถูกระงับ
+        assertThat(matches.count()).isEqualTo(32); // 18 (3 เรซูเม่ x 6 ประกาศแรก) + 3 (Full Stack x 3 เรซูเม่) + 3 (ประกาศบริษัทที่ถูกระงับ x 3 เรซูเม่) + 8 (เรซูเม่ student4 x 8 ประกาศ) = 4 เรซูเม่ x 8 ประกาศ
         User s1 = users.findByEmail(DemoDataLoader.MARKER_EMAIL).orElseThrow();
         assertThat(s1.getPasswordHash()).startsWith("$2");
         assertThat(encoder.matches(DemoDataLoader.DEMO_PASSWORD, s1.getPasswordHash())).isTrue();
@@ -94,7 +94,7 @@ class DemoDataLoaderTest {
         loader.run(); // รันซ้ำต้องไม่สร้างซ้ำ
         assertThat(users.count()).isEqualTo(10);
         assertThat(jobs.count()).isEqualTo(8);
-        assertThat(matches.count()).isEqualTo(29);
+        assertThat(matches.count()).isEqualTo(32);
         assertThat(applications.count()).isEqualTo(applicationsAfterFirstRun);
     }
 }
