@@ -16,6 +16,11 @@ import java.util.List;
 
 public interface StoredFileRepository extends JpaRepository<StoredFile, Long> {
 
+    /** ลบไฟล์ทั้งหมดของผู้ใช้ (ใช้ตอนผู้ดูแลลบบัญชี) ไม่ดึงเนื้อไฟล์ขึ้นมา */
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from StoredFile f where f.owner.id = ?1")
+    void deleteByOwnerId(Long ownerId);
+
     /**
      * ไฟล์ที่ค้าง (แผน 1 ธ.ค., backlog B4): อัปโหลดก่อนเวลา cutoff และไม่มีเรซูเม่หรือโปรไฟล์บริษัทใดอ้างถึง
      * เลือกเฉพาะ id ไม่ดึงเนื้อไฟล์ (LONGBLOB) ขึ้นมา

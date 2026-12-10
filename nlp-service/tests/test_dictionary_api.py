@@ -49,3 +49,27 @@ def test_put_dictionary_rejects_duplicate_or_conflicting_alias(client):
                         {"name": "JavaScript", "category": "programming", "aliases": ["java"]}]}
     assert client.put("/dictionary", json=clash).status_code == 422
     assert client.put("/dictionary", json={"skills": []}).status_code == 422
+
+
+def test_deleting_a_skill_and_editing_a_synonym_is_reflected_in_extraction(client):
+    """โมดูล 6: ผู้ดูแลลบทักษะ/แก้คำพ้อง แล้วส่งชุดใหม่ การสกัดต้องใช้ชุดใหม่ทันที
+    (ส่วนดัชนี fuzzy ของ PR #14 ต้องรันซ้ำหลัง merge ดู docs/decisions-checklist.md)"""
+    skills = client.get("/dictionary").json()["skills"]
+    text = "เขียน JavaScript และ js กับ Python"
+    before = {s["name"] for s in client.post("/extract", json={"text": text}).json()["skills"]}
+    assert {"JavaScript", "Python"} <= before
+
+    # ลบ Python ออก และเปลี่ยนคำพ้อง js เป็น jscript
+    kept = []
+    for s in skills:
+        if s["name"] == "Python":
+            continue
+        if s["name"] == "JavaScript":
+            s = {**s, "aliases": [("jscript" if a == "js" else a) for a in s["aliases"]]}
+        kept.append(s)
+    assert client.put("/dictionary", json={"skills": kept}).status_code == 200
+
+    after = [s["name"] for s in client.post("/extract", json={"text": "Python ใช้ js และ jscript"}).json()["skills"]]
+    assert "Python" not in after
+    assert after.count("JavaScript") == 1  # "js" ไม่ใช่คำพ้องแล้ว เหลือเฉพาะ jscript
+    assert all(s["name"] != "Python" for s in client.get("/dictionary").json()["skills"])

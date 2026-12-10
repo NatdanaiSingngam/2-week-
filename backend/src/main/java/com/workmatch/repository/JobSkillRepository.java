@@ -17,6 +17,11 @@ public interface JobSkillRepository extends JpaRepository<JobSkill, Long> {
 
     long countByJobId(Long jobId);
 
+    /** จำนวนประกาศที่ยังเปิดรับ (OPEN) ที่ใช้ทักษะชื่อนี้ (ไม่สนตัวพิมพ์) ใช้กันการลบทักษะที่ยังถูกใช้อยู่ */
+    @org.springframework.data.jpa.repository.Query("select count(js) from JobSkill js where lower(js.skillName) = lower(?1)"
+            + " and (js.job.status is null or js.job.status = com.workmatch.entity.JobStatus.OPEN)")
+    long countOpenJobsUsing(String skillName);
+
     @Transactional
     void deleteByJobId(Long jobId);
 }

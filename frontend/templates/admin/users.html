@@ -1,9 +1,9 @@
 <!--/*
   ==== Workmatch · Frontend · หน้า admin/users.html ====
-  หน้าที่: จัดการบัญชีผู้ใช้ (ระงับ / เปิดใช้งาน)
+  หน้าที่: จัดการบัญชีผู้ใช้ (เพิ่ม / แก้ไข / ระงับ-เปิดใช้งาน / ลบ)
   แสดงโดย: AdminController (GET /admin/users)
-  ข้อมูลที่ได้รับจาก Controller: section, users
-  ส่งฟอร์มไปที่: POST /admin/users/{id}/toggle
+  ข้อมูลที่ได้รับจาก Controller: section, users, edit, me
+  ส่งฟอร์มไปที่: POST /admin/users, POST /admin/users/{id}, POST /admin/users/{id}/toggle, หน้ายืนยันลบ GET /admin/users/{id}/delete
   ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
 */-->
 <!DOCTYPE html>
@@ -13,7 +13,7 @@
 <body class="admin-body">
 <aside th:replace="~{fragments/layout :: adminSidebar(${section})}"></aside>
 <main id="main" class="admin-main">
-<div class="page-title"><h1>จัดการบัญชีผู้ใช้</h1><p>ระงับหรือเปิดใช้งานบัญชีนักศึกษาและสถานประกอบการ</p></div>
+<div class="page-title"><h1>จัดการบัญชีผู้ใช้</h1><p>เพิ่ม แก้ไข ระงับ หรือลบบัญชีนักศึกษาและสถานประกอบการ</p></div>
 <th:block th:replace="~{fragments/layout :: flash}"></th:block>
 <section class="card table-card" aria-label="บัญชีผู้ใช้ทั้งหมด">
   <div class="table-wrap">
@@ -21,18 +21,40 @@
       <thead><tr><th scope="col">ชื่อ</th><th scope="col">อีเมล</th><th scope="col">บทบาท</th><th scope="col">สมัครเมื่อ</th><th scope="col">สถานะ</th><th scope="col" style="text-align:right">การจัดการ</th></tr></thead>
       <tbody>
         <tr th:each="u : ${users}">
+          <th:block th:if="${edit != null and edit == u.id() and u.role() != 'ADMIN'}">
+            <td colspan="2"><form method="post" id="edit-user" class="actions" th:action="@{/admin/users/{id}(id=${u.id()})}">
+              <label class="visually-hidden" for="edit-name">ชื่อที่แสดง</label><input id="edit-name" name="name" maxlength="150" required="required" th:value="${u.name()}" style="max-width:220px" />
+              <label class="visually-hidden" for="edit-email">อีเมล</label><input id="edit-email" name="email" type="email" maxlength="255" required="required" th:value="${u.email()}" style="max-width:240px" />
+            </form></td>
+          </th:block>
+          <th:block th:unless="${edit != null and edit == u.id() and u.role() != 'ADMIN'}">
           <td><strong th:text="${u.name()}">ชื่อ</strong></td>
           <td th:text="${u.email()}">email</td>
+          </th:block>
           <td th:text="${u.role() == 'STUDENT' ? 'นักศึกษา' : (u.role() == 'COMPANY' ? 'สถานประกอบการ' : 'ผู้ดูแลระบบ')}">นักศึกษา</td>
           <td th:text="${@fmt.date(u.createdAt())}">31 ส.ค. 2569</td>
           <td><span class="status" th:classappend="${u.enabled()} ? 'OPEN' : 'CLOSED'" th:text="${u.enabled()} ? 'ใช้งานได้' : 'ถูกระงับ'">ใช้งานได้</span></td>
           <td style="text-align:right">
+            <th:block th:if="${edit != null and edit == u.id() and u.role() != 'ADMIN'}"><button type="submit" form="edit-user" class="sm">บันทึก</button> <a class="link-button" th:href="@{/admin/users}">ยกเลิก</a></th:block>
+            <th:block th:if="${u.role() != 'ADMIN' and !(edit != null and edit == u.id())}"><a class="link-button" th:href="@{/admin/users(edit=${u.id()})}" th:aria-label="${'แก้ไข ' + u.name()}">แก้ไข</a></th:block>
             <form method="post" class="inline-form" th:if="${u.role() != 'ADMIN'}" th:action="@{/admin/users/{id}/toggle(id=${u.id()})}" th:attr="data-confirm=${(u.enabled() ? 'ระงับบัญชี ' : 'เปิดใช้งานบัญชี ') + u.email() + '?'}"><button type="submit" class="link-button" th:classappend="${u.enabled()} ? 'danger'" th:aria-label="${(u.enabled() ? 'ระงับบัญชี ' : 'เปิดใช้งานบัญชี ') + u.name()}" th:text="${u.enabled()} ? 'ระงับบัญชี' : 'เปิดใช้งาน'">ระงับบัญชี</button></form>
+            <a class="link-button danger" th:if="${u.role() != 'ADMIN'}" th:href="@{/admin/users/{id}/delete(id=${u.id()})}" th:aria-label="${'ลบบัญชี ' + u.name()}">ลบ</a>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+</section>
+<section class="card" id="add-user" style="margin-top:16px" aria-labelledby="add-user-title">
+  <h2 id="add-user-title">เพิ่มบัญชีผู้ใช้</h2>
+  <p class="field-note">ตั้งรหัสผ่านเริ่มต้นให้เจ้าของบัญชี ระบบเก็บแบบเข้ารหัสและจะไม่แสดงรหัสนี้อีกหลังบันทึก</p>
+  <form method="post" class="form-grid" style="grid-template-columns:1fr 1fr 1fr 180px auto;align-items:end" th:action="@{/admin/users}" autocomplete="off">
+    <div class="field" style="margin:0"><label for="new-user-name">ชื่อที่แสดง <span class="req" aria-hidden="true">*</span></label><input id="new-user-name" name="name" required="required" maxlength="150" /></div>
+    <div class="field" style="margin:0"><label for="new-user-email">อีเมล <span class="req" aria-hidden="true">*</span></label><input id="new-user-email" name="email" type="email" required="required" maxlength="255" /></div>
+    <div class="field" style="margin:0"><label for="new-user-pass">รหัสผ่านเริ่มต้น (8 ตัวขึ้นไป) <span class="req" aria-hidden="true">*</span></label><input id="new-user-pass" name="password" type="password" required="required" minlength="8" autocomplete="new-password" /></div>
+    <div class="field" style="margin:0"><label for="new-user-role">บทบาท <span class="req" aria-hidden="true">*</span></label><select id="new-user-role" name="role" class="select" required="required" style="width:100%"><option value="STUDENT">นักศึกษา</option><option value="COMPANY">สถานประกอบการ</option><option value="ADMIN">ผู้ดูแลระบบ</option></select></div>
+    <button type="submit">เพิ่มบัญชี</button>
+  </form>
 </section>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
