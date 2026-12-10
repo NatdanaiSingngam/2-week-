@@ -49,7 +49,7 @@ def test_rule_can_be_turned_off_for_before_after_measurement():
     ("เขียนโปรแกรมด้วยจาวาและจาวาสคริปต์ ใช้เอ็กเซลทำรายงาน", ["Java", "JavaScript", "Excel"]),   # คำสะกดไทย
     ("Built a React web app and a React Native mobile app", ["React", "React Native"]),          # React Native ไม่กลายเป็น React
     ("มีความเป็นผู้นำ ทำงานร่วมกันเป็นทีมได้ดี และมีความรับผิดชอบสูง", ["ภาวะผู้นำ", "การทำงานเป็นทีม", "ความรับผิดชอบ"]),
-    ("Real-time Collaboration Engine for documents", []),                                        # collaboration ไม่ใช่คำพ้อง
+    ("Built a collaboration platform for documents", []),                                        # collaboration ไม่ใช่คำพ้อง
 ])
 def test_added_dictionary_words(text, expected):
     assert names(text) == expected
