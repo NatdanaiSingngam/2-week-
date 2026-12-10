@@ -7,6 +7,7 @@
 | `resumes/resume_01.txt` ถึง `resume_10.txt` | resume ภาษาไทย 10 ฉบับ คนละสายงาน |
 | `jobs.csv` | ตำแหน่งงาน 10 ตำแหน่ง (company, title, description) |
 | `expected.csv` | ทักษะที่คนอ่านแล้วควรได้จากแต่ละ resume และตำแหน่งงาน (type, id, expected_skills คั่นด้วย `|`) |
+| `thai_near_match_cases.csv` | ประโยคทดสอบคำไทยสะกดต่าง 29 ข้อ (ควรจับ / ต้องไม่จับ / จับตรงเดิม) ใช้ใน `tests/test_thai_near_match.py` |
 | `pairs.csv` | 10 คู่ resume กับตำแหน่งงานที่ใช้วัดคะแนนจับคู่ |
 
 ## ข้อจำกัดที่ต้องบอกในรายงาน
