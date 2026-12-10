@@ -8,10 +8,13 @@
  */
 package com.workmatch.service;
 
+import com.workmatch.entity.DeletedDictionaryTerm;
 import com.workmatch.entity.SkillEntry;
 import com.workmatch.entity.SkillSynonym;
 import com.workmatch.nlp.NlpClient;
 import com.workmatch.nlp.NlpClient.DictionaryItem;
+import com.workmatch.repository.DeletedDictionaryTermRepository;
+import com.workmatch.repository.JobSkillRepository;
 import com.workmatch.repository.SkillEntryRepository;
 import com.workmatch.repository.SkillSynonymRepository;
 import org.slf4j.Logger;
@@ -45,11 +48,35 @@ public class DictionaryService {
     private final SkillEntryRepository skills;
     private final SkillSynonymRepository synonyms;
     private final NlpClient nlpClient;
+    private final DeletedDictionaryTermRepository deletedTerms;
+    private final JobSkillRepository jobSkills;
 
-    public DictionaryService(SkillEntryRepository skills, SkillSynonymRepository synonyms, NlpClient nlpClient) {
+    public DictionaryService(SkillEntryRepository skills, SkillSynonymRepository synonyms, NlpClient nlpClient,
+                             DeletedDictionaryTermRepository deletedTerms, JobSkillRepository jobSkills) {
         this.skills = skills;
         this.synonyms = synonyms;
         this.nlpClient = nlpClient;
+        this.deletedTerms = deletedTerms;
+        this.jobSkills = jobSkills;
+    }
+
+    // ---------- คำที่ถูกลบ (tombstone) ----------
+
+    private static String key(String term) {
+        return term.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean isDeleted(String term) {
+        return deletedTerms.existsByTerm(key(term));
+    }
+
+    private void markDeleted(String term, String kind) {
+        if (!isDeleted(term)) deletedTerms.save(new DeletedDictionaryTerm(key(term), kind));
+    }
+
+    /** ผู้ดูแลเพิ่มคำนั้นกลับเอง = ยกเลิกการจดว่าถูกลบ */
+    private void unmarkDeleted(String term) {
+        deletedTerms.findByTerm(key(term)).ifPresent(deletedTerms::delete);
     }
 
     /** ตอนเปิดระบบ: ตารางว่าง -> นำเข้าจาก NLP, มีข้อมูลแล้ว -> ส่งให้ NLP ใช้ชุดเดียวกัน (NLP ไม่พร้อมก็แค่บันทึก log) */
@@ -77,6 +104,7 @@ public class DictionaryService {
         int count = 0;
         for (DictionaryItem item : items) {
             if (item == null || item.name() == null || item.name().isBlank()) continue;
+            if (isDeleted(item.name())) continue; // ผู้ดูแลลบทักษะนี้แล้ว ไม่เติมกลับจากไฟล์
             SkillEntry e = skills.findByNameIgnoreCase(item.name().trim()).orElse(null);
             if (e == null) {
                 e = new SkillEntry();
@@ -87,7 +115,7 @@ public class DictionaryService {
             }
             if (item.aliases() != null) {
                 for (String alias : item.aliases()) {
-                    if (alias == null || alias.isBlank() || synonyms.findByAliasIgnoreCase(alias.trim()).isPresent()
+                    if (alias == null || alias.isBlank() || isDeleted(alias) || synonyms.findByAliasIgnoreCase(alias.trim()).isPresent()
                             || skills.findByNameIgnoreCase(alias.trim()).isPresent()) continue;
                     count++;
                     SkillSynonym s = new SkillSynonym();
@@ -186,6 +214,7 @@ public class DictionaryService {
         SkillEntry e = new SkillEntry();
         e.setName(n);
         e.setCategory(c);
+        unmarkDeleted(n);
         return skills.save(e);
     }
 
@@ -197,9 +226,35 @@ public class DictionaryService {
             throw new IllegalArgumentException("มีทักษะชื่อ \"" + n + "\" อยู่แล้ว");
         });
         if (synonyms.findByAliasIgnoreCase(n).isPresent()) throw new IllegalArgumentException("\"" + n + "\" เป็นคำพ้องของทักษะอื่นอยู่แล้ว");
+        String category2 = validCategory(category);
+        if (!e.getName().equalsIgnoreCase(n)) {
+            // ชื่อเดิมต้องไม่ถูกเติมกลับจากไฟล์ตอนเปิดระบบ (ไฟล์ยังมีชื่อเดิมจนกว่าจะซิงก์)
+            markDeleted(e.getName(), "SKILL");
+            unmarkDeleted(n);
+        }
         e.setName(n);
-        e.setCategory(validCategory(category));
+        e.setCategory(category2);
         skills.save(e);
+    }
+
+    /**
+     * ลบทักษะถาวร (ฐานข้อมูล + ชุดที่ส่งให้ NLP/CSV รอบถัดไป) พร้อมคำพ้องทั้งหมดของทักษะนั้น
+     * ห้ามลบถ้ายังมีประกาศที่เปิดรับใช้ทักษะนี้ ให้ใช้ "ปิดใช้งาน" แทน
+     * ชื่อทักษะและคำพ้องที่ถูกลบจะถูกจดไว้ ไม่ให้ตอนเปิดระบบเติมกลับจากไฟล์
+     */
+    @Transactional
+    public void deleteSkill(Long id) {
+        SkillEntry e = skills.findById(id).orElseThrow(() -> new IllegalArgumentException("ไม่พบทักษะนี้"));
+        long used = jobSkills.countOpenJobsUsing(e.getName());
+        if (used > 0) {
+            throw new IllegalArgumentException("ลบทักษะ \"" + e.getName() + "\" ไม่ได้ เพราะยังมี " + used
+                    + " ประกาศที่เปิดรับใช้ทักษะนี้อยู่ ให้ใช้ \"ปิดใช้งาน\" แทน");
+        }
+        List<SkillSynonym> aliases = synonyms.findBySkillId(id);
+        for (SkillSynonym s : aliases) markDeleted(s.getAlias(), "SYNONYM");
+        markDeleted(e.getName(), "SKILL");
+        synonyms.deleteAll(aliases);
+        skills.delete(e);
     }
 
     @Transactional
@@ -228,12 +283,37 @@ public class DictionaryService {
         SkillSynonym s = new SkillSynonym();
         s.setAlias(a);
         s.setSkill(target);
+        unmarkDeleted(a);
+        synonyms.save(s);
+    }
+
+    /** แก้คำพ้อง: เปลี่ยนคำ และ/หรือย้ายไปเป็นคำพ้องของทักษะอื่น (คำพ้องห้ามซ้ำกับชื่อทักษะหรือคำพ้องอื่น) */
+    @Transactional
+    public void updateSynonym(Long id, String alias, String targetSkill) {
+        SkillSynonym s = synonyms.findById(id).orElseThrow(() -> new IllegalArgumentException("ไม่พบคำพ้องนี้"));
+        String a = validName(alias, "คำศัพท์");
+        SkillEntry target = skills.findByNameIgnoreCase(targetSkill == null ? "" : targetSkill.trim())
+                .orElseThrow(() -> new IllegalArgumentException("ไม่พบทักษะหลัก \"" + targetSkill + "\" ในพจนานุกรม"));
+        if (target.getName().equalsIgnoreCase(a)) throw new IllegalArgumentException("คำพ้องต้องไม่ซ้ำกับชื่อทักษะหลัก");
+        if (skills.findByNameIgnoreCase(a).isPresent()) throw new IllegalArgumentException("\"" + a + "\" เป็นชื่อทักษะหลักอยู่แล้ว");
+        synonyms.findByAliasIgnoreCase(a).filter(o -> !o.getId().equals(id)).ifPresent(o -> {
+            throw new IllegalArgumentException("มีคำพ้อง \"" + a + "\" อยู่แล้ว");
+        });
+        if (!s.getAlias().equalsIgnoreCase(a)) {
+            markDeleted(s.getAlias(), "SYNONYM");
+            unmarkDeleted(a);
+        }
+        s.setAlias(a);
+        s.setSkill(target);
         synonyms.save(s);
     }
 
     @Transactional
     public void deleteSynonym(Long id) {
-        synonyms.deleteById(id);
+        synonyms.findById(id).ifPresent(s -> {
+            markDeleted(s.getAlias(), "SYNONYM");
+            synonyms.delete(s);
+        });
     }
 
     private static String validName(String value, String label) {

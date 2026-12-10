@@ -1,0 +1,41 @@
+id,text,expected_skills,note
+1,มีประสบการณ์เขียน Pyhton ทำโปรเจกต์,Python,จับได้: สลับตัวติดกัน
+2,Built a web app with Javascipt,JavaScript,จับได้: ตกหนึ่งตัว
+3,ใช้ Typscript ทำหน้าเว็บ,TypeScript,จับได้: ตกหนึ่งตัว
+4,ออกแบบฐานข้อมูลบน PostgreSLQ,PostgreSQL,จับได้: สลับตัวติดกัน
+5,ใช้ Dokcer รันระบบ,Docker,จับได้: 6 ตัวอักษร ผิดได้ 1
+6,ใช้ Kubernets จัดการคอนเทนเนอร์,Kubernetes,จับได้: ยาว 9 ขึ้นไป
+7,ทำกราฟสรุปด้วย Tablaeu,Tableau,จับได้: สลับตัวติดกัน
+8,ฝึกทำ Machine-Learning ในรายวิชา,Machine Learning,จับได้: ใช้ขีดแทนช่องว่าง
+9,ทำรายงานด้วย Power-BI,Power BI,จับได้: ใช้ขีดแทนช่องว่าง
+10,พัฒนาระบบด้วย Spring-Boot,Spring Boot,จับได้: ใช้ขีดแทนช่องว่าง
+11,พัฒนาระบบด้วย Spring  Boot,Spring Boot,จับได้: เว้นวรรคสองครั้ง
+12,Experienced in Machin Learnig,Machine Learning,จับได้: สองคำ ผิดคำละหนึ่ง
+13,พัฒนาแอปด้วย KOTLIN และ fLuTtEr,Kotlin|Flutter,จับได้: ตัวพิมพ์ต่างกัน (จับได้อยู่แล้ว)
+14,เขียนจาวาสคริปต์และไพทอนได้,JavaScript|Python,จับได้: คำทับศัพท์ที่มีใน alias
+15,"Skills: Pyhton/Javascipt, Dokcer.",Python|JavaScript|Docker,จับได้: คั่นด้วย / , .
+16,โปรเจกต์ใช้ Python3 และ Githbu,Python|GitHub,จับได้: มีตัวเลขต่อท้าย และสลับตัว
+17,เรียน Java มาหนึ่งวิชา,Java,ต้องไม่จับ: Java ไม่กลายเป็น JavaScript
+18,เขียน Java Script ได้,Java,ข้อจำกัด: Java ตรงพจนานุกรมก่อน คงพฤติกรรมเดิม
+19,ใช้ SQL ออกรายงาน,SQL,ต้องไม่จับ: SQL ไม่กลายเป็น MySQL
+20,เขียน C และ C++ ได้,C++,ต้องไม่จับ: C ตัวเดียว
+21,Tried Jaav Reatc and Gti once,,ต้องไม่จับ: ไม่เกิน 5 ตัวอักษร
+22,ถนัดไพทอลและเอ็กเซว,,ต้องไม่จับ: คำไทยสะกดผิด
+23,Excels in a fast environment and reacts well,,ต้องไม่จับ: คำอังกฤษทั่วไป
+24,Painted on canvas and sold illustrations,,ต้องไม่จับ: คำอังกฤษทั่วไป
+25,The postmen docked the parcel to flatter the dockers,,ต้องไม่จับ: คำอังกฤษทั่วไป
+26,Joined a design sprint boot camp,,ต้องไม่จับ: ใกล้ Spring Boot
+27,Interested in machine cleaning and power bills,,ต้องไม่จับ: หลายคำที่คล้ายกัน
+28,Portfolio at www.pyhton-fan.example or dokcer@mail.example,,ต้องไม่จับ: อยู่ในลิงก์หรืออีเมล
+29,เก็บโค้ดไว้บน GitLab,,ต้องไม่จับ: ไม่กลายเป็น GitHub หรือ Git
+30,Studied reactive programming and responsive pages,,ต้องไม่จับ: คำอังกฤษทั่วไป
+31,เคยลองใช้ Neqtjs,,กำกวม: ใกล้ Next.js และ NestJS เท่ากัน
+32,ใช้ Nex.js ทำเว็บ,,กำกวม: คู่ต้องห้าม
+33,ใช้ NestJS ทำ backend,NestJS,คู่ต้องห้ามไม่กระทบคำที่สะกดถูก
+34,ยังไม่เคยใช้ Pyhton,,ปฏิเสธ: คำสะกดผิดถูกตัดเหมือนปกติ
+35,ไม่เคยใช้ Dokcer แต่ใช้ Kubernets,Kubernetes,ปฏิเสธ: ตัดเฉพาะช่วงที่ปฏิเสธ
+36,I want to learn Javascipt,,ปฏิเสธ: สิ่งที่อยากเรียน
+37,ไม่เคยใช้ NestJS มาก่อน,,ปฏิเสธ: คำที่ตรงแล้วถูกตัด ต้องไม่ผ่าน fuzzy
+38,ผม excel ในการเรียนมาก,,ปฏิเสธ: excel ตัวเล็กไม่ใช่โปรแกรม
+39,ใช้ Python เป็นหลัก เคยพิมพ์ว่า Pyhton,Python,ซ้ำ: ได้รายการเดียว
+40,Previously worked as a statistician,,ต้องไม่จับ: ชื่ออาชีพ

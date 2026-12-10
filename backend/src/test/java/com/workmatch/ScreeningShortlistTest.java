@@ -70,6 +70,7 @@ class ScreeningShortlistTest {
     @Autowired JobScreeningCriteriaRepository criteria;
     @Autowired RegistrationService registration;
     @Autowired ScreeningService screening;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     private int studentNo = 0;
@@ -106,7 +107,7 @@ class ScreeningShortlistTest {
 
     @Test
     void engineGivesPassFailIncompleteWithReasonsPerCriterion() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         Long jobId = createJob("Backend Intern", "Java SQL Docker");
         saveCriteria(jobId, "50", "2.5", List.of(CS), List.of("Java", "SQL"));
 
@@ -163,7 +164,7 @@ class ScreeningShortlistTest {
 
     @Test
     void coopPeriodMustCoverCompanyPeriodAndBothDatesAreRequired() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         Long jobId = createJob("Backend Intern", "Java SQL");
         var co = user("a@co.com").roles("COMPANY");
         // กรอกวันเดียว หรือวันสิ้นสุดก่อนวันเริ่ม = ไม่บันทึก
@@ -211,7 +212,7 @@ class ScreeningShortlistTest {
 
     @Test
     void jobWithoutCriteriaHasNoCriteriaResultAndBlankCriteriaAreSkipped() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         Long jobId = createJob("Backend Intern", "Java SQL");
         User s = student("s@test.com", "Java", null, false, null);
         Job job = jobs.findById(jobId).orElseThrow();
@@ -230,7 +231,7 @@ class ScreeningShortlistTest {
 
     @Test
     void applicantListAndCandidatePageCarryScreeningResult() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         Long jobId = createJob("Backend Intern", "Java SQL");
         saveCriteria(jobId, "", "3.0", List.of(), List.of());
         student("low@test.com", "Java SQL", new BigDecimal("2.50"), true, CS);
@@ -252,7 +253,7 @@ class ScreeningShortlistTest {
 
     @Test
     void shortlistFeatureIsRemoved() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         Long jobId = createJob("Backend Intern", "Java SQL");
         student("s@test.com", "Java SQL", new BigDecimal("3.00"), true, CS);
         apply("s@test.com", jobId);

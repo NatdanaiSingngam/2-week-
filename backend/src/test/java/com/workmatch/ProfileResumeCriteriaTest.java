@@ -73,6 +73,7 @@ class ProfileResumeCriteriaTest {
     @Autowired SkillEntryRepository skillEntries;
     @Autowired DictionaryService dictionary;
     @Autowired RegistrationService registration;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     @BeforeEach
@@ -138,7 +139,7 @@ class ProfileResumeCriteriaTest {
 
     @Test
     void deletingWholeResumeRemovesSkillsMatchesPdfAndApplications() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         registration.registerStudent("นิสิต", "ลบเรซูเม่", "66000102", "del@test.com", "password123");
         Long jobId = createJob("a@co.com", "Java Intern", "Java SQL");
 
@@ -183,8 +184,8 @@ class ProfileResumeCriteriaTest {
 
     @Test
     void companySavesFiveCriteriaAndRequiredSkillsInOneTransaction() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
-        registration.register("บริษัท ข", "b@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ข", "b@co.com", "password123", "COMPANY"));
         Long jobId = createJob("a@co.com", "Backend Intern", "Java SQL Docker");
 
         // เปิดฟอร์ม: เห็นทักษะของประกาศให้ติ๊ก
@@ -235,7 +236,7 @@ class ProfileResumeCriteriaTest {
 
     @Test
     void outOfRangeCriteriaAreRejectedAndNothingIsSaved() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         Long jobId = createJob("a@co.com", "Backend Intern", "Java SQL");
         String[][] bad = {
                 {"minMatchScore", "120", "คะแนนความสอดคล้องขั้นต่ำต้องอยู่ระหว่าง 0–100 (ทศนิยมไม่เกิน 2 ตำแหน่ง)"},
@@ -262,7 +263,7 @@ class ProfileResumeCriteriaTest {
 
     @Test
     void studentSeesCriteriaAndRequiredSkillsBeforeApplying() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         registration.registerStudent("นิสิต", "ดูเกณฑ์", "66000103", "view@test.com", "password123");
         Long jobId = createJob("a@co.com", "Backend Intern", "Java SQL Docker");
 
@@ -292,7 +293,7 @@ class ProfileResumeCriteriaTest {
 
     @Test
     void skillsEditedKeepsOnlyTheChipsTheCompanyLeft() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         // แบบเดิม (ไม่มี skillsEdited): อ่าน Java + SQL จากรายละเอียดงานเอง
         Long jobId = createJob("a@co.com", "Backend Intern", "Java SQL");
         assertThat(jobSkills.findByJobId(jobId).stream().map(s -> s.getSkillName()).toList()).containsExactlyInAnyOrder("Java", "SQL");
@@ -309,7 +310,7 @@ class ProfileResumeCriteriaTest {
 
     @Test
     void criteriaSaveTogetherWithTheJobForm() throws Exception {
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         var co = user("a@co.com").roles("COMPANY");
         String location = mvc.perform(post("/company/jobs").with(csrf()).with(co)
                         .param("title", "Backend Intern").param("description", "Java SQL").param("action", "publish")
