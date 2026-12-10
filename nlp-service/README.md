@@ -13,6 +13,7 @@ Python service (FastAPI) ที่ Spring Boot เรียกใช้ มี 2
 | `nlp_service/api_server.py` | กำหนด endpoint `/extract`, `/match`, `/health` |
 | `nlp_service/skill_extractor.py` | ตัดคำไทย/อังกฤษด้วย PyThaiNLP แล้วหาทักษะที่อยู่ใน dictionary |
 | `nlp_service/near_match.py` | จับคำละตินที่พิมพ์ผิดเล็กน้อย (ค่าปรับได้อยู่หัวไฟล์ ปิดได้ด้วย env `NLP_FUZZY=0`) |
+| `nlp_service/thai_near_match.py` | จับคำไทยสะกดต่าง/พิมพ์ผิดด้วยรหัสปรับรูป + กฎขอบเขตคำ (env `NLP_FUZZY_TH` 0/1/2) พร้อม `near_match_th_stoplist.csv` และ `near_match_th_forbidden.csv` |
 | `nlp_service/near_match_forbidden.csv`, `near_match_stoplist.csv` | คู่ทักษะที่ห้ามเดาข้ามกัน และคำทั่วไปที่ห้ามจับ |
 | `nlp_service/match_scorer.py` | คำนวณค่าร้อยละความสอดคล้องด้วย TF-IDF + Cosine Similarity (และ Cosine แบบ 0/1 ไว้เทียบ) |
 | `nlp_service/skill_dictionary.csv` | รายการทักษะ + ชื่อเรียกอื่น + หมวด (แก้ไฟล์นี้เพื่อเพิ่มทักษะ ไม่ต้องแก้โค้ด) |

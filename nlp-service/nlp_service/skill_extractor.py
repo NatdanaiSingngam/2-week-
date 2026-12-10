@@ -4,6 +4,7 @@
 # ถูกเรียกโดย: api_server.py (POST /extract, GET/PUT /dictionary), evaluation/*.py, tests/*.py
 # วิธีจับคำ: ภาษาอังกฤษจับแบบคำเต็มด้วย regex / ภาษาไทยตัดคำด้วย newmm แล้วเทียบทีละคำ
 # คำละตินที่ยังไม่ถูกจับ ลองจับคำใกล้เคียง (near_match.py) ปิดได้ด้วย env NLP_FUZZY=0
+# คำไทยที่สะกดต่าง/พิมพ์ผิด จับด้วยรหัสปรับรูป (thai_near_match.py) ปิดได้ด้วย env NLP_FUZZY_TH=0
 # แล้วตัดทักษะที่อยู่หลังคำปฏิเสธ/สิ่งที่อยากเรียนในประโยคเดียวกันออก (negated_spans)
 # ====
 """สกัดทักษะจากข้อความภาษาไทย/อังกฤษ ด้วย PyThaiNLP + dictionary ทักษะ (skill_dictionary.csv)"""
@@ -16,7 +17,7 @@ from pythainlp.corpus.common import thai_words
 from pythainlp.tokenize import word_tokenize
 from pythainlp.util import Trie
 
-from . import near_match
+from . import near_match, thai_near_match
 
 SKILLS_FILE = Path(__file__).parent / "skill_dictionary.csv"
 
@@ -168,7 +169,7 @@ def negated_spans(lowered: str) -> list[tuple[int, int]]:
     return spans
 
 
-MATCH_RANK = {"exact": 0, "alias": 1, "fuzzy": 2}
+MATCH_RANK = {"exact": 0, "alias": 1, "fuzzy": 2, "th_norm": 3, "th_fuzzy": 4}
 
 
 def extract_skills(text: str, apply_negation: bool | None = None, apply_fuzzy: bool | None = None) -> list[dict]:
@@ -176,7 +177,7 @@ def extract_skills(text: str, apply_negation: bool | None = None, apply_fuzzy: b
     คำภาษาอังกฤษ: จับแบบคำเต็มด้วย regex / คำภาษาไทย: ตัดคำด้วย PyThaiNLP (newmm) แล้วเทียบทีละ token
     apply_negation: None = ตาม NEGATION_RULES (ใช้ False ตอนวัดผลแบบ "ก่อนแก้")
     apply_fuzzy: None = ตาม env NLP_FUZZY (ค่าเริ่มต้นเปิด)
-    แต่ละรายการ: {"name", "category", "match_type": exact | alias | fuzzy}"""
+    แต่ละรายการ: {"name", "category", "match_type": exact | alias | fuzzy | th_norm | th_fuzzy}"""
     surface, categories, _ = load_skills()
     cleaned = clean(text)
     lowered = cleaned.lower()  # ความยาวเท่าเดิม ตำแหน่งตัวอักษรตรงกับ cleaned
@@ -197,11 +198,17 @@ def extract_skills(text: str, apply_negation: bool | None = None, apply_fuzzy: b
 
     if THAI.search(lowered):
         pos = 0
-        for tok in word_tokenize(lowered, engine="newmm", custom_dict=_trie()):
+        tokens = word_tokenize(lowered, engine="newmm", custom_dict=_trie())
+        exact_th = []  # (เริ่ม, จบ, ชื่อทักษะ, exact|alias)
+        for tok in tokens:
             key = tok.strip()
             if key and _is_thai(key) and key in surface:
-                hits.append((pos, surface[key], match_type(key, surface[key])))
+                exact_th.append((pos, pos + len(tok), surface[key], match_type(key, surface[key])))
             pos += len(tok)
+        if thai_near_match.level():
+            hits += thai_near_match.resolve(tokens, exact_th, surface, lowered, text)
+        else:
+            hits += [(start, name, kind) for start, _, name, kind in exact_th]
 
     if near_match.enabled() if apply_fuzzy is None else apply_fuzzy:
         # ใช้ข้อความก่อน clean() เพื่อไม่ต่อคำข้ามเครื่องหมายวรรคตอน (ความยาวเท่าเดิม ตำแหน่งตรงกัน)
