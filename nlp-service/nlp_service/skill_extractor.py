@@ -5,6 +5,7 @@
 # วิธีจับคำ: ภาษาอังกฤษจับแบบคำเต็มด้วย regex / ภาษาไทยตัดคำด้วย newmm แล้วเทียบทีละคำ
 # คำละตินที่ยังไม่ถูกจับ ลองจับคำใกล้เคียง (near_match.py) ปิดได้ด้วย env NLP_FUZZY=0
 # คำไทยที่สะกดต่าง/พิมพ์ผิด จับด้วยรหัสปรับรูป (thai_near_match.py) ปิดได้ด้วย env NLP_FUZZY_TH=0
+# คำไทยที่ตัดคำแยกเพราะคำท้ายถูกคำถัดไปกลืน (แก้|ปัญหาเฉพาะหน้า) กู้ด้วย thai_split_alias.py ปิดได้ด้วย env NLP_TH_SPLIT=0
 # แล้วตัดทักษะที่อยู่หลังคำปฏิเสธ/สิ่งที่อยากเรียนในประโยคเดียวกันออก (negated_spans)
 # ====
 """สกัดทักษะจากข้อความภาษาไทย/อังกฤษ ด้วย PyThaiNLP + dictionary ทักษะ (skill_dictionary.csv)"""
@@ -17,7 +18,7 @@ from pythainlp.corpus.common import thai_words
 from pythainlp.tokenize import word_tokenize
 from pythainlp.util import Trie
 
-from . import near_match, thai_near_match
+from . import near_match, thai_near_match, thai_split_alias
 
 SKILLS_FILE = Path(__file__).parent / "skill_dictionary.csv"
 
@@ -209,6 +210,8 @@ def extract_skills(text: str, apply_negation: bool | None = None, apply_fuzzy: b
             hits += thai_near_match.resolve(tokens, exact_th, surface, lowered, text)
         else:
             hits += [(start, name, kind) for start, _, name, kind in exact_th]
+        if thai_split_alias.enabled():
+            hits += [(start, name, kind) for start, _, name, kind in thai_split_alias.find(tokens, lowered, surface)]
 
     if near_match.enabled() if apply_fuzzy is None else apply_fuzzy:
         # ใช้ข้อความก่อน clean() เพื่อไม่ต่อคำข้ามเครื่องหมายวรรคตอน (ความยาวเท่าเดิม ตำแหน่งตรงกัน)
