@@ -78,3 +78,17 @@ def test_extract_unchanged_and_infer_endpoint():
     assert all(s.get("match_type") != "inferred" for s in c.post("/extract", json={"text": text}).json()["skills"])
     body = c.post("/infer", json={"text": text}).json()
     assert body["proposals"][0]["name"] == "ภาวะผู้นำ"
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("ผมเป็นหัวหน้าทีม ส่วนเพื่อนเป็นคนพรีเซนต์", {"ภาวะผู้นำ"}),           # เปลี่ยนประธานกลางประโยค
+    ("I wrote the tests and my teammate presented the demo", set()),
+    ("ผมทำหน้าเว็บโดยมีหัวหน้าทีมเป็นคนแบ่งงานให้ทุกคน", set()),
+    ("The capstone was led by my supervisor", set()),
+    ("หัวหน้าฝ่ายมอบงานด่วนมา ผมจัดลำดับงานใหม่จนส่งได้ตรงเวลา", {"การบริหารเวลา"}),
+    ("Balanced a part-time job with a full course load", {"การบริหารเวลา"}),   # course load ไม่ใช่หัวข้อเรียน
+    ("วางตารางงานล่วงหน้าทุกสัปดาห์ เพราะอยากให้ส่งงานทันกำหนด", {"การบริหารเวลา"}),  # อยากให้ ไม่ใช่ความตั้งใจ
+    ("อยากให้มีโอกาสได้เป็นหัวหน้าทีมสักครั้ง", set()),
+])
+def test_subject_switch_and_narrowed_guards(text, expected):
+    assert names(text) == expected

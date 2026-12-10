@@ -33,22 +33,29 @@ HOBBY_MARK = re.compile(r"ชอบ|งานอดิเรก|hobb|เล่�
 # คำปฏิเสธ ความตั้งใจ ความอยาก (เพิ่มจาก NEGATION_TRIGGERS ของชั้นจับตรง)
 INTENT_NEG = re.compile(
     r"ไม่(?:เคย|ค่อย|มี|ชอบ|ถนัด|เก่ง|สนใจ)|ไม่ได้(?:ใช้|ทำ|เคย|ร่วม)|ยังไม่|เกลียด|หวังว่า|หวังจะ|"
-    r"อยาก(?:เป็น|ฝึก|ลอง|เรียน|ทำงาน|ทำ|ได้|พัฒนา|ศึกษา)|ต้องการ(?:พัฒนา|เป็น|ฝึก)|ตั้งใจ(?:จะ)?|สนใจเรียน|วางแผนจะ|ตั้งเป้า|"
+    r"อยาก(?:เป็น|ฝึก|ลอง|เรียน|ทำงาน|ทำ|ได้|พัฒนา|ศึกษา)|ต้องการ(?:พัฒนา|เป็น|ฝึก)|อยาก(?:ให้)?(?:มี)?โอกาส|ตั้งใจ(?:จะ)?|สนใจเรียน|วางแผนจะ|ตั้งเป้า|"
     r"\b(?:never|haven'?t|hasn'?t|have not|has not|don'?t|do not|not good|no experience|hope to|hoping to|would like to|would love to|"
-    r"plan to|aim to|want to|wants to|interested in learning|looking to)\b")
+    r"plan to|aim to|want the chance to|want to|wants to|interested in learning|looking to)\b")
 # ไม่เคยหลุด/พลาด/ขาด = ยืนยันว่าทำได้ ไม่ใช่การปฏิเสธ
 DOUBLE_NEG = re.compile(r"ไม่เคย(?:หลุด|พลาด|ขาด|ส่งช้า|สาย|ลา|มี(?:มา)?ก่อน)|\bnever (?:missed|late)\b")
 # หัวข้อ/ชื่อวิชา/ชื่อระบบ ไม่ใช่พฤติกรรมของผู้สมัคร
 TOPIC_MARK = re.compile(
     r"เรียน(?:วิชา|เรื่อง|สาขา)|วิชา(?:เลือก|ปี)|ในวิชา|ในรายวิชา|ประกอบวิชา|หัวข้อ|รายงานเรื่อง|อ่าน(?:บทความ|หนังสือ)|(?<!การ)ศึกษา(?:เรื่อง|โมเดล|วิธี|แนว)|"
-    r"สัมมนา|\bthesis\b|\btopic\b|\bcourse\b|เรียนรู้|ในมาตรฐาน|\bprotocol\b|\blayer\b|\bmode is\b|ระบบแนะนำ|โมเดลวิเคราะห์|"
+    r"สัมมนา|\bthesis\b|\btopic\b|\b(?:took|taking|enrolled in|attended) (?:a |an |the )?(?:\w+ )?course\b(?! load)|\bcourse (?:on|about|in)\b|เรียนรู้|ในมาตรฐาน|\bprotocol\b|\blayer\b|\bmode is\b|ระบบแนะนำ|โมเดลวิเคราะห์|"
     r"\bposition is open\b|\bis open at\b|\bwe are hiring\b|รับสมัคร")
 # ประธานของประโยคไม่ใช่ผู้สมัคร (ขึ้นต้นประโยค) หรือมีคำที่บอกว่าคนอื่นเป็นผู้ทำ
 THIRD_START = re.compile(
     r"^(?:และ|แต่|ส่วน|โดย)?\s*(?:หัวหน้า|ประธาน|เพื่อน|รุ่นพี่|พี่|อาจารย์|ลูกค้า|ทีมอื่น|ทีมงาน|แม่|คุณแม่|คุณพ่อ|พ่อ|เขา|เธอ|พวกเขา|"
     r"ร้านค้า|ชมรมนี้|บริษัท|ผู้จัดการ|ผู้นำเข้า)|^(?:my (?:manager|boss|teammates?|professor|supervisor|mentor)|our (?:professor|manager|"
     r"team lead|instructor)|the |they |he |she |his |her |their |deadline for)")
-THIRD_ANY = re.compile(r"(?:ให้|แทน)(?:ผม|ฉัน|เรา)|ผมแค่|ไม่ได้ร่วม|ชมรมนี้|\bfor me\b|\bmy (?:manager|boss|professor)\b")
+THIRD_ANY = re.compile(r"(?:ให้|แทน)(?:ผม|ฉัน|เรา)|ผมแค่|ไม่ได้ร่วม|ชมรมนี้|\bfor me\b|\bmy (?:manager|boss|professor)\b|"
+                       r"\b(?:led|presented|managed|assigned|organi[sz]ed|run|handled) by\b|"
+                       r"(?<!เป็น)(?:หัวหน้า|อาจารย์|เพื่อน|รุ่นพี่|ลูกค้า|ผู้จัดการ)\S{0,12}เป็น(?:คน|ผู้)")
+# จุดเปลี่ยนประธานกลางประโยค: ตัดท่อนก่อนคำที่บอกผู้กระทำคนใหม่ แล้วตรวจแต่ละท่อนแยกกัน
+SUBJECT_SWITCH = re.compile(
+    r"(?:^|\s|ส่วน|แต่|โดยมี|และ)((?:หัวหน้า|อาจารย์|เพื่อน|รุ่นพี่|ลูกค้า|ผู้จัดการ|เขา|เธอ)[^\n]{0,20}?(?:เป็นคน|เป็นผู้|คอย))|"
+    r"(?:^|\s)((?:my|our|the) (?:manager|supervisor|boss|professor|teammates?|team lead|lead|instructor|mentor|client)\b)|"
+    r"(?:^|\s)((?:ผม|ฉัน|ดิฉัน|หนู|เรา)|i (?=[a-z]))")
 
 
 @lru_cache(maxsize=1)
@@ -97,6 +104,13 @@ def _clauses(low: str, start: int, end: int):
     return [(start + a, start + b) for a, b in cuts if seg[a:b].strip()]
 
 
+def _segments(clause: str):
+    """ช่วงย่อยของท่อนประโยค [(a, b)] ตัดที่จุดเปลี่ยนประธาน"""
+    cuts = sorted({m.start(next(g for g in (1, 2, 3) if m.group(g))) for m in SUBJECT_SWITCH.finditer(clause)} - {0})
+    bounds = [0] + cuts + [len(clause)]
+    return [(a, b) for a, b in zip(bounds, bounds[1:]) if clause[a:b].strip()]
+
+
 def _blocked(clause: str) -> str | None:
     """เหตุผลที่ประโยคนี้ไม่ใช่หลักฐาน (None = ผ่าน)"""
     c = clause.strip()
@@ -126,15 +140,17 @@ def infer(text: str, explicit: set[str] | None = None) -> list[dict]:
             continue
         for cs, ce in _clauses(low, sec_start, sec_end):
             clause = low[cs:ce]
-            if _blocked(clause):
-                continue
             cand = {}
-            for skill, rule_id, rx in _rules():
-                if skill in explicit or skill in found:
+            for sa, sb in _segments(clause):
+                seg = clause[sa:sb]
+                if _blocked(seg):
                     continue
-                m = rx.search(clause)
-                if m and skill not in cand:
-                    cand[skill] = (rule_id, (m.start(), m.end()))
+                for skill, rule_id, rx in _rules():
+                    if skill in explicit or skill in found or skill in cand:
+                        continue
+                    m = rx.search(seg)
+                    if m:
+                        cand[skill] = (rule_id, (sa + m.start(), sa + m.end()))
             for win, lose in PRIORITY_OVER:
                 if win in cand and lose in cand and _overlap(cand[win][1], cand[lose][1]):
                     del cand[lose]

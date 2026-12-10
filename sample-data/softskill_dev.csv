@@ -269,3 +269,18 @@ id,text,expected,acceptable_extra,category,style,section
 268,debug mode is turned off in production,,,neg_topic,mixed,
 269,Team lead position is open at our company,,,neg_topic,mixed,
 270,ทำงานตามกำหนดการของบริษัท,,,neg_general,formal,ประสบการณ์
+271,Presented my capstone project at the end of the course,การนำเสนอ,,pos,mixed,
+272,Led the study group for the database course and assigned weekly readings,ภาวะผู้นำ,,pos,mixed,
+273,Balanced a part-time job with a full course load,การบริหารเวลา,,pos,mixed,
+274,คอยช่วยเพื่อนในทีมทดสอบโค้ด เพราะอยากให้งานออกมาดี,การทำงานเป็นทีม,,pos,chat,
+275,วางตารางงานล่วงหน้าทุกสัปดาห์ เพราะอยากให้ส่งงานทันกำหนด,การบริหารเวลา,,pos,formal,
+276,แก้บั๊กหน้าล็อกอินจนเสร็จ เพราะอยากให้ผู้ใช้เข้าระบบได้,การแก้ปัญหา,,pos,chat,โครงงาน
+277,หัวหน้าฝ่ายมอบงานด่วนมา ผมจัดลำดับงานใหม่จนส่งได้ตรงเวลา,การบริหารเวลา,,pos,chat,ประสบการณ์
+278,My manager asked for a report and I analyzed the logs to find the root cause,การคิดวิเคราะห์,การแก้ปัญหา,pos,mixed,ประสบการณ์
+279,ลูกค้าแจ้งว่าระบบช้า ผมไล่หาสาเหตุและแก้จนเร็วขึ้น,การแก้ปัญหา,การคิดวิเคราะห์,pos,chat,ประสบการณ์
+280,อยากให้มีโอกาสได้เป็นหัวหน้าทีมสักครั้ง,,,neg_intent,chat,
+281,ผมทำหน้าเว็บโดยมีหัวหน้าทีมเป็นคนแบ่งงานให้ทุกคน,,,neg_third,chat,โครงงาน
+282,งานกลุ่มนี้ผมทำแค่ส่วนข้อมูลและเพื่อนเป็นคนพรีเซนต์ทั้งหมด,,,neg_third,chat,โครงงาน
+283,I wrote the tests and my teammate presented the demo,,,neg_third,mixed,โครงงาน
+284,The capstone was led by my supervisor,,,neg_third,mixed,โครงงาน
+285,ในโครงการนี้อาจารย์เป็นคนวางตารางงานทั้งหมด ผมแค่ทำตาม,,,neg_third,formal,โครงงาน
