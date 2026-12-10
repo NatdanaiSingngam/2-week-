@@ -114,3 +114,13 @@ def test_common_english_words_need_capital_letter():
     assert names("ใช้ Excel ทำรายงาน และ EXCEL pivot") == {"Excel"}
     assert names("swift response to customers, team unity") == set()
     assert names("เขียนแอป iOS ด้วย Swift และเกมด้วย Unity") >= {"Swift", "Unity"}
+
+
+def test_match_reports_formula_version_and_idf_weights_used():
+    """โมดูล 7: ผลคะแนนบอกเวอร์ชันสูตรและน้ำหนัก IDF ที่ใช้ เพื่อบันทึกคู่คะแนนที่ล็อกตอนสมัคร (ไม่เปลี่ยนสูตร)"""
+    from nlp_service.match_scorer import FORMULA_VERSION
+    r = match_skills(["Java", "Git"], ["java", "SQL"], {"java": 2, "git": 1, "sql": 1}, 4)
+    assert r["formula_version"] == FORMULA_VERSION
+    assert set(r["idf"]) == {"java", "git", "sql"}
+    assert r["idf"]["java"] < r["idf"]["sql"]            # ทักษะที่พบบ่อยกว่าได้น้ำหนักต่ำกว่า
+    assert match_skills(["Java"], ["Java"])["idf"] == {"java": 1.0}  # ไม่มีสถิติ = น้ำหนักเท่ากัน

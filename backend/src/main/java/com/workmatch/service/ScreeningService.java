@@ -73,16 +73,27 @@ public class ScreeningService {
         this.matchService = matchService;
     }
 
-    /** คัดกรองนักศึกษา 1 คนกับประกาศ 1 ประกาศ */
+    /** คัดกรองด้วยคะแนนปัจจุบันในตาราง matches (ใช้นอกบริบทใบสมัคร) */
     @Transactional(readOnly = true)
     public Result evaluate(Job job, User student) {
+        Double live = matchService.matchFor(student.getId(), job.getId()).map(MatchView::getScore).orElse(null);
+        return evaluate(job, student, live, false);
+    }
+
+    /** คัดกรองผู้สมัคร: เกณฑ์คะแนนใช้ "คะแนน ณ วันที่สมัคร" ที่ล็อกไว้ (null = ใบสมัครนี้ยังไม่ล็อก) */
+    @Transactional(readOnly = true)
+    public Result evaluate(Job job, User student, Double lockedScore) {
+        return evaluate(job, student, lockedScore, true);
+    }
+
+    private Result evaluate(Job job, User student, Double score, boolean locked) {
         Optional<JobScreeningCriteria> c = criteria.findByJobId(job.getId());
         List<String> required = jobSkills.findByJobId(job.getId()).stream()
                 .filter(JobSkill::isRequired).map(JobSkill::getSkillName).toList();
         List<CriterionResult> items = new ArrayList<>();
 
         BigDecimal minScore = c.map(JobScreeningCriteria::getMinMatchScore).orElse(null);
-        if (minScore != null) items.add(matchScore(student, job, minScore));
+        if (minScore != null) items.add(matchScore(score, minScore, locked));
         if (!required.isEmpty()) items.add(requiredSkills(student, required));
 
         Optional<StudentProfile> profile = studentProfiles.findByUserId(student.getId());
@@ -121,17 +132,19 @@ public class ScreeningService {
                 : new CriterionResult(Criterion.COOP_PERIOD, Outcome.FAIL, "ว่าง " + have + " ไม่ครอบคลุมช่วง " + need);
     }
 
-    private CriterionResult matchScore(User student, Job job, BigDecimal min) {
-        Optional<Double> score = matchService.matchFor(student.getId(), job.getId()).map(MatchView::getScore);
+    /** เกณฑ์คะแนนขั้นต่ำใช้ "คะแนน ณ วันที่สมัคร" ที่ล็อกไว้ ใบสมัครที่ยังไม่ล็อก = ข้อมูลไม่ครบ */
+    private CriterionResult matchScore(Double score, BigDecimal min, boolean locked) {
         String need = pct(min);
-        if (score.isEmpty()) {
-            return new CriterionResult(Criterion.MIN_MATCH_SCORE, Outcome.INCOMPLETE,
-                    "ยังไม่มีคะแนนความสอดคล้อง (ยังไม่มีเรซูเม่หรือยังไม่ได้คำนวณ) เกณฑ์ " + need);
+        if (score == null) {
+            return new CriterionResult(Criterion.MIN_MATCH_SCORE, Outcome.INCOMPLETE, locked
+                    ? "ใบสมัครนี้ยังไม่ล็อกคะแนน ณ วันที่สมัคร (ส่งก่อนเริ่มล็อกคะแนน หรือระบบ NLP ไม่พร้อมตอนสมัคร) เกณฑ์ " + need
+                    : "ยังไม่มีคะแนนความสอดคล้อง (ยังไม่มีเรซูเม่หรือยังไม่ได้คำนวณ) เกณฑ์ " + need);
         }
-        String have = pct(BigDecimal.valueOf(score.get()));
-        return BigDecimal.valueOf(score.get()).compareTo(min) >= 0
-                ? new CriterionResult(Criterion.MIN_MATCH_SCORE, Outcome.PASS, "คะแนน " + have + " ถึงเกณฑ์ " + need)
-                : new CriterionResult(Criterion.MIN_MATCH_SCORE, Outcome.FAIL, "คะแนน " + have + " ต่ำกว่าเกณฑ์ " + need);
+        String have = pct(BigDecimal.valueOf(score));
+        String label = locked ? "คะแนน ณ วันที่สมัคร " : "คะแนน ";
+        return BigDecimal.valueOf(score).compareTo(min) >= 0
+                ? new CriterionResult(Criterion.MIN_MATCH_SCORE, Outcome.PASS, label + have + " ถึงเกณฑ์ " + need)
+                : new CriterionResult(Criterion.MIN_MATCH_SCORE, Outcome.FAIL, label + have + " ต่ำกว่าเกณฑ์ " + need);
     }
 
     private CriterionResult requiredSkills(User student, List<String> required) {
