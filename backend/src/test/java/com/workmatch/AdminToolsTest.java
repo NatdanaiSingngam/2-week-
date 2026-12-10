@@ -89,6 +89,7 @@ class AdminToolsTest {
         when(nlpClient.match(anyList(), anyList(), any()))
                 .thenReturn(new MatchResult(80.0, 80.0, List.of("Java"), List.of()));
         companyUser = registration.register("บริษัท โมดูลหก", "m6-co@test.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, companyUser); // โมดูล 5: บริษัทต้องได้รับอนุมัติก่อนลงประกาศ
         studentUser = registration.register("นักศึกษา โมดูลหก", "m6-st@test.com", "password123", "STUDENT");
         adminUser = registration.createAdmin("แอดมิน", "m6-ad@test.com", "password123");
     }
