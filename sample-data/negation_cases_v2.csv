@@ -1,0 +1,37 @@
+id,text,expected_skills
+1,ไม่ชอบทำงานเป็นทีม ชอบทำงานคนเดียวมากกว่า,
+2,ตั้งใจจะฝึกภาวะผู้นำให้มากขึ้นในปีหน้า,
+3,อยากจะพัฒนาการนำเสนอให้มั่นใจกว่านี้,
+4,สนใจพัฒนาทักษะการบริหารเวลาเพิ่มเติม,
+5,ยังไม่ค่อยคล่อง Docker เท่าไร,
+6,ขาดประสบการณ์ด้าน Kubernetes,
+7,ไม่ค่อยถนัดการนำเสนอหน้าห้อง,
+8,ไม่ค่อยเก่ง Excel แต่ใช้ Python ได้คล่อง,Python
+9,แทบไม่เคยใช้ Linux มาก่อน,
+10,หวังว่าจะได้เรียนรู้การทำงานเป็นทีมจากรุ่นพี่,
+11,ต้องการพัฒนาภาวะผู้นำระหว่างฝึกงาน,
+12,อยากเป็นหัวหน้าทีมที่มีภาวะผู้นำในอนาคต,
+13,I plan to improve my leadership skills next year,
+14,Looking to strengthen my teamwork during the co-op,
+15,I aim to get better at public speaking,
+16,Not confident with Docker yet,
+17,Still weak in SQL query tuning,
+18,Not much experience with React,
+19,Hoping to develop my time management habits,
+20,Would like to improve my presentation skills,
+21,กำลังฝึกงานที่บริษัทซอฟต์แวร์ ใช้ Java และ Spring Boot ทุกวัน,Java|Spring Boot
+22,ไม่ชอบงานที่ไม่มีระบบ ปัจจุบันใช้ Git จัดการโค้ดทุกโปรเจกต์,Git
+23,ใช้ Figma ออกแบบหน้าจอ ไม่ชอบงานเอกสาร,Figma
+24,มีความรับผิดชอบ แม้ไม่ค่อยถนัดงานขาย,ความรับผิดชอบ
+25,ทำงานเป็นทีมได้ดี และไม่เคยส่งงานช้า,การทำงานเป็นทีม
+26,Planned and delivered the project using Python and Django,Python|Django
+27,I planned the sprint and led the team using Jira,Jira
+28,Aimed for clean code with unit tests in Java,Java
+29,โปรโตคอลการสื่อสารระหว่างเซิร์ฟเวอร์ใช้ HTTP,
+30,The communication protocol between services was REST,
+31,โครงงานเรื่องการนำเสนอข้อมูลด้วยแดชบอร์ด ใช้ Power BI และ SQL,Power BI|SQL
+32,หัวข้อเรื่องการแก้ปัญหาความแออัดของระบบขนส่ง พัฒนาด้วย Python,Python
+33,สามารถนำเสนองานต่อลูกค้าได้อย่างมั่นใจ,การนำเสนอ
+34,มีทักษะการสื่อสารและการแก้ปัญหาเฉพาะหน้า,การสื่อสาร|การแก้ปัญหา
+35,ใช้ Docker deploy ระบบ ส่วน Kubernetes ยังไม่ค่อยได้ใช้,Docker
+36,"Confident in Python, still learning Go",Python
