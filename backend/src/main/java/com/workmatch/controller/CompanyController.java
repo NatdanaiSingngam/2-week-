@@ -114,15 +114,21 @@ public class CompanyController {
                               @RequestParam(name = "document", required = false) MultipartFile document,
                               Model model, RedirectAttributes redirect) {
         User company = currentUserService.getCurrentUser();
+        boolean lostApproval;
         try {
-            profileService.updateCompany(company, companyName, taxId, address, businessType, employeeCount,
+            lostApproval = profileService.updateCompany(company, companyName, taxId, address, businessType, employeeCount,
                     selectionMethod, about, website, document);
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
             return "redirect:/company/profile";
         }
         boolean uploaded = document != null && !document.isEmpty();
-        redirect.addFlashAttribute("message", uploaded ? "บันทึกข้อมูลและส่งเอกสารแล้ว รอผู้ดูแลระบบอนุมัติ" : "บันทึกข้อมูลแล้ว");
+        String message = uploaded ? "บันทึกข้อมูลและส่งเอกสารแล้ว รอผู้ดูแลระบบอนุมัติ" : "บันทึกข้อมูลแล้ว";
+        if (lostApproval) {
+            message = (uploaded ? "บันทึกข้อมูลและส่งเอกสารแล้ว" : "บันทึกแล้ว เนื่องจากเลขประจำตัวผู้เสียภาษีเปลี่ยน")
+                    + " สถานะกลับเป็น \"รออนุมัติ\" ระหว่างรอ เมนูอื่นจะใช้ไม่ได้ และประกาศของคุณถูกซ่อนจากนักศึกษา";
+        }
+        redirect.addFlashAttribute("message", message);
         return "redirect:/company/profile";
     }
 

@@ -17,6 +17,7 @@
     <p class="lead">สำหรับนักศึกษาและสถานประกอบการ ใช้อีเมลที่ลงทะเบียนไว้</p>
     <div class="alert error" role="alert" th:if="${param.error != null}">อีเมลหรือรหัสผ่านไม่ถูกต้อง (ตัวพิมพ์ใหญ่-เล็กของรหัสผ่านมีผล)</div>
     <div class="alert info" role="status" th:if="${param.expired != null}">หน้าเดิมหมดอายุแล้ว กรุณาเข้าสู่ระบบอีกครั้ง</div>
+    <div class="alert error" role="alert" th:if="${param.suspended != null}">บัญชีนี้ใช้งานไม่ได้ในขณะนี้ กรุณาติดต่อผู้ดูแลระบบ</div>
     <div class="alert success" role="status" th:if="${param.logout != null}">ออกจากระบบแล้ว</div>
     <div class="alert success" role="status" th:if="${param.registered != null}">สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ</div>
     <form method="post" th:action="@{/login}">

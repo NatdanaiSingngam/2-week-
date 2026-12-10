@@ -145,7 +145,7 @@ class DocumentFeaturesTest {
 
     @Test
     void studentExploresBookmarksAppliesAndCompanyManagesApplicants() throws Exception {
-        registration.register("บริษัท A", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท A", "a@co.com", "password123", "COMPANY"));
         User student = registration.register("นักศึกษา หนึ่ง", "s1@test.com", "password123", "STUDENT");
         Long jobId = createJob("a@co.com", "Backend Intern", "ต้องการ Java, SQL และ Docker", "publish");
         Long draftId = createJob("a@co.com", "Draft Intern", "ต้องการ Python", "draft");
@@ -203,7 +203,7 @@ class DocumentFeaturesTest {
                 .andReturn().getResponse().getContentAsString()).contains("นักศึกษา หนึ่ง");
 
         // บริษัทอื่นเปิดใบสมัครนี้ไม่ได้, นักศึกษาเปิดหน้าบริษัทไม่ได้
-        registration.register("บริษัท B", "b@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท B", "b@co.com", "password123", "COMPANY"));
         mvc.perform(get("/company/applications/" + appId).with(user("b@co.com").roles("COMPANY"))).andExpect(status().isNotFound());
         mvc.perform(get("/company/applications").with(user("s1@test.com").roles("STUDENT"))).andExpect(status().isForbidden());
 

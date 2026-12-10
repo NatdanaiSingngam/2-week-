@@ -61,6 +61,7 @@ class ScreeningUiTest {
     @Autowired StudentProfileRepository studentProfiles;
     @Autowired JobScreeningCriteriaRepository criteria;
     @Autowired RegistrationService registration;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     private final RequestPostProcessor company = user("a@co.com").roles("COMPANY");
@@ -94,7 +95,7 @@ class ScreeningUiTest {
         when(nlpClient.isHealthy()).thenReturn(true);
 
         // ประกาศ 1 ตำแหน่ง เกณฑ์: GPA >= 3.00 และทักษะบังคับ Java
-        registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY");
+        TestCompanies.approve(companyProfiles, registration.register("บริษัท ก", "a@co.com", "password123", "COMPANY"));
         jobId = createJob("Backend Intern", "Java SQL");
         saveCriteria(jobId, "3.0", List.of("Java"));
         // ผ่านทุกเกณฑ์

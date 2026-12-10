@@ -49,10 +49,11 @@ class ProfileDataCollectionTest {
     @Autowired ApplicationService applicationService;
     @Autowired JobRepository jobs;
     @Autowired ResumeRepository resumes;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlp;
 
     private User student() { return registration.register("นิสิต ทดสอบ", "pdc-s@test.com", "password123", "STUDENT"); }
-    private User company() { return registration.register("บริษัท พีดีซี", "pdc-c@test.com", "password123", "COMPANY"); }
+    private User company() { return TestCompanies.approve(companyProfiles, registration.register("บริษัท พีดีซี", "pdc-c@test.com", "password123", "COMPANY")); }
 
     private Long job(User c, String deadline) {
         when(nlp.extractSkills(anyString())).thenReturn(List.of());
@@ -122,7 +123,7 @@ class ProfileDataCollectionTest {
                 .andExpect(redirectedUrl("/company/profile"));
         assertThat(mvc.perform(get("/company/profile").with(asCompany)).andReturn().getResponse().getContentAsString())
                 .contains("https://example.com").contains("เกี่ยวกับเรา");
-        Long id = job(registration.register("บริษัท อีก", "pdc-c2@test.com", "password123", "COMPANY"), "2099-01-01");
+        Long id = job(TestCompanies.approve(companyProfiles, registration.register("บริษัท อีก", "pdc-c2@test.com", "password123", "COMPANY")), "2099-01-01");
         var owner = user("pdc-c2@test.com").roles("COMPANY");
         mvc.perform(get("/company/jobs/" + id + "/edit").with(owner)).andExpect(status().isOk());
         mvc.perform(get("/company/postings").with(owner)).andExpect(status().isOk());
@@ -136,6 +137,7 @@ class ProfileDataCollectionTest {
         when(nlp.extractSkills(anyString())).thenReturn(List.of(new com.workmatch.nlp.ExtractedSkill("Java", "programming")));
         var asCompany = user("pdc-c@test.com").roles("COMPANY");
         company();
+        student();
         String json = mvc.perform(post("/company/jobs/extract-skills").with(csrf()).with(asCompany).param("description", "ใช้ Java"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(json).isEqualTo("{\"skills\":[\"Java\"]}");

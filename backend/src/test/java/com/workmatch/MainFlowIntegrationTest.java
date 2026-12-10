@@ -50,6 +50,7 @@ class MainFlowIntegrationTest {
     @Autowired JobRepository jobs;
     @Autowired JobSkillRepository jobSkills;
     @Autowired MatchRepository matches;
+    @Autowired com.workmatch.repository.CompanyProfileRepository companyProfiles;
     @MockBean NlpClient nlpClient;
 
     @BeforeEach
@@ -94,6 +95,7 @@ class MainFlowIntegrationTest {
         // 1) สมัครทั้งสองฝั่ง
         register("นักศึกษา เส้นทางหลัก", "main-student@test.com", "STUDENT");
         register("บริษัท เส้นทางหลัก", "main-company@test.com", "COMPANY");
+        TestCompanies.approve(companyProfiles, users.findByEmail("main-company@test.com").orElseThrow());
 
         // 2) นักศึกษา login แล้ววาง resume
         MockHttpSession student = login("main-student@test.com", "/student/dashboard");

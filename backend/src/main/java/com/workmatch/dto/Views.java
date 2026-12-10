@@ -73,7 +73,7 @@ public final class Views {
 
     /** ประวัติการสมัครงาน (รูปที่ 42) */
     public record StudentApplicationItem(Long applicationId, Long jobId, String jobTitle, String companyName,
-                                         LocalDateTime appliedAt, ApplicationStatus status) { }
+                                         LocalDateTime appliedAt, ApplicationStatus status, boolean jobVisible) { }
 
     /** ผู้สมัครหนึ่งคนในหน้าบริษัท (รูปที่ 45) */
     public record ApplicantItem(Long applicationId, Long jobId, String jobTitle, String studentName,
