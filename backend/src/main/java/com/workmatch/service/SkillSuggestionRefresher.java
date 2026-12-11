@@ -3,7 +3,8 @@
  * ไฟล์: backend/src/main/java/com/workmatch/service/SkillSuggestionRefresher.java
  * หน้าที่: สร้างข้อเสนอ soft skill (สถานะ PENDING) ใหม่ทุกครั้งที่บันทึกหรือสกัดทักษะเรซูเม่ซ้ำ
  *          เรียก NLP POST /infer กับข้อความเรซูเม่ (ประมวลผลในเครื่องที่ NLP service ของระบบเท่านั้น ไม่ log ข้อความ)
- * กติกา: ตัดทักษะที่เรซูเม่มีแล้ว (สกัดตรงได้หรือเพิ่มเอง) และทักษะที่เคย CONFIRMED/DISMISSED สำหรับเรซูเม่นี้
+ * กติกา: ตัดทักษะที่เรซูเม่มีแล้ว (สกัดตรงได้หรือเพิ่มเอง), ทักษะที่เคย CONFIRMED/DISMISSED สำหรับเรซูเม่นี้
+ *        และทักษะที่ไม่อยู่ในพจนานุกรมที่เปิดใช้งาน (ถูกลบ/ปิดใช้งาน) เพื่อไม่ให้ปุ่มยืนยัน error
  *        ข้อเสนอ PENDING เดิมถูกแทนด้วยชุดใหม่ ไม่แตะ CONFIRMED/DISMISSED และไม่ยืนยันอะไรเอง
  * ถูกเรียกโดย: ResumeService.saveResume, SkillReextractService
  */
@@ -15,7 +16,9 @@ import com.workmatch.entity.SkillSuggestion;
 import com.workmatch.entity.SuggestionStatus;
 import com.workmatch.nlp.InferredSkill;
 import com.workmatch.nlp.NlpClient;
+import com.workmatch.entity.SkillEntry;
 import com.workmatch.repository.ResumeSkillRepository;
+import com.workmatch.repository.SkillEntryRepository;
 import com.workmatch.repository.SkillSuggestionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,11 +39,19 @@ public class SkillSuggestionRefresher {
     private final NlpClient nlpClient;
     private final SkillSuggestionRepository suggestions;
     private final ResumeSkillRepository resumeSkills;
+    private final SkillEntryRepository dictionary;
 
-    public SkillSuggestionRefresher(NlpClient nlpClient, SkillSuggestionRepository suggestions, ResumeSkillRepository resumeSkills) {
+    public SkillSuggestionRefresher(NlpClient nlpClient, SkillSuggestionRepository suggestions, ResumeSkillRepository resumeSkills,
+                                    SkillEntryRepository dictionary) {
         this.nlpClient = nlpClient;
         this.suggestions = suggestions;
         this.resumeSkills = resumeSkills;
+        this.dictionary = dictionary;
+    }
+
+    /** ทักษะนี้อยู่ในพจนานุกรมและเปิดใช้งานอยู่ (ชื่อมาตรฐาน ไม่สนตัวพิมพ์) */
+    static boolean isActiveSkill(SkillEntryRepository dictionary, String name) {
+        return name != null && dictionary.findByNameIgnoreCase(name.trim()).map(SkillEntry::isActive).orElse(false);
     }
 
     /**
@@ -66,6 +77,7 @@ public class SkillSuggestionRefresher {
         List<SkillSuggestion> rows = new ArrayList<>();
         for (InferredSkill p : proposals) {
             String name = p.name().trim();
+            if (!isActiveSkill(dictionary, name)) continue; // ไม่อยู่ในพจนานุกรมที่ใช้งานอยู่
             if (!skip.add(key(name))) continue; // มีแล้ว / เคยตัดสินแล้ว / ซ้ำในผลเดียวกัน
             rows.add(new SkillSuggestion(resume, name, p.ruleId(), p.evidence()));
         }

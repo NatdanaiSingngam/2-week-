@@ -15,6 +15,7 @@ import com.workmatch.entity.SuggestionStatus;
 import com.workmatch.entity.User;
 import com.workmatch.repository.ResumeRepository;
 import com.workmatch.repository.ResumeSkillRepository;
+import com.workmatch.repository.SkillEntryRepository;
 import com.workmatch.repository.SkillSuggestionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,9 +35,12 @@ public class SkillSuggestionService {
     private final ResumeRepository resumes;
     private final ResumeSkillRepository resumeSkills;
     private final ResumeExtrasService resumeExtras;
+    private final SkillEntryRepository dictionary;
 
     public SkillSuggestionService(SkillSuggestionRepository suggestions, ResumeRepository resumes,
-                                  ResumeSkillRepository resumeSkills, ResumeExtrasService resumeExtras) {
+                                  ResumeSkillRepository resumeSkills, ResumeExtrasService resumeExtras,
+                                  SkillEntryRepository dictionary) {
+        this.dictionary = dictionary;
         this.suggestions = suggestions;
         this.resumes = resumes;
         this.resumeSkills = resumeSkills;
@@ -47,6 +51,8 @@ public class SkillSuggestionService {
     public List<SuggestionView> pending(User student) {
         return resumes.findByUserId(student.getId())
                 .map(r -> suggestions.findByResumeIdAndStatusOrderByIdAsc(r.getId(), SuggestionStatus.PENDING).stream()
+                        // ทักษะที่ถูกลบ/ปิดใช้งานหลังสร้างข้อเสนอ: ไม่แสดง (แถวยังอยู่ ถ้าเปิดใช้งานใหม่จะกลับมาแสดง)
+                        .filter(s -> SkillSuggestionRefresher.isActiveSkill(dictionary, s.getSkillName()))
                         .map(s -> new SuggestionView(s.getId(), s.getSkillName(), s.getEvidenceSentence()))
                         .toList())
                 .orElse(List.of());
@@ -80,6 +86,7 @@ public class SkillSuggestionService {
         return suggestions.findById(suggestionId)
                 .filter(s -> s.getResume().getId().equals(own.getId()))
                 .filter(s -> s.getStatus() == SuggestionStatus.PENDING)
+                .filter(s -> SkillSuggestionRefresher.isActiveSkill(dictionary, s.getSkillName()))
                 .orElseThrow(() -> new IllegalArgumentException(NOT_FOUND));
     }
 }

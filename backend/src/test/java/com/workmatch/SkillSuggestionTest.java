@@ -60,6 +60,7 @@ class SkillSuggestionTest {
     @Autowired ResumeRepository resumes;
     @Autowired ResumeSkillRepository resumeSkills;
     @Autowired SkillSuggestionRepository suggestions;
+    @Autowired SkillEntryRepository skillEntries;
     @Autowired MatchRepository matches;
     @Autowired JobRepository jobs;
     @Autowired JobSkillRepository jobSkills;
@@ -309,6 +310,35 @@ class SkillSuggestionTest {
         String form = html.substring(html.indexOf("/suggestions/" + id + "/confirm"));
         assertThat(form.substring(0, 400)).contains("name=\"_csrf\"");
         assertThat(page(bob)).doesNotContain("ทักษะที่ระบบคิดว่าคุณอาจมี");
+    }
+
+    @Test
+    void skillsMissingFromTheActiveDictionaryAreNeitherStoredNorShown() throws Exception {
+        String unknown = "ทักษะที่ไม่มีในพจนานุกรม";
+        when(nlpClient.infer(anyString())).thenReturn(List.of(
+                new InferredSkill(LEADER, "soft", "L1", "เป็นหัวหน้าทีม"),
+                new InferredSkill(unknown, "soft", "X1", "ประโยคสมมติ"),
+                new InferredSkill(TIME, "soft", "M1", "ส่งงานตรงเวลา")));
+        Resume r = save(aliceUser, TEXT);
+        assertThat(names(of(r, SuggestionStatus.PENDING))).containsExactly(LEADER, TIME); // ไม่มีในพจนานุกรม = ไม่บันทึก
+
+        // ปิดใช้งานทักษะหลังสร้างข้อเสนอ: การ์ดไม่แสดง ปุ่มยืนยันไม่ทำงาน (แจ้งว่าไม่พบ ไม่ใช่ error ของพจนานุกรม)
+        Long timeId = of(r, SuggestionStatus.PENDING).get(1).getId();
+        var entry = skillEntries.findByNameIgnoreCase(TIME).orElseThrow();
+        dictionary.toggleSkill(entry.getId());
+        try {
+            String html = page(alice);
+            assertThat(html).contains(LEADER).doesNotContain("/suggestions/" + timeId + "/");
+            mvc.perform(post("/student/resume/suggestions/" + timeId + "/confirm").with(csrf()).with(alice))
+                    .andExpect(flash().attribute("error", "ไม่พบข้อเสนอนี้ หรือข้อเสนอถูกจัดการไปแล้ว"));
+            assertThat(resumeSkills.findByResumeId(r.getId())).extracting(ResumeSkill::getSkillName).doesNotContain(TIME);
+            save(aliceUser, TEXT); // สร้างใหม่ตอนทักษะปิดอยู่: ไม่บันทึก
+            assertThat(names(of(r, SuggestionStatus.PENDING))).containsExactly(LEADER);
+        } finally {
+            dictionary.toggleSkill(entry.getId());
+        }
+        save(aliceUser, TEXT); // เปิดใช้งานกลับ: เสนอได้อีก
+        assertThat(names(of(r, SuggestionStatus.PENDING))).containsExactly(LEADER, TIME);
     }
 
     @Test
