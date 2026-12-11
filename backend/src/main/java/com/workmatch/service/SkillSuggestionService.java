@@ -4,6 +4,7 @@
  * หน้าที่: แสดง/ยืนยัน/ปฏิเสธข้อเสนอ soft skill ของนิสิต (การ์ด "ทักษะที่ระบบคิดว่าคุณอาจมี" ในหน้าเรซูเม่)
  *          ยืนยัน = เพิ่มทักษะผ่านเส้นทางเดียวกับการเพิ่มทักษะเอง (ResumeExtrasService.addSkill) แล้วผู้เรียกคำนวณคะแนนใหม่
  *          ปฏิเสธ = DISMISSED ไม่เสนอซ้ำสำหรับเรซูเม่นี้
+ *          ตัวอย่าง (ปุ่ม "คำนวณทักษะ") = เรียก /infer แสดงผลอย่างเดียว ไม่เขียนฐานข้อมูล
  * สิทธิ์: นิสิตจัดการได้เฉพาะข้อเสนอของเรซูเม่ตัวเอง (ตรวจเจ้าของทุกครั้ง id ของคนอื่น = ไม่พบ)
  * ถูกเรียกโดย: ResumeController
  */
@@ -36,11 +37,13 @@ public class SkillSuggestionService {
     private final ResumeSkillRepository resumeSkills;
     private final ResumeExtrasService resumeExtras;
     private final SkillEntryRepository dictionary;
+    private final SkillSuggestionRefresher refresher;
 
     public SkillSuggestionService(SkillSuggestionRepository suggestions, ResumeRepository resumes,
                                   ResumeSkillRepository resumeSkills, ResumeExtrasService resumeExtras,
-                                  SkillEntryRepository dictionary) {
+                                  SkillEntryRepository dictionary, SkillSuggestionRefresher refresher) {
         this.dictionary = dictionary;
+        this.refresher = refresher;
         this.suggestions = suggestions;
         this.resumes = resumes;
         this.resumeSkills = resumeSkills;
@@ -56,6 +59,13 @@ public class SkillSuggestionService {
                         .map(s -> new SuggestionView(s.getId(), s.getSkillName(), s.getEvidenceSentence()))
                         .toList())
                 .orElse(List.of());
+    }
+
+    /** ตัวอย่างข้อเสนอของข้อความที่ยังไม่บันทึก (อ่านอย่างเดียว) found = ชื่อทักษะที่ "คำนวณทักษะ" พบแล้ว */
+    @Transactional(readOnly = true)
+    public List<SkillSuggestionRefresher.PreviewSuggestion> preview(User student, String text, List<String> found) {
+        if (text == null || text.isBlank()) return List.of();
+        return refresher.preview(resumes.findByUserId(student.getId()).orElse(null), text, found);
     }
 
     /** ยืนยัน: เพิ่มทักษะเข้าเรซูเม่ (เส้นทางเดียวกับเพิ่มเอง) แล้วตั้ง CONFIRMED คืนรหัสเรซูเม่ให้ผู้เรียกคำนวณคะแนนใหม่ */

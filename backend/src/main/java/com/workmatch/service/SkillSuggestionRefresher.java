@@ -26,6 +26,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -83,6 +84,45 @@ public class SkillSuggestionRefresher {
         }
         suggestions.saveAll(rows);
         return rows.size();
+    }
+
+    /** ข้อเสนอแบบตัวอย่างตอนกด "คำนวณทักษะ" (ยังไม่บันทึก ไม่มี id) */
+    public record PreviewSuggestion(String skillName, String ruleId, String evidence) {
+    }
+
+    /**
+     * ตัวอย่างข้อเสนอจากข้อความที่ยังไม่บันทึก (ปุ่ม "คำนวณทักษะ"): อ่านอย่างเดียว ไม่เขียน skill_suggestions/เรซูเม่
+     * ตัวกรองเดียวกับ refresh: ตัดทักษะที่พบแล้วในผลคำนวณ (found), ทักษะของเรซูเม่ที่บันทึกไว้, ทักษะที่เคย CONFIRMED/DISMISSED
+     * และทักษะที่ไม่เปิดใช้ในพจนานุกรม; NLP ล่ม/ปิด NLP_INFER = รายการว่าง (ไม่ error)
+     * saved = เรซูเม่ที่บันทึกไว้ของนิสิต (null ถ้ายังไม่มี)
+     */
+    @Transactional(readOnly = true)
+    public List<PreviewSuggestion> preview(Resume saved, String text, Collection<String> found) {
+        List<InferredSkill> proposals;
+        try {
+            proposals = nlpClient.infer(text);
+        } catch (RuntimeException e) {
+            log.warn("ตัวอย่างข้อเสนอ soft skill ไม่สำเร็จ: {}", e.getClass().getSimpleName());
+            return List.of();
+        }
+        if (proposals == null || proposals.isEmpty()) return List.of();
+        Set<String> skip = new HashSet<>();
+        if (found != null) for (String f : found) skip.add(key(f));
+        if (saved != null && saved.getId() != null) {
+            for (ResumeSkill s : resumeSkills.findByResumeId(saved.getId())) skip.add(key(s.getSkillName()));
+            for (SkillSuggestion s : suggestions.findByResumeId(saved.getId())) {
+                if (s.getStatus() != SuggestionStatus.PENDING) skip.add(key(s.getSkillName()));
+            }
+        }
+        List<PreviewSuggestion> out = new ArrayList<>();
+        for (InferredSkill p : proposals) {
+            if (p == null || p.name() == null) continue;
+            String name = p.name().trim();
+            if (!isActiveSkill(dictionary, name)) continue;
+            if (!skip.add(key(name))) continue;
+            out.add(new PreviewSuggestion(name, p.ruleId(), SkillSuggestion.trimEvidence(p.evidence())));
+        }
+        return out;
     }
 
     static String key(String name) {

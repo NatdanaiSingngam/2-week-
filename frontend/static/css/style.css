@@ -751,3 +751,6 @@ fieldset[data-skill-picker] .extract-row{margin:0 0 8px}
 .suggestion-evidence mark{background:var(--gold-soft);color:var(--text);padding:0 3px;border-radius:3px}
 .suggestion-actions{display:flex;gap:8px}
 .suggestion-actions form{margin:0}
+.suggestion-preview{border-style:dashed}
+.suggestion-actions .suggestion-locked{align-self:center;margin:0}
+.suggestion-actions button[disabled]{opacity:.55;cursor:not-allowed}
