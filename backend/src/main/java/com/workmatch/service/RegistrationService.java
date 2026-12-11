@@ -26,6 +26,9 @@ import java.util.regex.Pattern;
 @Service
 public class RegistrationService {
 
+    /** ความยาวรหัสผ่านขั้นต่ำ ใช้ทั้งตอนสมัครและตอนตั้งรหัสผ่านใหม่ (UC-02) */
+    public static final int MIN_PASSWORD_LENGTH = 8;
+
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     private final UserRepository users;
@@ -52,7 +55,7 @@ public class RegistrationService {
         if (!EMAIL.matcher(mail).matches() || mail.length() > 255) {
             throw new IllegalArgumentException("รูปแบบอีเมลไม่ถูกต้อง");
         }
-        if (password == null || password.length() < 8) {
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
         }
         Role parsedRole;

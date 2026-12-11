@@ -15,7 +15,7 @@
 
 ## 2. ตรวจสคีมาด้วย SQL (รันใน MySQL client)
 ```sql
-SHOW TABLES;                                  -- ต้องมี 16 ตาราง รวม deleted_dictionary_terms
+SHOW TABLES;                                  -- ต้องมี 17 ตาราง รวม deleted_dictionary_terms, password_reset_tokens
 SHOW COLUMNS FROM job_applications;           -- ต้องมี locked_score ... score_locked_at (9 คอลัมน์) และ Null=YES
 SHOW COLUMNS FROM job_applications LIKE 'is_shortlisted';
 SHOW COLUMNS FROM company_profiles;           -- verification_status, document_file_id, submitted_at, reviewed_at, reviewed_by
@@ -24,6 +24,18 @@ SHOW COLUMNS FROM users LIKE 'enabled';
 **จุดเสี่ยงสำคัญ — `is_shortlisted`:** Shortlist ถูกนำออกจากโค้ดแล้ว (ddl-auto=update ไม่ลบคอลัมน์)
 - ถ้า `SHOW COLUMNS ... LIKE 'is_shortlisted'` ไม่คืนแถว → ไม่มีปัญหา
 - ถ้ามีคอลัมน์ และ `Null = NO` โดย `Default` ว่าง → **การสมัครงานจะ error** (INSERT ไม่ใส่ค่า) ให้ทีมตัดสินใจ: ตั้ง default (`ALTER TABLE job_applications ALTER is_shortlisted SET DEFAULT 0;`) หรือทิ้งคอลัมน์ (ลบข้อมูล = ต้องทีมยืนยันเอง; ผมไม่ได้รันให้)
+
+### ลืมรหัสผ่าน (UC-02) — ทดสอบบน H2 เท่านั้น
+```sql
+SHOW CREATE TABLE password_reset_tokens;      -- token_hash UNIQUE ยาว 64, FK user_id ... ON DELETE CASCADE, ดัชนี idx_prt_user_created
+SELECT id, user_id, LENGTH(token_hash), expires_at, used_at, created_at FROM password_reset_tokens ORDER BY id DESC LIMIT 5;
+```
+- ☐ ตารางถูกสร้างเองตอนเปิดแอป ไม่มี error
+- ☐ `expires_at - created_at` = 30 นาที และเวลาตรงกับเขตเวลา Asia/Bangkok (`hibernate.jdbc.time_zone`) ลิงก์ที่เพิ่งขอต้องไม่ "หมดอายุ" ทันที
+- ☐ ขอลิงก์ 4 ครั้งติดกัน → มีแถวใหม่ 3 แถว; ตั้งรหัสใหม่แล้วแถวนั้นมี `used_at`
+- ☐ ลบผู้ใช้ที่มีโทเค็น (หน้าผู้ดูแล) ไม่ติด foreign key
+- ☐ ไม่มีค่าโทเค็นจริงในตาราง (มีแต่ hash 64 ตัวอักษร)
+- ☐ (ถ้ามีบัญชี SMTP) ตั้ง `MAIL_HOST`/`MAIL_USER`/`MAIL_PASSWORD` นอก profile demo แล้วได้รับอีเมลจริง ลิงก์เปิดได้ ถ้าไม่ตั้ง log ต้องมีคำเตือนและหน้าเว็บยังตอบข้อความเดิม
 
 ## 3. ตรวจตามบทบาท
 | บทบาท | ทำ | ผลที่ต้องเห็น |

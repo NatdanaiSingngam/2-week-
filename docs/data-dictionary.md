@@ -1,6 +1,6 @@
 # พจนานุกรมข้อมูล (Data Dictionary) ของ Workmatch
 
-สร้างจาก entity จริงใน `backend/src/main/java/com/workmatch/entity/` (หลังรวมโมดูล 5, 6, 7) — 16 ตาราง
+สร้างจาก entity จริงใน `backend/src/main/java/com/workmatch/entity/` (หลังรวมโมดูล 5, 6, 7 และลืมรหัสผ่าน UC-02) — 17 ตาราง
 สคีมาสร้างโดย Hibernate `ddl-auto=update` (เพิ่มคอลัมน์/ตารางใหม่ให้เอง **ไม่ลบ/ไม่แก้ชนิดคอลัมน์เดิม**)
 ชนิดที่เขียนเป็นชนิดตรรกะ (MySQL จริงอาจต่างเล็กน้อย เช่น `boolean` = `bit(1)`) · "ว่างได้" = `NULL` ได้
 
@@ -14,6 +14,7 @@
 - `users`(นักศึกษา) N—N `jobs` ผ่าน `job_applications` และ `bookmarks`
 - `users` 1—N `stored_files`; `company_profiles.document_file_id` / `resumes.resume_file_id` อ้างถึง `stored_files.id` (เก็บเป็นตัวเลข ไม่ใช่ FK)
 - `skill_dictionary` 1—N `skill_synonyms`; `deleted_dictionary_terms` (โมดูล 6) แยกอิสระ
+- `users` 1—N `password_reset_tokens` (UC-02, ลบตาม user)
 
 ## users — บัญชีผู้ใช้ทุกบทบาท (รวมผู้ดูแลระบบ: ไม่มีตาราง ADMIN แยก)
 | คอลัมน์ | ชนิด | ว่างได้ | คำอธิบาย |
@@ -130,6 +131,18 @@ id PK · alias varchar(100) UNIQUE (ไม่ว่าง) · skill_id FK→skil
 ## deleted_dictionary_terms — **ตารางใหม่ (โมดูล 6)** คำที่ผู้ดูแลลบแล้ว กันไม่ให้นำกลับจาก CSV ตอนเปิดระบบ
 id PK · term varchar(100) UNIQUE (ตัวพิมพ์เล็ก, ไม่ว่าง) · kind varchar(10) SKILL/SYNONYM (ไม่ว่าง) · deleted_at (ไม่ว่าง)
 
+## password_reset_tokens — **ตารางใหม่ (UC-02 ลืมรหัสผ่าน)** โทเค็นรีเซ็ตรหัสผ่าน (N—1 กับ users, ลบตาม user)
+| คอลัมน์ | ชนิด | ว่างได้ | คำอธิบาย |
+|---|---|---|---|
+| id | bigint PK | ไม่ | รหัสโทเค็น |
+| user_id | bigint FK→users | ไม่ | เจ้าของบัญชี (ON DELETE CASCADE) |
+| token_hash | char/varchar(64) UNIQUE | ไม่ | SHA-256 (hex) ของโทเค็น **ไม่เก็บโทเค็นจริง** (โทเค็นจริง = SecureRandom 32 ไบต์ base64url อยู่เฉพาะในลิงก์) |
+| expires_at | datetime | ไม่ | หมดอายุ 30 นาทีหลังสร้าง |
+| used_at | datetime | ใช่ | NULL = ยังใช้ได้; มีค่า = ใช้ตั้งรหัสแล้ว หรือถูกยกเลิกเพราะมีคำขอใหม่/ตั้งรหัสใหม่แล้ว |
+| created_at | datetime | ไม่ | เวลาขอ (ใช้นับจำกัด 3 คำขอต่อชั่วโมงต่ออีเมล) |
+
+ดัชนี: `idx_prt_user_created (user_id, created_at)` · แถวเก่าไม่ถูกลบอัตโนมัติ (ยังไม่มีงานล้างตาราง)
+
 ## error_logs — บันทึกข้อผิดพลาดของระบบ
 id PK · occurred_at (ไม่ว่าง) · level varchar(10) (ไม่ว่าง) · source varchar(30) · path varchar(255) · error_type varchar(150) · message varchar(1000) · user_email varchar(255) · http_status int (ที่เหลือว่างได้)
 
@@ -148,3 +161,4 @@ id PK · occurred_at (ไม่ว่าง) · level varchar(10) (ไม่ว�
 7. **ตารางใหม่ `deleted_dictionary_terms` (โมดูล 6)** ไม่อยู่ในแผนภาพของเล่ม; ลำดับที่ 19 ในเล่มวาดเฉพาะเส้นทาง "เพิ่ม" แต่โค้ดมีลบ/แก้ไข/ส่งไป NLP/ดึงทักษะเรซูเม่ใหม่ด้วย
 8. **คอลัมน์ล็อกคะแนนใน `job_applications` (โมดูล 7)** 9 คอลัมน์ใหม่ ไม่อยู่ในเล่ม; ระดับ "เหมาะ" เปลี่ยนจาก 90 เป็น 70 ขึ้นไป (ข้อเสนอของทีม ยังไม่ยืนยันกับอาจารย์)
 9. ชื่อคลาส/ตารางในโค้ดต่างจากเล่มเล็กน้อย เช่น `Skill`/`SkillSynonym` ในแผนภาพ ↔ `skill_dictionary`/`skill_synonyms` จริง
+10. **ตารางใหม่ `password_reset_tokens` (UC-02)** ไม่อยู่ในแผนภาพของเล่ม; ดูรายการแก้เล่มใน `docs/book-edits-shortlist.md` หัวข้อ E
