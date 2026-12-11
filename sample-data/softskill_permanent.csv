@@ -1,0 +1,389 @@
+id,sentence,expected_skill,kind,note
+P001,ดำรงตำแหน่งประธานชมรมคอมพิวเตอร์ประจำปีการศึกษา 2566,ภาวะผู้นำ,positive,formal
+P002,ปีสามโดนเพื่อนโหวตให้เป็นหัวหน้าห้อง คุมทุกอย่างตั้งแต่จัดเวรยันเก็บเงินห้อง,ภาวะผู้นำ,positive,casual
+P003,• หัวหน้าทีมพัฒนาแอปจองห้องประชุม (ทีม 6 คน),ภาวะผู้นำ,positive,resume
+P004,เป็น team lead ของโปรเจกต์ capstone ดูแล backend กับ frontend อย่างละ 2 คน,ภาวะผู้นำ,positive,mixed
+P005,Led a five-person squad through the university hackathon and won second place,ภาวะผู้นำ,positive,english
+P006,ทำหน้าที่ tech lead กำหนดโครงสร้างโค้ดและรีวิว pull request ให้สมาชิกทุกคน,ภาวะผู้นำ,positive,technical
+P007,พาทีมคว้ารางวัลชนะเลิศการประกวดนวัตกรรมระดับภาค,ภาวะผู้นำ,positive,outcome
+P008,ช่วงฝึกงานได้ดูแลน้องฝึกงานรุ่นถัดไป 3 คน สอนตั้งแต่ติดตั้งเครื่องจนส่งงานได้,ภาวะผู้นำ,positive,internship
+P009,รับตำแหน่งรองประธานสโมสรนิสิตคณะวิศวกรรมศาสตร์,ภาวะผู้นำ,positive,club
+P010,เป็นหัวหน้ากะที่ร้านกาแฟ คอยจัดคนลงหน้าร้านและหลังร้านในวันที่ลูกค้าแน่น,ภาวะผู้นำ,positive,parttime
+P011,ได้รับเลือกเป็นหัวหน้าค่ายอาสาพัฒนาโรงเรียนชนบท ดูแลอาสาสมัคร 40 คน,ภาวะผู้นำ,positive,volunteer
+P012,ในโครงงานจบ ผมเป็นคนแบ่งงานและตามงานทุกสัปดาห์จนระบบขึ้นใช้งานจริง,ภาวะผู้นำ,positive,project
+P013,ตอนจัดงานกีฬาสีคือคุมสตาฟทั้งฝั่งสีแดงเองหมดเลย,ภาวะผู้นำ,positive,casual
+P014,ได้รับการแต่งตั้งให้เป็นหัวหน้าโครงการพัฒนาระบบสต็อกของร้านค้าสหกรณ์,ภาวะผู้นำ,positive,formal
+P015,Served as president of the robotics club and grew membership from 20 to 55,ภาวะผู้นำ,positive,english
+P016,Captained the varsity debate team for two seasons,ภาวะผู้นำ,positive,english
+P017,รับบท PM ของทีม คอยตั้ง sprint goal และ unblock เพื่อนในทีม,ภาวะผู้นำ,positive,mixed
+P018,วางแผน sprint และกระจาย task ให้ developer 4 คนผ่าน Jira,ภาวะผู้นำ,positive,technical
+P019,คุมทีมขายช่วงเทศกาลจนยอดขายสาขาโตขึ้น 30%,ภาวะผู้นำ,positive,outcome
+P020,เป็นกัปตันทีมฟุตซอลคณะ พาทีมเข้ารอบรองชนะเลิศ,ภาวะผู้นำ,positive,club
+P021,ได้รับความไว้วางใจให้คุมร้านแทนผู้จัดการในวันหยุด,ภาวะผู้นำ,positive,parttime
+P022,ระหว่างฝึกงานได้รับหน้าที่นำประชุม daily stand-up ของทีม QA,ภาวะผู้นำ,positive,internship
+P023,บริหารโครงการติวน้องปีหนึ่ง วางแผนและติดตามผลการทำงานของติวเตอร์อาสา 12 คน,ภาวะผู้นำ,positive,formal
+P024,"• Team leader, Smart Farm IoT project (5 members)",ภาวะผู้นำ,positive,resume
+P025,"Organized and directed a 30-volunteer beach clean-up, assigning roles to each group",ภาวะผู้นำ,positive,english
+P026,ได้เป็น scrum master ให้ทีม 7 คน คุม ceremony ครบทุก sprint,ภาวะผู้นำ,positive,mixed
+P027,เป็นตัวตั้งตัวตีรวมทีมลงแข่ง hackathon และแบ่งหน้าที่ให้แต่ละคนตามความถนัด,ภาวะผู้นำ,positive,casual
+P028,ตั้งทีมย่อยสามทีมและมอบหมาย owner ให้แต่ละ module,ภาวะผู้นำ,positive,technical
+P029,ร่วมกับนักศึกษาต่างคณะพัฒนาแอปพลิเคชันสำหรับผู้สูงอายุ,การทำงานเป็นทีม,positive,formal
+P030,งานกลุ่มนี้คือช่วยกันปั่นทั้งคืนจนเสร็จ แบ่งกันคนละส่วน,การทำงานเป็นทีม,positive,casual
+P031,• พัฒนา REST API ร่วมกับทีม frontend และ designer,การทำงานเป็นทีม,positive,resume
+P032,ทำ pair programming กับเพื่อนทุกสัปดาห์เพื่อเคลียร์ feature ที่ซับซ้อน,การทำงานเป็นทีม,positive,mixed
+P033,Collaborated with three classmates to build a campus lost-and-found website,การทำงานเป็นทีม,positive,english
+P034,ใช้ Git flow กับเพื่อนร่วมทีม 4 คน review โค้ดกันก่อน merge ทุกครั้ง,การทำงานเป็นทีม,positive,technical
+P035,ทีมเราสี่คนช่วยกันเก็บข้อมูลภาคสนามครบ 200 ชุดภายในสองสัปดาห์,การทำงานเป็นทีม,positive,outcome
+P036,ฝึกงานในทีม data 5 คน ประชุมร่วมกันทุกเช้าและส่งต่องานกันผ่าน Notion,การทำงานเป็นทีม,positive,internship
+P037,เป็นหนึ่งในสตาฟฝ่ายสถานที่ของงาน open house ช่วยฝ่ายอื่นยกของและจัดบูธจนงานเสร็จ,การทำงานเป็นทีม,positive,club
+P038,ทำงานพาร์ทไทม์ร้านอาหารกับพนักงานอีกหลายคน สลับหน้าที่กันตามความเร่งของออเดอร์,การทำงานเป็นทีม,positive,parttime
+P039,ลงแรงกับอาสาสมัครคนอื่น ๆ สร้างฝายชะลอน้ำในค่ายอาสา,การทำงานเป็นทีม,positive,volunteer
+P040,โครงงานนี้ทำกับเพื่อนสองคน ผมดูฝั่งฐานข้อมูล เพื่อนดูหน้าเว็บ แล้วมารวมงานกันทุกศุกร์,การทำงานเป็นทีม,positive,project
+P041,Worked alongside the marketing team to launch a student discount campaign,การทำงานเป็นทีม,positive,english
+P042,sync งานกับทีม backend ทุกวันเพื่อให้ API ตรงกับหน้าจอ,การทำงานเป็นทีม,positive,mixed
+P043,มีส่วนร่วมในทีมจัดงานสัปดาห์วิทยาศาสตร์ร่วมกับนิสิตจากหลายชั้นปี,การทำงานเป็นทีม,positive,formal
+P044,เวลาเพื่อนในกลุ่มงานไม่เสร็จก็เข้าไปช่วยดูให้ ไม่ปล่อยให้ใครทำคนเดียว,การทำงานเป็นทีม,positive,casual
+P045,• สมาชิกทีมแข่งขันหุ่นยนต์ระดับประเทศ ดูแลส่วนวงจรควบคุม,การทำงานเป็นทีม,positive,resume
+P046,Paired with a senior developer to migrate the legacy database,การทำงานเป็นทีม,positive,english
+P047,แบ่ง module กับเพื่อนแล้วใช้ GitHub issue ติดตามว่าใครทำส่วนไหน,การทำงานเป็นทีม,positive,technical
+P048,ร่วมทีมกับเพื่อนต่างมหาวิทยาลัยจนได้รางวัลชมเชยการแข่งขัน hackathon,การทำงานเป็นทีม,positive,outcome
+P049,ช่วงฝึกงานได้ร่วมงานกับทีม QA และ dev จนปล่อยเวอร์ชันใหม่ได้,การทำงานเป็นทีม,positive,internship
+P050,ร่วมเป็นทีมสตาฟงานวิ่งการกุศล ช่วยกันแจกน้ำและเก็บขยะตลอดเส้นทาง,การทำงานเป็นทีม,positive,club
+P051,ช่วยพนักงานคนอื่นปิดร้านและเช็คสต็อกทุกคืนแม้ไม่ใช่หน้าที่ตัวเอง,การทำงานเป็นทีม,positive,parttime
+P052,co-work กับทีม UX เพื่อปรับ flow สมัครสมาชิกให้ง่ายขึ้น,การทำงานเป็นทีม,positive,mixed
+P053,Contributed as one of six developers in a scrum team building a ticketing app,การทำงานเป็นทีม,positive,english
+P054,ระดมความเห็นจากสมาชิกในกลุ่มก่อนสรุปแนวทางร่วมกัน,การทำงานเป็นทีม,positive,formal
+P055,ทำงานเป็นกะกับเพื่อนร่วมงานอีกสามคน คอยรับช่วงงานต่อกันให้ไม่สะดุด,การทำงานเป็นทีม,positive,casual
+P056,• ร่วมพัฒนาระบบลงทะเบียนกิจกรรมกับทีม 4 คน,การทำงานเป็นทีม,positive,resume
+P057,ไล่หาสาเหตุที่เว็บล่มช่วงสอบออนไลน์และกู้ระบบกลับมาได้ภายใน 20 นาที,การแก้ปัญหา,positive,formal
+P058,เครื่องปริ้นท์ห้องแล็บเสียบ่อย เลยงมจนรู้ว่าไดรเวอร์ชนกัน แก้เสร็จก็ใช้ได้ยาว,การแก้ปัญหา,positive,casual
+P059,• แก้บั๊กหน้าชำระเงินที่ทำให้ยอดสั่งซื้อซ้ำ,การแก้ปัญหา,positive,resume
+P060,fix issue memory leak ใน service จนเลิก restart ทุกคืน,การแก้ปัญหา,positive,mixed
+P061,Diagnosed a payment timeout and patched the retry logic before the sale event,การแก้ปัญหา,positive,english
+P062,เจอ query ช้า 8 วินาที เลยเพิ่ม index และเขียน query ใหม่จนเหลือไม่ถึงวินาที,การแก้ปัญหา,positive,technical
+P063,ลดจำนวนเคสร้องเรียนเรื่องจัดส่งผิดพลาดจาก 40 เหลือ 5 เคสต่อเดือนด้วยการปรับขั้นตอนแพ็คของ,การแก้ปัญหา,positive,outcome
+P064,ตอนฝึกงานระบบ build พังหลังอัปเดต library ได้ลอง downgrade ทีละตัวจนเจอตัวที่ทำให้พัง,การแก้ปัญหา,positive,internship
+P065,งานคอนเสิร์ตชมรมไฟดับกลางงาน เลยหาเครื่องปั่นไฟสำรองมาต่อจนงานเดินต่อได้,การแก้ปัญหา,positive,club
+P066,ลูกค้าโวยว่าได้ของผิด ผมจัดการเปลี่ยนสินค้าและชดเชยคูปองจนลูกค้าพอใจ,การแก้ปัญหา,positive,parttime
+P067,ค่ายอาสาน้ำประปาไม่ไหล เลยต่อท่อจากถังเก็บน้ำของวัดมาใช้ชั่วคราว,การแก้ปัญหา,positive,volunteer
+P068,เซนเซอร์อ่านค่าเพี้ยนในโครงงาน จึงเปลี่ยนมาใช้ตัวกรองค่าเฉลี่ยจนค่าคงที่,การแก้ปัญหา,positive,project
+P069,Resolved recurring login failures by rotating expired certificates,การแก้ปัญหา,positive,english
+P070,Tracked down a race condition that corrupted order data and fixed it with a lock,การแก้ปัญหา,positive,english
+P071,หาแนวทางรับมือเมื่อผู้สนับสนุนถอนตัวก่อนงาน 1 สัปดาห์ จนได้ผู้สนับสนุนรายใหม่ทันเวลา,การแก้ปัญหา,positive,formal
+P072,โค้ดพังก่อนส่งงานคืนเดียว นั่งไล่ทีละบรรทัดจนรอด,การแก้ปัญหา,positive,casual
+P073,• แก้ไขข้อผิดพลาดการคำนวณภาษีในระบบเงินเดือน,การแก้ปัญหา,positive,resume
+P074,เจอ CORS error ตอน deploy เลยตั้งค่า proxy ใหม่จนเรียก API ได้,การแก้ปัญหา,positive,mixed
+P075,เขียนสคริปต์ตรวจไฟล์ที่ encoding เพี้ยนแล้วแปลงกลับเป็น UTF-8 ให้ทั้งโฟลเดอร์,การแก้ปัญหา,positive,technical
+P076,ทำให้แอปเปิดเร็วขึ้นจาก 6 วินาทีเหลือ 2 วินาทีหลังหาจุดคอขวดเจอ,การแก้ปัญหา,positive,outcome
+P077,ระหว่างฝึกงานรับเคสผู้ใช้เข้าระบบไม่ได้ ไล่ดูสิทธิ์ใน AD จนพบว่าบัญชีถูกล็อก,การแก้ปัญหา,positive,internship
+P078,วันงานรับน้องฝนตกหนัก ต้องย้ายกิจกรรมทั้งหมดเข้าโรงยิมภายในชั่วโมงเดียว,การแก้ปัญหา,positive,club
+P079,ระบบ POS ร้านค้างตอนคนเยอะ ผมสลับไปใช้บิลมือแล้วค่อยคีย์ย้อนหลังจนยอดตรง,การแก้ปัญหา,positive,parttime
+P080,Found the cause of a flaky test suite and stabilized the CI pipeline,การแก้ปัญหา,positive,english
+P081,ปรับกระบวนการเบิกอุปกรณ์ที่ล่าช้าโดยทำแบบฟอร์มออนไลน์แทนกระดาษ,การแก้ปัญหา,positive,formal
+P082,wifi หอพังทั้งตึก เลยลองรีเซ็ต router กับคนดูแลหอจนกลับมาใช้ได้,การแก้ปัญหา,positive,casual
+P083,แก้ deadlock ในฐานข้อมูลโดยปรับลำดับการล็อกตาราง,การแก้ปัญหา,positive,technical
+P084,• ปิด ticket ปัญหาการใช้งานของผู้ใช้ได้เฉลี่ยวันละ 15 เคส,การแก้ปัญหา,positive,resume
+P085,ประสานงานระหว่างฝ่ายจัดซื้อกับผู้ขายเพื่อให้ได้อุปกรณ์ตามสเปก,การสื่อสาร,positive,formal
+P086,เป็นคนคอยคุยกับลูกค้าแทนทีม แปลศัพท์เทคนิคเป็นภาษาบ้าน ๆ ให้เข้าใจ,การสื่อสาร,positive,casual
+P087,• เขียนเอกสาร API และคู่มือการใช้งานสำหรับผู้ใช้ภายใน,การสื่อสาร,positive,resume
+P088,อัปเดต progress ให้ stakeholder ทุกสัปดาห์ผ่าน email และ Slack,การสื่อสาร,positive,mixed
+P089,Explained technical choices to non-technical managers in weekly meetings,การสื่อสาร,positive,english
+P090,เขียน README และ diagram อธิบายสถาปัตยกรรมให้ทีมใหม่ที่มารับช่วงต่อ,การสื่อสาร,positive,technical
+P091,ทำแบบสอบถามและสัมภาษณ์ผู้ใช้ 20 คน แล้วสรุปความต้องการส่งให้ทีมพัฒนา,การสื่อสาร,positive,outcome
+P092,ตอนฝึกงานตอบคำถามลูกค้าผ่านแชทวันละหลายสิบเคส,การสื่อสาร,positive,internship
+P093,เป็นฝ่ายประชาสัมพันธ์ของชมรม เขียนโพสต์และตอบข้อความน้อง ๆ ที่สนใจสมัคร,การสื่อสาร,positive,club
+P094,รับโทรศัพท์จองโต๊ะและแจ้งรายละเอียดเมนูพิเศษกับลูกค้า,การสื่อสาร,positive,parttime
+P095,เป็นตัวกลางคุยระหว่างชาวบ้านกับทีมค่ายเรื่องความต้องการของหมู่บ้าน,การสื่อสาร,positive,volunteer
+P096,นัดประชุมกับเจ้าของร้านเพื่อเก็บ requirement ก่อนเริ่มทำระบบ,การสื่อสาร,positive,project
+P097,Liaised between the student union and faculty staff to schedule events,การสื่อสาร,positive,english
+P098,Wrote clear weekly status updates for a remote team across three time zones,การสื่อสาร,positive,english
+P099,ชี้แจงขั้นตอนการลงทะเบียนให้ผู้ปกครองในวันปฐมนิเทศ,การสื่อสาร,positive,formal
+P100,เวลาทีมเถียงกันเรื่องดีไซน์ ผมจะสรุปความเห็นแต่ละฝั่งให้ทุกคนเห็นภาพตรงกัน,การสื่อสาร,positive,casual
+P101,• ติดต่อประสานงานผู้สนับสนุนงานสัปดาห์วิชาการ 8 ราย,การสื่อสาร,positive,resume
+P102,เขียน changelog และแจ้ง user ทุกครั้งที่มี release,การสื่อสาร,positive,mixed
+P103,รวบรวม feedback จาก user testing แล้วส่งต่อให้ developer พร้อมภาพหน้าจอประกอบ,การสื่อสาร,positive,technical
+P104,เจรจากับผู้ขายจนได้ส่วนลดค่าเช่าอุปกรณ์ 15%,การสื่อสาร,positive,outcome
+P105,ช่วงฝึกงานเป็นคนแปลอีเมลระหว่างทีมไทยกับทีมญี่ปุ่น,การสื่อสาร,positive,internship
+P106,โทรแจ้งกำหนดการค่ายกับผู้ปกครองของน้อง ๆ ครบทุกบ้าน,การสื่อสาร,positive,club
+P107,อธิบายโปรโมชันและเงื่อนไขการผ่อนชำระให้ลูกค้าเข้าใจก่อนตัดสินใจซื้อ,การสื่อสาร,positive,parttime
+P108,Handled customer emails and phone inquiries for an online bookstore,การสื่อสาร,positive,english
+P109,จัดทำจดหมายข่าวรายเดือนเพื่อแจ้งความเคลื่อนไหวของโครงการแก่สมาชิก,การสื่อสาร,positive,formal
+P110,คอยอัปเดตทุกคนในไลน์กลุ่มว่างานถึงไหนแล้ว ใครติดตรงไหน,การสื่อสาร,positive,casual
+P111,เขียน technical spec และตอบคำถามทีม mobile เรื่องการใช้ API,การสื่อสาร,positive,technical
+P112,• รับเรื่องและให้ข้อมูลนักศึกษาที่จุดบริการงานทะเบียน,การสื่อสาร,positive,resume
+P113,บรรยายเรื่องความปลอดภัยไซเบอร์ให้นักเรียนมัธยมกว่า 100 คน,การนำเสนอ,positive,formal
+P114,ทุกครั้งที่ต้องพรีเซนต์งานกลุ่ม ผมมักเป็นคนพูดหลักหน้าห้อง,การนำเสนอ,positive,casual
+P115,• ขึ้นพูดในงาน Open House แนะนำหลักสูตรให้ผู้ปกครองและนักเรียน,การนำเสนอ,positive,resume
+P116,pitch แผนธุรกิจ startup ต่อหน้ากรรมการ 5 ท่านในรอบชิง,การนำเสนอ,positive,mixed
+P117,Presented our capstone project to a panel of industry judges,การนำเสนอ,positive,english
+P118,ทำ live demo ระบบ IoT ให้ผู้บริหารฝ่ายผลิตดูในงานประชุมประจำไตรมาส,การนำเสนอ,positive,technical
+P119,พิธีกรงานไหว้ครูคณะ คุมเวทีตลอด 3 ชั่วโมง,การนำเสนอ,positive,outcome
+P120,จบฝึกงานด้วยการพรีเซนต์ผลงานต่อทีมกว่า 30 คน,การนำเสนอ,positive,internship
+P121,เป็นวิทยากรสอนการใช้ Canva ให้สมาชิกชมรมรุ่นใหม่,การนำเสนอ,positive,club
+P122,แนะนำสินค้าหน้าบูธในงานแฟร์ พูดผ่านไมค์เรียกลูกค้าทุกชั่วโมง,การนำเสนอ,positive,parttime
+P123,ยืนสอนหน้าห้องเด็กประถม 40 คนในค่ายอาสาทุกเช้า,การนำเสนอ,positive,volunteer
+P124,สอบปากเปล่าโครงงานจบต่อหน้ากรรมการสามท่านและตอบข้อซักถามได้ครบ,การนำเสนอ,positive,project
+P125,Gave a 15-minute talk on accessible web design at a student tech meetup,การนำเสนอ,positive,english
+P126,Pitched the redesign to the client and secured approval for phase two,การนำเสนอ,positive,english
+P127,ได้รับเชิญเป็นผู้บรรยายรับเชิญในงานประชุมวิชาการของสมาคมนักศึกษา,การนำเสนอ,positive,formal
+P128,ขึ้นเวทีพูดแนะนำทีมตอนแข่ง hackathon ไม่ตื่นเต้นเลย,การนำเสนอ,positive,casual
+P129,• สรุปผลการดำเนินงานรายไตรมาสต่อที่ประชุมกรรมการบริหาร,การนำเสนอ,positive,resume
+P130,present dashboard ยอดขายให้ทีม marketing ทุกเช้าวันจันทร์,การนำเสนอ,positive,mixed
+P131,สาธิตการใช้งาน API ผ่าน Postman ให้ทีมลูกค้าระหว่าง onboarding,การนำเสนอ,positive,technical
+P132,พรีเซนต์ปิดการขายโครงการจนลูกค้าเซ็นสัญญามูลค่า 2 ล้านบาท,การนำเสนอ,positive,outcome
+P133,ทำสไลด์และขึ้นพูดสรุปผลการทดสอบในประชุมทีมทุกสองสัปดาห์,การนำเสนอ,positive,internship
+P134,เป็นผู้ดำเนินรายการในงานเสวนาศิษย์เก่า,การนำเสนอ,positive,club
+P135,เป็นไกด์นำชมพิพิธภัณฑ์ บรรยายประวัติให้นักท่องเที่ยวรอบละ 20 คน,การนำเสนอ,positive,parttime
+P136,Delivered product training sessions to new sales staff,การนำเสนอ,positive,english
+P137,อภิปรายในฐานะตัวแทนนิสิตในเวทีเสวนาเรื่องหลักสูตรใหม่,การนำเสนอ,positive,formal
+P138,ไลฟ์ขายของบนเพจร้านอาทิตย์ละสองครั้ง พูดอธิบายสินค้าสด ๆ,การนำเสนอ,positive,casual
+P139,จัด tech talk ภายในเรื่อง Docker ให้วิศวกรในบริษัทราว 25 คน,การนำเสนอ,positive,technical
+P140,• พูดบนเวทีงาน TEDx ระดับมหาวิทยาลัย,การนำเสนอ,positive,resume
+P141,ส่งรายงานทุกฉบับก่อนกำหนดตลอดการฝึกงาน 4 เดือน,การบริหารเวลา,positive,formal
+P142,เรียนเต็มวันแล้วยังทำงานร้านกาแฟตอนเย็นได้ เพราะวางแผนเป็นรายชั่วโมง,การบริหารเวลา,positive,casual
+P143,• ปิดงานทุก sprint ได้ตามกำหนดตลอด 6 เดือน,การบริหารเวลา,positive,resume
+P144,block เวลาทำโปรเจกต์จบกับงาน part-time ไว้ใน Google Calendar ไม่ให้ชนกัน,การบริหารเวลา,positive,mixed
+P145,Delivered all four client projects ahead of schedule,การบริหารเวลา,positive,english
+P146,วาง timeline ด้วย Gantt chart และ deliver feature ครบตาม milestone,การบริหารเวลา,positive,technical
+P147,ลดเวลาส่งมอบงานของทีมจาก 3 สัปดาห์เหลือ 2 สัปดาห์ด้วยการจัดลำดับงานใหม่,การบริหารเวลา,positive,outcome
+P148,ฝึกงานควบคู่กับลงเรียนอีก 2 วิชาโดยไม่เสียเกรด,การบริหารเวลา,positive,internship
+P149,จัดตารางซ้อมของทีมเชียร์ให้ลงตัวกับตารางสอบของทุกคน,การบริหารเวลา,positive,club
+P150,ทำงานพาร์ทไทม์ 20 ชั่วโมงต่อสัปดาห์และรักษาเกรดเฉลี่ย 3.5,การบริหารเวลา,positive,parttime
+P151,เตรียมของค่ายอาสาเสร็จก่อนวันเดินทางล่วงหน้าหนึ่งสัปดาห์,การบริหารเวลา,positive,volunteer
+P152,แบ่ง milestone โครงงานเป็นรายสัปดาห์และส่งทุกงวดตรงเวลา,การบริหารเวลา,positive,project
+P153,Juggled a full course load with a 25-hour weekly internship,การบริหารเวลา,positive,english
+P154,Consistently hit sprint deadlines while supporting two products,การบริหารเวลา,positive,english
+P155,วางแผนการทำงานล่วงหน้าเป็นรายสัปดาห์ ทำให้ส่งงานได้ครบทุกชิ้นตามกำหนดส่ง,การบริหารเวลา,positive,formal
+P156,งานเยอะแค่ไหนก็เคลียร์ทีละอย่างตามลิสต์ที่เขียนไว้ทุกเช้า,การบริหารเวลา,positive,casual
+P157,• ส่งมอบเว็บไซต์ลูกค้าก่อนเดดไลน์ 3 วัน,การบริหารเวลา,positive,resume
+P158,ใช้เทคนิค pomodoro ช่วงสอบจนอ่านทันทุกวิชา,การบริหารเวลา,positive,mixed
+P159,ตั้ง estimate ของแต่ละ task แล้วปิดได้ตามแผนเกือบทุก sprint,การบริหารเวลา,positive,technical
+P160,เคลียร์งานค้างของแผนก 120 รายการให้หมดภายในสองสัปดาห์,การบริหารเวลา,positive,outcome
+P161,ฝึกงานไม่เคยมาสายเลยตลอดสามเดือน,การบริหารเวลา,positive,internship
+P162,แบ่งเวลาระหว่างซ้อมกีฬามหาวิทยาลัยกับเรียนได้โดยเกรดไม่ตก,การบริหารเวลา,positive,club
+P163,รับงานฟรีแลนซ์สามงานพร้อมกันและส่งครบทุกงานตามวันที่ตกลง,การบริหารเวลา,positive,parttime
+P164,Prioritized support tickets by urgency to keep response times under one hour,การบริหารเวลา,positive,english
+P165,กำหนดเส้นตายย่อยให้ตัวเองเพื่อให้งานใหญ่เสร็จทันกำหนดจริง,การบริหารเวลา,positive,formal
+P166,ปีสี่ลงเรียนเต็ม ฝึกงาน และทำโปรเจกต์จบพร้อมกันได้ เพราะทำ to-do list ทุกวัน,การบริหารเวลา,positive,casual
+P167,จัดสรรเวลาแต่ละวันให้ทั้งงาน support และงานพัฒนาโดยไม่ทิ้งฝั่งใด,การบริหารเวลา,positive,technical
+P168,• ปิดงานบัญชีปลายเดือนทันรอบทุกเดือน,การบริหารเวลา,positive,resume
+P169,ได้รับมอบหมายให้ดูแลเงินกองกลางของชมรมและทำบัญชีรายรับรายจ่ายทุกเดือน,ความรับผิดชอบ,positive,formal
+P170,งานที่รับมาแล้วต้องจบ ต่อให้ต้องนั่งทำถึงตีสองก็ส่งให้ได้,ความรับผิดชอบ,positive,casual
+P171,• ดูแลระบบสำรองข้อมูลของห้องแล็บและตรวจผลทุกวันศุกร์,ความรับผิดชอบ,positive,resume
+P172,เป็น owner ของ module payment ดูแลตั้งแต่ design จนขึ้น production,ความรับผิดชอบ,positive,mixed
+P173,Maintained the inventory spreadsheet for the campus food bank every week,ความรับผิดชอบ,positive,english
+P174,อยู่ on-call ช่วงกลางคืนและตอบ incident ภายใน 15 นาที,ความรับผิดชอบ,positive,technical
+P175,"ดูแลคลังอุปกรณ์ของคณะมูลค่ากว่า 500,000 บาท โดยตรวจนับครบทุกชิ้นทุกสิ้นเดือน",ความรับผิดชอบ,positive,outcome
+P176,ระหว่างฝึกงานได้รับงานต่อจากพนักงานที่ลาออก และปิดงานค้างจนครบ,ความรับผิดชอบ,positive,internship
+P177,เป็นเหรัญญิกชมรมดนตรีไทย จัดทำรายงานการเงินส่งมหาวิทยาลัยทุกภาคเรียน,ความรับผิดชอบ,positive,club
+P178,เป็นคนเปิดร้านตอนเช้าและนับเงินปิดร้านทุกคืนตลอดสองปี,ความรับผิดชอบ,positive,parttime
+P179,ดูแลน้อง ๆ ในค่ายตลอด 5 วันจนส่งตัวคืนผู้ปกครองครบ,ความรับผิดชอบ,positive,volunteer
+P180,ตรวจงานทุกส่วนซ้ำก่อนส่งอาจารย์เพื่อไม่ให้มีจุดผิด,ความรับผิดชอบ,positive,project
+P181,Took ownership of the onboarding docs and kept them up to date,ความรับผิดชอบ,positive,english
+P182,In charge of opening and closing the library computer lab,ความรับผิดชอบ,positive,english
+P183,รับหน้าที่ดูแลความเรียบร้อยของห้องประชุมก่อนและหลังการใช้งานทุกครั้ง,ความรับผิดชอบ,positive,formal
+P184,รับปากใครไว้ก็ทำให้ตามนั้นจนเพื่อนในกลุ่มไว้ใจให้ถือเงินกลุ่ม,ความรับผิดชอบ,positive,casual
+P185,• ดูแลบัญชีโซเชียลมีเดียของคณะ โพสต์ข่าวสม่ำเสมอ 3 ครั้งต่อสัปดาห์,ความรับผิดชอบ,positive,resume
+P186,ทำ checklist QA ก่อน deploy ทุกครั้ง และ sign-off เองทุก release,ความรับผิดชอบ,positive,mixed
+P187,ดูแล server ของชมรม อัปเดต patch และ backup ทุกสัปดาห์,ความรับผิดชอบ,positive,technical
+P188,ตรวจทานเอกสารสัญญากว่า 300 ฉบับระหว่างฝึกงาน ไม่พบข้อผิดพลาดหลุดไปถึงลูกค้า,ความรับผิดชอบ,positive,outcome
+P189,ฝึกงานมาครบทุกวันตลอด 4 เดือนและส่ง daily report ทุกเย็น,ความรับผิดชอบ,positive,internship
+P190,เข้าเวรเฝ้าห้องชมรมตามตารางทุกสัปดาห์,ความรับผิดชอบ,positive,club
+P191,ร้านไว้ใจให้ถือกุญแจและปิดยอดขายประจำวันเอง,ความรับผิดชอบ,positive,parttime
+P192,Followed through on every action item from the weekly meetings,ความรับผิดชอบ,positive,english
+P193,ดำเนินการเบิกจ่ายงบประมาณโครงการตามระเบียบครบถ้วนทุกรายการ,ความรับผิดชอบ,positive,formal
+P194,ของส่วนกลางหายไม่ได้ เลยจดทุกครั้งว่าใครยืมอะไรไป,ความรับผิดชอบ,positive,casual
+P195,เขียน test ครอบคลุมโค้ดของตัวเองก่อนส่ง review เสมอ,ความรับผิดชอบ,positive,technical
+P196,• ดูแลเงินสดย่อยของสำนักงานระหว่างฝึกงาน กระทบยอดทุกวัน,ความรับผิดชอบ,positive,resume
+P197,คิดค้นวิธีคัดแยกขยะด้วยกล้องและโมเดลจำแนกภาพสำหรับโรงอาหาร,ความคิดสร้างสรรค์,positive,formal
+P198,เบื่อแบบฟอร์มเดิม ๆ เลยทำเกมทายคำมาใช้รับน้องแทน คนเล่นกันสนุกมาก,ความคิดสร้างสรรค์,positive,casual
+P199,• ออกแบบโลโก้และอัตลักษณ์ของงานวันวิทยาศาสตร์,ความคิดสร้างสรรค์,positive,resume
+P200,คิด concept แคมเปญ TikTok ให้ร้านจนยอดวิวทะลุแสน,ความคิดสร้างสรรค์,positive,mixed
+P201,Designed an original board game to teach basic programming to kids,ความคิดสร้างสรรค์,positive,english
+P202,พัฒนาต้นแบบเครื่องให้อาหารปลาอัตโนมัติจากชิ้นส่วนเหลือใช้,ความคิดสร้างสรรค์,positive,technical
+P203,ปรับหน้าร้านด้วยธีมใหม่ทุกเดือน ทำให้ยอดลูกค้าเดินเข้าร้านเพิ่ม 20%,ความคิดสร้างสรรค์,positive,outcome
+P204,ฝึกงานได้เสนอรูปแบบรายงานใหม่ที่ทีมนำไปใช้จริง,ความคิดสร้างสรรค์,positive,internship
+P205,แต่งเพลงประจำชมรมและทำทำนองเองทั้งหมด,ความคิดสร้างสรรค์,positive,club
+P206,คิดเมนูเครื่องดื่มใหม่ประจำฤดูกาลให้ร้านจนกลายเป็นเมนูขายดี,ความคิดสร้างสรรค์,positive,parttime
+P207,นำขวดพลาสติกมาทำเป็นที่ปลูกผักแนวตั้งให้โรงเรียนในค่ายอาสา,ความคิดสร้างสรรค์,positive,volunteer
+P208,โครงงานจบเปลี่ยนการเช็กชื่อในห้องเรียนเป็นสแกนใบหน้าแบบไม่ต้องต่อคิว,ความคิดสร้างสรรค์,positive,project
+P209,Came up with a peer-tutoring swap scheme that doubled sign-ups,ความคิดสร้างสรรค์,positive,english
+P210,Reimagined the club newsletter as a short weekly podcast,ความคิดสร้างสรรค์,positive,english
+P211,ริเริ่มโครงการตลาดนัดแลกเปลี่ยนหนังสือมือสองภายในคณะ,ความคิดสร้างสรรค์,positive,formal
+P212,ทำสื่อการสอนเป็นการ์ตูนสั้นให้น้อง ๆ เข้าใจง่ายขึ้นเยอะ,ความคิดสร้างสรรค์,positive,casual
+P213,• วาดภาพประกอบและจัดเลย์เอาต์หนังสือรุ่นของคณะ,ความคิดสร้างสรรค์,positive,resume
+P214,ทำ mood board และ prototype หน้าแอปหลายแบบให้ลูกค้าเลือก,ความคิดสร้างสรรค์,positive,mixed
+P215,ดัดแปลงโดรนเกษตรให้พ่นปุ๋ยน้ำได้ด้วยหัวฉีดที่พิมพ์ 3D เอง,ความคิดสร้างสรรค์,positive,technical
+P216,"คิดแคมเปญรีไซเคิลแลกแต้มจนนักศึกษาร่วมกว่า 1,000 คน",ความคิดสร้างสรรค์,positive,outcome
+P217,ช่วงฝึกงานออกแบบใหม่หน้าจอแดชบอร์ดให้ดูง่ายขึ้นสำหรับฝ่ายขาย,ความคิดสร้างสรรค์,positive,internship
+P218,ออกแบบชุดการแสดงงานรับน้องที่ผสมรำไทยกับฮิปฮอป,ความคิดสร้างสรรค์,positive,club
+P219,จัดดิสเพลย์สินค้าเป็นรูปต้นคริสต์มาสจนลูกค้าถ่ายรูปลงโซเชียลเยอะ,ความคิดสร้างสรรค์,positive,parttime
+P220,Invented a low-cost soil moisture sensor from recycled parts,ความคิดสร้างสรรค์,positive,english
+P221,พัฒนาแนวคิดใหม่ในการจัดกิจกรรมปฐมนิเทศแบบเกมล่าสมบัติ,ความคิดสร้างสรรค์,positive,formal
+P222,เอาเศษผ้าจากร้านตัดเสื้อมาทำกระเป๋าขาย หน้าตาไม่เหมือนใคร,ความคิดสร้างสรรค์,positive,casual
+P223,ออกแบบเกมการ์ดสอนคำศัพท์ภาษาอังกฤษสำหรับเด็กประถม,ความคิดสร้างสรรค์,positive,technical
+P224,• สร้างสรรค์คอนเทนต์วิดีโอสั้นให้เพจคณะ,ความคิดสร้างสรรค์,positive,resume
+P225,เปรียบเทียบต้นทุนของผู้ให้บริการคลาวด์สามรายก่อนเสนอทางเลือกให้ทีม,การคิดวิเคราะห์,positive,formal
+P226,ก่อนซื้อของเข้าร้านจะดูยอดขายย้อนหลังก่อนตลอด ว่าตัวไหนขายดีช่วงไหน,การคิดวิเคราะห์,positive,casual
+P227,• วิเคราะห์ข้อมูลการเข้าเรียนเพื่อหานักศึกษากลุ่มเสี่ยงหลุดออกกลางคัน,การคิดวิเคราะห์,positive,resume
+P228,ทำ cohort analysis หา pattern การเลิกใช้แอปของผู้ใช้,การคิดวิเคราะห์,positive,mixed
+P229,Analyzed survey responses from 300 students to identify the top three complaints,การคิดวิเคราะห์,positive,english
+P230,ใช้ SQL และ Python หาความผิดปกติของยอดโอนเงินรายวัน,การคิดวิเคราะห์,positive,technical
+P231,ประเมินความคุ้มค่าของโฆษณาแต่ละช่องทาง จนลดงบที่ไม่ได้ผลลง 25%,การคิดวิเคราะห์,positive,outcome
+P232,ระหว่างฝึกงานทำรายงานแนวโน้มยอดขายรายไตรมาสให้ผู้จัดการ,การคิดวิเคราะห์,positive,internship
+P233,สำรวจความพึงพอใจผู้เข้าร่วมงาน แล้วแยกประเด็นที่ต้องปรับปรุงปีหน้า,การคิดวิเคราะห์,positive,club
+P234,นับสต็อกแล้วเทียบกับยอดขายทุกสัปดาห์เพื่อหาว่าของหายจากจุดไหน,การคิดวิเคราะห์,positive,parttime
+P235,เก็บข้อมูลรายได้ครัวเรือนในหมู่บ้านและสรุปว่าปัญหาหลักคือหนี้นอกระบบ,การคิดวิเคราะห์,positive,volunteer
+P236,ทดลองโมเดลสามแบบและเลือกตัวที่ให้ค่า F1 ดีที่สุดบนชุดทดสอบ,การคิดวิเคราะห์,positive,project
+P237,Evaluated three CRM tools against cost and feature requirements,การคิดวิเคราะห์,positive,english
+P238,Investigated why delivery times spiked and traced it to one warehouse,การคิดวิเคราะห์,positive,english
+P239,พิจารณาข้อดีข้อเสียของสถาปัตยกรรมแต่ละแบบก่อนเลือกใช้ในโครงการ,การคิดวิเคราะห์,positive,formal
+P240,เห็นตัวเลขแปลก ๆ ในรายงานก็จะขุดต่อจนรู้ว่าผิดตรงไหน,การคิดวิเคราะห์,positive,casual
+P241,• ทำ SWOT ของธุรกิจครอบครัวเพื่อวางแผนขยายสาขา,การคิดวิเคราะห์,positive,resume
+P242,ตั้ง hypothesis แล้วรัน A/B test หน้า landing page,การคิดวิเคราะห์,positive,mixed
+P243,profile การใช้หน่วยความจำของแอปแล้วจัดลำดับจุดที่ควรปรับก่อนหลัง,การคิดวิเคราะห์,positive,technical
+P244,วิเคราะห์สาเหตุที่ลูกค้ายกเลิกสมาชิก ทำให้ปรับแพ็กเกจจนอัตรายกเลิกลดลง 12%,การคิดวิเคราะห์,positive,outcome
+P245,ฝึกงานฝ่ายการเงิน คำนวณจุดคุ้มทุนของสินค้าใหม่ให้ทีมตัดสินใจ,การคิดวิเคราะห์,positive,internship
+P246,ตรวจตัวเลขงบประมาณของชมรมย้อนหลัง 3 ปีเพื่อหาว่าเงินรั่วตรงไหน,การคิดวิเคราะห์,positive,club
+P247,สังเกตว่าลูกค้าช่วงบ่ายน้อย เลยเสนอโปรเฉพาะช่วงบ่ายจนยอดดีขึ้น,การคิดวิเคราะห์,positive,parttime
+P248,Benchmarked page load times across browsers and reported the slowest components,การคิดวิเคราะห์,positive,english
+P249,จัดทำแบบจำลองทางการเงินเพื่อประเมินความเป็นไปได้ของโครงการ,การคิดวิเคราะห์,positive,formal
+P250,ดูกราฟแล้วจับได้ว่ายอดตกทุกวันฝนตก,การคิดวิเคราะห์,positive,casual
+P251,เขียน query แยกกลุ่มลูกค้าตามพฤติกรรมการซื้อเพื่อทำ segmentation,การคิดวิเคราะห์,positive,technical
+P252,• ตีความผลแล็บและสรุปข้อค้นพบส่งอาจารย์ที่ปรึกษาทุกสัปดาห์,การคิดวิเคราะห์,positive,resume
+P253,เป็นหัวหน้าทีมจัดงานและส่งทุกงานก่อนกำหนด,ภาวะผู้นำ|การบริหารเวลา,positive,multi
+P254,Led the design team and presented the final concept to the dean,ภาวะผู้นำ|การนำเสนอ,positive,multi
+P255,ติดต่อผู้สนับสนุนและแก้บั๊กหน้าลงทะเบียนก่อนวันงาน,การสื่อสาร|การแก้ปัญหา,positive,multi
+P256,เปรียบเทียบผู้ขายสามรายแล้วเจรจาจนได้ราคาดีที่สุด,การคิดวิเคราะห์|การสื่อสาร,positive,multi
+P257,ดูแลบัญชีชมรมและจัดตารางประชุมให้ทุกฝ่าย,ความรับผิดชอบ|การบริหารเวลา,positive,multi
+P258,คิดค้นอุปกรณ์ช่วยเดินร่วมกับเพื่อนต่างคณะ,ความคิดสร้างสรรค์|การทำงานเป็นทีม,positive,multi
+N001,อยากเป็นหัวหน้าทีมในอนาคต,,aspiration,
+N002,หวังว่าจะได้แก้บั๊กระบบจริงในบริษัท,,aspiration,
+N003,ตั้งเป้าว่าจะพรีเซนต์ภาษาอังกฤษให้คล่องภายในปีนี้,,aspiration,
+N004,อยากพัฒนาการเปรียบเทียบข้อมูลให้เป็นระบบ,,aspiration,
+N005,ต้องการฝึกการประสานงานกับลูกค้าจริง,,aspiration,
+N006,Hope to lead a product team someday,,aspiration,
+N007,Would like to improve at presenting to large audiences,,aspiration,
+N008,I want to learn how to debug distributed systems,,aspiration,
+N009,อยากลองคุมทีมสักครั้ง,,aspiration,
+N010,อยากได้โอกาสเป็นวิทยากร,,aspiration,
+N011,วางแผนจะส่งงานก่อนกำหนดให้ได้ทุกชิ้นเทอมหน้า,,aspiration,
+N012,ตั้งใจจะดูแลระบบ server ของชมรมปีหน้า,,aspiration,
+N013,อยากฝึกคิดไอเดียใหม่ ๆ ให้เร็วขึ้น,,aspiration,
+N014,Aim to deliver all coursework ahead of schedule next year,,aspiration,
+N015,Looking to take ownership of a backend service,,aspiration,
+N016,อยากทำงานร่วมกับนักพัฒนาต่างชาติ,,aspiration,
+N017,หวังจะได้ร่วมมือกับทีมใหญ่,,aspiration,
+N018,อยากวิเคราะห์ข้อมูลเชิงลึกให้เป็น,,aspiration,
+N019,ต้องการเป็นผู้จัดการโครงการในอีก 5 ปี,,aspiration,
+N020,Plan to mentor junior students next semester,,aspiration,
+N021,อยากจะลองจัดเวิร์กช็อปของตัวเอง,,aspiration,
+N022,Interested in learning A/B testing,,aspiration,
+N023,ไม่เคยเป็นหัวหน้าทีมมาก่อน,,negation,
+N024,ไม่ถนัดพรีเซนต์ต่อหน้าคนเยอะ,,negation,
+N025,ยังไม่เคยแก้บั๊กในระบบจริง,,negation,
+N026,ไม่ค่อยได้ประสานงานกับฝ่ายอื่น,,negation,
+N027,ไม่มีประสบการณ์ดูแลเซิร์ฟเวอร์,,negation,
+N028,Never led a team before,,negation,
+N029,Have not presented at any conference,,negation,
+N030,I don't usually meet deadlines,,negation,
+N031,ไม่เก่งเรื่องเปรียบเทียบตัวเลข,,negation,
+N032,ไม่ได้ทำงานกลุ่มในโครงงานนี้ ทำคนเดียวทั้งหมด,,negation,
+N033,ยังไม่เคยคิดค้นอะไรใหม่,,negation,
+N034,No experience coordinating with clients,,negation,
+N035,ไม่เคยได้รับมอบหมายงานใหญ่,,negation,
+N036,ไม่ค่อยร่วมมือกับคนอื่นในกลุ่ม,,negation,
+N037,Haven't analyzed real business data yet,,negation,
+N038,ไม่สนใจตำแหน่งประธานชมรม,,negation,
+N039,ยังไม่ได้จัดตารางเวลาให้ตัวเองเลย,,negation,
+N040,ไม่เคยขึ้นเวทีพูด,,negation,
+N041,Has not owned a production service,,negation,
+N042,ไม่ค่อยตรงเวลาเวลานัดเพื่อน,,negation,
+N043,ไม่มีโอกาสได้นำทีม,,negation,
+N044,I have never debugged a mobile app,,negation,
+N045,เรียนวิชาการจัดการโครงการ เรื่องการเป็นหัวหน้าทีม,,topic,
+N046,รายงานเรื่องการแก้บั๊กในซอฟต์แวร์โอเพนซอร์ส,,topic,
+N047,หัวข้อโครงงาน ระบบเปรียบเทียบราคาสินค้า,,topic,
+N048,ในวิชาวิศวกรรมซอฟต์แวร์มีบทเรียนเรื่องการประสานงานกับลูกค้า,,topic,
+N049,Took a course on prioritizing tasks and meeting deadlines,,topic,
+N050,อ่านหนังสือเรื่องการพูดต่อหน้าคนจำนวนมาก,,topic,
+N051,สัมมนาเรื่องการคิดสร้างสรรค์ในองค์กร,,topic,
+N052,ศึกษาเรื่องการวิเคราะห์ข้อมูลด้วย Python,,topic,
+N053,Thesis topic: evaluating debugging tools for students,,topic,
+N054,เรียนรู้หลักการมอบหมายงานในวิชาการบริหาร,,topic,
+N055,วิชาเลือกที่ลง การเจรจาต่อรองทางธุรกิจ,,topic,
+N056,ระบบแนะนำสินค้าที่เปรียบเทียบราคาอัตโนมัติ,,topic,
+N057,เขียนรายงานเรื่องการบริหารโครงการแบบ agile,,topic,
+N058,ในรายวิชาการออกแบบ UX มีเนื้อหาเรื่องการคิดไอเดียใหม่,,topic,
+N059,Attended a course about resolving workplace conflicts,,topic,
+N060,เรียนเรื่องการตรวจทานเอกสารทางกฎหมาย,,topic,
+N061,หัวข้อสัมมนา บทบาทของผู้จัดการโครงการ,,topic,
+N062,Enrolled in a course on presenting with confidence,,topic,
+N063,วิชานี้สอนการจัดลำดับความสำคัญของงาน,,topic,
+N064,ศึกษาวิธีการแก้ไขข้อผิดพลาดในฐานข้อมูล,,topic,
+N065,รายงานเรื่องการทำงานข้ามฝ่ายในองค์กรขนาดใหญ่,,topic,
+N066,โมเดลวิเคราะห์ความรู้สึกจากรีวิวสินค้า,,topic,
+N067,หัวหน้าเป็นคนแบ่งงานให้ทุกคนในทีม,,third_person,
+N068,เพื่อนในกลุ่มเป็นคนพรีเซนต์ ผมแค่ทำสไลด์,,third_person,
+N069,อาจารย์ที่ปรึกษาเป็นผู้ประสานงานกับบริษัท,,third_person,
+N070,รุ่นพี่แก้บั๊กให้ตอนระบบล่ม,,third_person,
+N071,My manager led the migration project,,third_person,
+N072,The team lead assigned tasks every morning,,third_person,
+N073,ลูกค้าเป็นคนกำหนดเดดไลน์ทั้งหมด,,third_person,
+N074,Our professor presented the results at the conference,,third_person,
+N075,เขาเป็นหัวหน้าชมรมตอนที่ผมเข้าไป,,third_person,
+N076,พี่ที่ดูแลฝึกงานคอยตรวจทานงานทุกชิ้น,,third_person,
+N077,บริษัทได้รับรางวัลด้านนวัตกรรมจากการคิดค้นผลิตภัณฑ์ใหม่,,third_person,
+N078,ประธานชมรมเจรจากับผู้สนับสนุนจนได้งบ,,third_person,
+N079,The project was managed by a senior engineer,,third_person,
+N080,คุณแม่เปิดร้านและดูแลบัญชีเองทั้งหมด,,third_person,
+N081,ทีมงานของบริษัทวิเคราะห์ข้อมูลลูกค้าทุกเดือน,,third_person,
+N082,They debugged the server while I watched,,third_person,
+N083,เพื่อนร่วมห้องจัดตารางอ่านหนังสือให้ทั้งกลุ่ม,,third_person,
+N084,Her team delivered the app ahead of schedule,,third_person,
+N085,ผู้จัดการเป็นคนเปรียบเทียบใบเสนอราคา,,third_person,
+N086,อาจารย์คิดไอเดียโครงงานให้ทั้งห้อง,,third_person,
+N087,The demo was presented by our CTO,,third_person,
+N088,รุ่นพี่ปีสี่ทำหน้าที่พิธีกรในงานรับน้อง,,third_person,
+N089,งานอดิเรก: ชอบคิดไอเดียวาดการ์ตูน,,hobby,
+N090,ชอบเล่นเกมวางแผนกับเพื่อน,,hobby,
+N091,ยามว่างชอบดัดแปลงจักรยาน,,hobby,
+N092,ในเวลาว่างมักออกแบบโลโก้เล่น ๆ,,hobby,
+N093,Hobbies: debugging retro game consoles for fun,,hobby,
+N094,ชอบวิเคราะห์ข้อมูลฟุตบอลเป็นงานอดิเรก,,hobby,
+N095,เวลาว่างชอบทำโปสเตอร์ให้วงดนตรีเพื่อน,,hobby,
+N096,Interests: brainstorming board game ideas,,hobby,
+N097,ชอบจัดตารางทริปเที่ยวให้ครอบครัว,,hobby,
+N098,ยามว่างเป็นพิธีกรไลฟ์เกมกับเพื่อน,,hobby,
+N099,ชอบเปรียบเทียบสเปกมือถือรุ่นใหม่,,hobby,
+N100,งานอดิเรกคือคิดค้นของเล่นจากกล่องกระดาษ,,hobby,
+N101,ชอบประดิษฐ์ของใช้จากของเหลือใช้,,hobby,
+N102,เล่นเกมออนไลน์เป็นหัวหน้ากิลด์,,hobby,
+N103,ชอบแก้บั๊กเกมที่ตัวเองม็อดเล่น,,hobby,
+N104,Hobby: pitching silly startup ideas with friends,,hobby,
+N105,ยามว่างชอบสร้างสรรค์งานคราฟต์,,hobby,
+N106,In my free time I edit videos,,hobby,
+N107,เป็นคนขยัน อดทน และตั้งใจทำงาน,,vague,
+N108,มีมนุษยสัมพันธ์ดี,,vague,
+N109,ปรับตัวเข้ากับคนอื่นได้ง่าย,,vague,
+N110,Hardworking and detail-oriented,,vague,
+N111,Fast learner with a positive attitude,,vague,
+N112,สนใจด้านเทคโนโลยีและนวัตกรรม,,vague,
+N113,ใจเย็น รับฟังผู้อื่น,,vague,
+N114,มีความคิดเชิงบวก,,vague,
+N115,Motivated self-starter,,vague,
+N116,เป็นคนละเอียดรอบคอบ,,vague,
+N117,Team-oriented person,,vague,
+N118,มีความเป็นมืออาชีพ,,vague,
+N119,Good with people,,vague,
+N120,มองโลกในแง่ดี,,vague,
+N121,สามารถทำงานภายใต้แรงกดดันได้,,vague,
+N122,Strong work ethic,,vague,
+N123,มีความซื่อสัตย์,,vague,
+N124,มีความกระตือรือร้นในการทำงาน,,vague,
+N125,Passionate about technology,,vague,
+N126,มีวินัยในตนเอง,,vague,
+N127,เป็นคนมีไอเดียแปลก ๆ อยู่เสมอ,,vague,
+N128,Resolved to keep improving my English,,vague,
+N129,หมั่นประเมินตนเองเสมอ,,vague,
+N130,Excellent interpersonal skills,,vague,

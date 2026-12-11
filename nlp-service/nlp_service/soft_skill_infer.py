@@ -20,7 +20,8 @@ RULES_FILE = Path(__file__).parent / "soft_skill_rules.csv"
 EVIDENCE_MAX = 160            # ความยาวประโยคหลักฐานสูงสุด (ตัวอักษร)
 PRIORITY_OVER = {("ภาวะผู้นำ", "การทำงานเป็นทีม")}   # (ชนะ, แพ้) ถ้าช่วงข้อความทับกัน
 # (ชนะ, แพ้, กฎของฝ่ายแพ้): ชนะทั้งท่อนประโยคแม้ไม่ทับกัน เช่น "เป็นหัวหน้าทีม 5 คน" ขนาดทีมเป็นบริบทของผู้นำ ไม่ใช่หลักฐานทีม
-PRIORITY_CLAUSE = {("ภาวะผู้นำ", "การทำงานเป็นทีม", "T2")}
+# "นำเสนอต่อทีมกว่า 30 คน" ขนาดทีมเป็นผู้ฟัง ไม่ใช่หลักฐานการทำงานเป็นทีม
+PRIORITY_CLAUSE = {("ภาวะผู้นำ", "การทำงานเป็นทีม", "T2"), ("การนำเสนอ", "การทำงานเป็นทีม", "T2")}
 AMBIGUOUS_PAIRS = {frozenset(("การแก้ปัญหา", "การคิดวิเคราะห์"))}   # ทับกันแล้วไม่เดาทั้งคู่
 
 # ---------- บริบท ----------
@@ -33,9 +34,10 @@ HEADER_INLINE = re.compile(r"^\s*([^\n:：]{1,30}?)\s*[:：]\s*(\S.*)$")
 
 HOBBY_MARK = re.compile(r"ชอบ|งานอดิเรก|hobb|เล่น ๆ|เล่นเกม|ฆ่าเวลา|ในเวลาว่าง|ยามว่าง|เวลาว่าง|for fun")
 # คำปฏิเสธ ความตั้งใจ ความอยาก (เพิ่มจาก NEGATION_TRIGGERS ของชั้นจับตรง)
+# "อยาก"/"อยากจะ" + กริยาใดก็ได้ = ความตั้งใจ ยกเว้น "อยากให้" (อยากให้คนอื่นเป็นอย่างไร ไม่ใช่สิ่งที่ผู้เขียนยังไม่ได้ทำ)
 INTENT_NEG = re.compile(
     r"ไม่(?:เคย|ค่อย|มี|ชอบ|ถนัด|เก่ง|สนใจ)|ไม่ได้(?:ใช้|ทำ|เคย|ร่วม)|ยังไม่|เกลียด|หวังว่า|หวังจะ|"
-    r"อยากจะ|อยาก(?:เป็น|ฝึก|ลอง|เรียน|ทำงาน|ทำ|ได้|พัฒนา|ศึกษา)|ต้องการ(?:พัฒนา|เป็น|ฝึก)|อยาก(?:ให้)?(?:มี)?โอกาส|ตั้งใจ(?:จะ)?|สนใจเรียน|วางแผนจะ|ตั้งเป้า|"
+    r"อยาก(?!(?:จะ)?\s*ให้)(?:จะ)?\s*[ก-๙a-z]|ต้องการ(?:พัฒนา|เป็น|ฝึก)|อยาก(?:ให้)?(?:มี)?โอกาส|ตั้งใจ(?:จะ)?|สนใจเรียน|วางแผนจะ|ตั้งเป้า|"
     r"\b(?:never|haven'?t|hasn'?t|have not|has not|don'?t|do not|not good|no experience|hope to|hoping to|would like to|would love to|"
     r"plan to|aim to|want the chance to|want to|wants to|interested in learning|looking to)\b")
 # ไม่เคยหลุด/พลาด/ขาด = ยืนยันว่าทำได้ ไม่ใช่การปฏิเสธ
@@ -58,6 +60,10 @@ THIRD_START = re.compile(
 THIRD_ANY = re.compile(r"(?:ให้|แทน)(?:ผม|ฉัน|เรา)|ผมแค่|ไม่ได้ร่วม|ชมรมนี้|\bfor me\b|\bmy (?:manager|boss|professor)\b|"
                        r"\b(?:led|presented|managed|assigned|organi[sz]ed|run|handled) by\b|"
                        r"(?<!เป็น)(?:หัวหน้า|อาจารย์|เพื่อน|รุ่นพี่|ลูกค้า|ผู้จัดการ)\S{0,12}เป็น(?:คน|ผู้)")
+# บรรทัดเรซูเม่หลัง bullet ที่ขึ้นต้นด้วยตำแหน่ง + หน่วยงาน = ตำแหน่งของผู้เขียนเอง ไม่ใช่บุคคลที่สาม
+# เช่น "• หัวหน้าทีมพัฒนาแอป" (ผ่าน) แต่ "• หัวหน้าชมว่า…", "• หัวหน้าสั่ง…" ยังเป็นบุคคลที่สาม
+BULLET_ONLY = re.compile(r"^\s*[•▪●◦]\s*$")
+OWN_TITLE = re.compile(r"^\s*(?:หัวหน้า|ประธาน)(?:ทีม|กลุ่ม|โครงการ|ฝ่าย|ชมรม|งาน)")
 # จุดเปลี่ยนประธานกลางประโยค: ตัดท่อนก่อนคำที่บอกผู้กระทำคนใหม่ แล้วตรวจแต่ละท่อนแยกกัน
 SUBJECT_SWITCH = re.compile(
     r"(?:^|\s|ส่วน|แต่|โดยมี|และ)((?:หัวหน้า|อาจารย์|เพื่อน|รุ่นพี่|ลูกค้า|ผู้จัดการ|เขา|เธอ)[^\n]{0,20}?(?:เป็นคน|เป็นผู้|คอย))|"
@@ -118,8 +124,8 @@ def _segments(clause: str):
     return [(a, b) for a, b in zip(bounds, bounds[1:]) if clause[a:b].strip()]
 
 
-def _blocked(clause: str) -> str | None:
-    """เหตุผลที่ประโยคนี้ไม่ใช่หลักฐาน (None = ผ่าน)"""
+def _blocked(clause: str, own_title: bool = False) -> str | None:
+    """เหตุผลที่ประโยคนี้ไม่ใช่หลักฐาน (None = ผ่าน); own_title = ท่อนนี้เป็นตำแหน่งของผู้เขียนหลัง bullet (ข้ามเฉพาะ THIRD_START)"""
     c = clause.strip()
     if HOBBY_MARK.search(c):
         return "hobby"
@@ -127,7 +133,7 @@ def _blocked(clause: str) -> str | None:
         return "negation_or_intent"
     if TOPIC_MARK.search(c):
         return "topic"
-    if THIRD_START.search(c) or THIRD_ANY.search(c):
+    if (not own_title and THIRD_START.search(c)) or THIRD_ANY.search(c):
         return "third_party"
     return None
 
@@ -147,10 +153,11 @@ def infer(text: str, explicit: set[str] | None = None) -> list[dict]:
             continue
         for cs, ce in _clauses(low, sec_start, sec_end):
             clause = low[cs:ce]
+            after_bullet = bool(BULLET_ONLY.match(low[sec_start:cs]))
             cand = {}
             for sa, sb in _segments(clause):
                 seg = clause[sa:sb]
-                if _blocked(seg):
+                if _blocked(seg, own_title=after_bullet and sa == 0 and bool(OWN_TITLE.match(seg))):
                     continue
                 for skill, rule_id, rx in _rules():
                     if skill in explicit or skill in found or skill in cand:
