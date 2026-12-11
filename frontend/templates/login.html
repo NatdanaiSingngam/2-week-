@@ -20,9 +20,10 @@
     <div class="alert error" role="alert" th:if="${param.suspended != null}">บัญชีนี้ใช้งานไม่ได้ในขณะนี้ กรุณาติดต่อผู้ดูแลระบบ</div>
     <div class="alert success" role="status" th:if="${param.logout != null}">ออกจากระบบแล้ว</div>
     <div class="alert success" role="status" th:if="${param.registered != null}">สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ</div>
+    <div class="alert success" role="status" th:if="${param.reset != null}">ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่</div>
     <form method="post" th:action="@{/login}">
       <div class="field"><label for="username">อีเมล <span class="req" aria-hidden="true">*</span></label><input id="username" name="username" type="email" autocomplete="username" required="required" placeholder="example@up.ac.th" /></div>
-      <div class="field"><label for="password">รหัสผ่าน <span class="req" aria-hidden="true">*</span></label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required="required" /></div></div>
+      <div class="field"><label for="password">รหัสผ่าน <span class="req" aria-hidden="true">*</span></label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required="required" /></div><p class="field-note"><a th:href="@{/forgot-password}">ลืมรหัสผ่าน?</a></p></div>
       <button class="full" type="submit">เข้าสู่ระบบ</button>
     </form>
     <p class="auth-switch">ยังไม่มีบัญชีใช่หรือไม่? <a th:href="@{/register}">สมัครสมาชิก</a></p>
