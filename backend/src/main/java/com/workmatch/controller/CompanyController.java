@@ -15,6 +15,8 @@ package com.workmatch.controller;
 import com.workmatch.entity.ApplicationStatus;
 import com.workmatch.entity.User;
 import com.workmatch.service.ApplicationService;
+import com.workmatch.service.BusinessTypes;
+import com.workmatch.service.SelectionMethods;
 import com.workmatch.service.CurrentUserService;
 import com.workmatch.service.FileStorageService;
 import com.workmatch.service.ProfileService;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.List;
 
 /**
  * ผู้สมัครทั้งหมด (เมนู "ผู้สมัครทั้งหมด"), รายละเอียดผู้สมัคร + อัปเดตสถานะ (เอกสาร รูปที่ 46)
@@ -102,6 +105,12 @@ public class CompanyController {
         var p = profileService.companyProfile(company);
         model.addAttribute("profile", p);
         model.addAttribute("documentName", fileStorage.fileName(p.getDocumentFileId()).orElse(null));
+        // ตัวเลือก dropdown/checkbox; ค่าเดิมที่ไม่อยู่ในรายการแสดงเป็น "อื่น ๆ" พร้อมข้อความเดิม
+        model.addAttribute("businessTypeOptions", BusinessTypes.options());
+        model.addAttribute("businessTypeForm", BusinessTypes.toForm(p.getBusinessType()));
+        model.addAttribute("selectionOptions", SelectionMethods.options());
+        model.addAttribute("selectionForm", SelectionMethods.toForm(p.getSelectionMethod()));
+        model.addAttribute("otherOption", BusinessTypes.OTHER);
         return "company/profile";
     }
 
@@ -110,12 +119,23 @@ public class CompanyController {
                               @RequestParam(required = false) String address, @RequestParam(required = false) String businessType,
                               @RequestParam(required = false) String employeeCount,
                               @RequestParam(required = false) String selectionMethod,
+                              @RequestParam(required = false) String businessTypeChoice,
+                              @RequestParam(required = false) String businessTypeOther,
+                              @RequestParam(required = false) List<String> selectionMethods,
+                              @RequestParam(required = false) String selectionMethodOther,
                               @RequestParam(required = false) String about, @RequestParam(required = false) String website,
                               @RequestParam(name = "document", required = false) MultipartFile document,
                               Model model, RedirectAttributes redirect) {
         User company = currentUserService.getCurrentUser();
         boolean lostApproval;
         try {
+            // ฟอร์มใหม่ส่ง businessTypeChoice เสมอ: ตรวจว่าเป็นค่าในรายการหรือ "อื่น ๆ" ที่มีข้อความ
+            // (ช่อง businessType / selectionMethod แบบข้อความเดิม ยังรับได้เพื่อความเข้ากันได้ เทียบเท่าการเลือก "อื่น ๆ")
+            if (businessTypeChoice != null) {
+                String current = profileService.companyProfile(company).getSelectionMethod();
+                businessType = BusinessTypes.resolve(businessTypeChoice, businessTypeOther);
+                selectionMethod = SelectionMethods.resolve(selectionMethods, selectionMethodOther, current);
+            }
             lostApproval = profileService.updateCompany(company, companyName, taxId, address, businessType, employeeCount,
                     selectionMethod, about, website, document);
         } catch (IllegalArgumentException e) {

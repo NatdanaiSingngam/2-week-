@@ -5,6 +5,7 @@
 # วิธีจับคำ: ภาษาอังกฤษจับแบบคำเต็มด้วย regex / ภาษาไทยตัดคำด้วย newmm แล้วเทียบทีละคำ
 # คำละตินที่ยังไม่ถูกจับ ลองจับคำใกล้เคียง (near_match.py) ปิดได้ด้วย env NLP_FUZZY=0
 # คำไทยที่สะกดต่าง/พิมพ์ผิด จับด้วยรหัสปรับรูป (thai_near_match.py) ปิดได้ด้วย env NLP_FUZZY_TH=0
+# คำไทยที่ตัดคำแยกเพราะคำท้ายถูกคำถัดไปกลืน (แก้|ปัญหาเฉพาะหน้า) กู้ด้วย thai_split_alias.py ปิดได้ด้วย env NLP_TH_SPLIT=0
 # แล้วตัดทักษะที่อยู่หลังคำปฏิเสธ/สิ่งที่อยากเรียนในประโยคเดียวกันออก (negated_spans)
 # ====
 """สกัดทักษะจากข้อความภาษาไทย/อังกฤษ ด้วย PyThaiNLP + dictionary ทักษะ (skill_dictionary.csv)"""
@@ -17,7 +18,7 @@ from pythainlp.corpus.common import thai_words
 from pythainlp.tokenize import word_tokenize
 from pythainlp.util import Trie
 
-from . import near_match, thai_near_match
+from . import near_match, thai_near_match, thai_split_alias
 
 SKILLS_FILE = Path(__file__).parent / "skill_dictionary.csv"
 
@@ -138,12 +139,24 @@ NEGATION_RULES = True
 NEGATION_TRIGGERS_TH = [
     "ไม่เคย", "ไม่ได้ใช้", "ไม่ถนัด", "ไม่มีประสบการณ์", "ไม่มีพื้นฐาน", "ไม่รู้จัก", "ไม่ค่อยได้ใช้",
     "อยากเรียน", "อยากศึกษา", "อยากฝึก",
+    # ชุดขยาย (fix/explicit-context-guard): ปฏิเสธ/ยังไม่คล่อง/ความตั้งใจ แบบสำนวนทั่วไป
+    "ไม่ชอบ", "ไม่ค่อยถนัด", "ไม่ค่อยเก่ง", "ไม่เก่ง", "ยังไม่ค่อย", "ยังไม่เก่ง", "ยังไม่คล่อง", "แทบไม่เคย",
+    "ขาดประสบการณ์", "ตั้งใจจะ", "อยากจะ", "อยากเป็น", "อยากพัฒนา", "ต้องการพัฒนา", "สนใจพัฒนา", "หวังว่าจะ",
 ]
 NEGATION_TRIGGERS_EN = [
     "never", "no experience", "not familiar", "unfamiliar with", "haven't used", "have not used",
     "want to learn", "wants to learn", "would like to learn", "interested in learning", "plan to learn",
     "planning to learn", "hope to learn",
+    # ชุดขยาย: ความตั้งใจ/ยังไม่มั่นใจ (ไม่จับรูปอดีต planned/aimed เพราะเป็นสิ่งที่ทำแล้ว)
+    "plan to", "planning to", "looking to", "aim to", "aiming to", "hope to", "hoping to", "would like to",
+    "want to", "not confident", "still weak", "weak in", "not much experience", "little experience",
+    "limited experience", "still learning",
 ]
+# คำหัวข้อ/ชื่อระบบ: ตัดเฉพาะทักษะหมวด soft ในหน้าต่างเดียวกับคำปฏิเสธ (ทักษะเทคนิคในชื่อโครงงานยังนับ)
+TOPIC_TRIGGERS_TH = ["โปรโตคอล", "โครงงานเรื่อง", "หัวข้อเรื่อง", "หัวข้อโครงงาน", "ระบบนี้ช่วย"]
+TOPIC_TRIGGERS_EN = ["protocol", "protocols"]
+# วลีที่ชื่อทักษะ soft อยู่หน้าคำหัวข้อ (ตัดทั้งวลี)
+TOPIC_PHRASES = re.compile(r"\bcommunication (?:protocols?|channels?|layer)\b|\bpresentation layer\b")
 # ตัวตัดช่วงประโยค: ขึ้นบรรทัดใหม่, . ; • ที่ตามด้วยช่องว่าง/จบข้อความ (ไม่ตัด Node.js, ASP.NET), "แต่", "but", "however"
 # คำขึ้นช่วงประโยคใหม่ที่มักไม่มีเครื่องหมายคั่นในภาษาไทย (เว้นวรรคแล้วตามด้วย ปัจจุบัน / ตอนนี้ / ส่วน / ขณะที่ / นอกจากนี้ / และยัง)
 # "แต่" ไม่นับเมื่อเป็นส่วนของ แต่ง / แต่ละ / ไม่เพียงแต่ (ข้อยกเว้นตามแผน)
@@ -155,6 +168,22 @@ _NEG_PATTERN = re.compile("|".join(
 # ระยะสูงสุดที่คำปฏิเสธมีผล (ตัวอักษรนับจากต้นคำปฏิเสธ) ภาษาไทยมักไม่มีเครื่องหมายคั่นประโยค
 # ถ้าไม่จำกัด "อยากเรียน Kubernetes ในอนาคต มีความเป็นผู้นำ" จะตัดทักษะหลังจากนั้นทั้งหมดจนจบข้อความ
 NEGATION_WINDOW = 30
+
+
+_TOPIC_PATTERN = re.compile("|".join(
+    [re.escape(w) for w in TOPIC_TRIGGERS_TH] + [r"\b" + re.escape(w) + r"\b" for w in TOPIC_TRIGGERS_EN]))
+
+
+def topic_spans(lowered: str) -> list[tuple[int, int]]:
+    """ช่วงที่ทักษะหมวด soft ไม่นับ เพราะเป็นหัวข้อ/ชื่อระบบ (กลไกเดียวกับ negated_spans + วลีหัวข้อ)"""
+    spans, start = [], 0
+    bounds = [m.start() for m in _CLAUSE_BREAK.finditer(lowered)] + [len(lowered)]
+    for end in bounds:
+        m = _TOPIC_PATTERN.search(lowered, start, end)
+        if m:
+            spans.append((m.start(), min(end, m.start() + NEGATION_WINDOW)))
+        start = end + 1
+    return spans + [m.span() for m in TOPIC_PHRASES.finditer(lowered)]
 
 
 def negated_spans(lowered: str) -> list[tuple[int, int]]:
@@ -209,6 +238,8 @@ def extract_skills(text: str, apply_negation: bool | None = None, apply_fuzzy: b
             hits += thai_near_match.resolve(tokens, exact_th, surface, lowered, text)
         else:
             hits += [(start, name, kind) for start, _, name, kind in exact_th]
+        if thai_split_alias.enabled():
+            hits += [(start, name, kind) for start, _, name, kind in thai_split_alias.find(tokens, lowered, surface)]
 
     if near_match.enabled() if apply_fuzzy is None else apply_fuzzy:
         # ใช้ข้อความก่อน clean() เพื่อไม่ต่อคำข้ามเครื่องหมายวรรคตอน (ความยาวเท่าเดิม ตำแหน่งตรงกัน)
@@ -219,6 +250,8 @@ def extract_skills(text: str, apply_negation: bool | None = None, apply_fuzzy: b
         original = text.lower()
         spans = negated_spans(original if len(original) == len(lowered) else lowered)
         hits = [h for h in hits if not any(s <= h[0] < e for s, e in spans)]
+        topics = topic_spans(original if len(original) == len(lowered) else lowered)
+        hits = [h for h in hits if categories[h[1]] != "soft" or not any(s <= h[0] < e for s, e in topics)]
 
     found = {}  # ชื่อทักษะ -> รายการ (เรียงตามที่เจอครั้งแรก เก็บ match_type ที่ตรงที่สุด)
     for _, name, kind in sorted(hits, key=lambda h: h[0]):

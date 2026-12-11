@@ -8,6 +8,7 @@ package com.workmatch.security;
 
 import com.workmatch.entity.User;
 import com.workmatch.repository.UserRepository;
+import com.workmatch.service.EmailNormalizer;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -29,7 +30,9 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        String normalized = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        // ล้างอักขระซ่อน/NBSP แบบเดียวกับตอนสมัคร (ข้อมูลเดิมในฐานข้อมูลไม่ถูกแก้)
+        String normalized = EmailNormalizer.clean(email).toLowerCase(Locale.ROOT);
+        if (!EmailNormalizer.isValid(normalized)) throw new UsernameNotFoundException("ไม่พบผู้ใช้");
         User user = users.findByEmail(normalized)
                 .orElseThrow(() -> new UsernameNotFoundException("ไม่พบผู้ใช้"));
         // บัญชีที่ผู้ดูแลระบบระงับ (enabled = false) เข้าสู่ระบบไม่ได้

@@ -39,8 +39,9 @@ public class SecurityConfig {
             .addFilterBefore(new ActiveAccountFilter(users), AuthorizationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 // /error ต้องเปิดไว้ เพื่อให้หน้า error ภาษาไทย (templates/error/403.html, 404.html, error.html) แสดงได้
+                // /forgot-password, /reset-password = ลืมรหัสผ่าน (UC-02) เข้าได้โดยไม่ล็อกอิน (CSRF ยังเปิดตามเดิม)
                 // "/" = หน้าแรก (Landing Page) เปิดให้ทุกคนดูได้ ถ้า login แล้ว HomeController จะส่งไปหน้าของบทบาทตัวเอง
-                .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+                .requestMatchers("/", "/login", "/register", "/forgot-password", "/reset-password", "/css/**", "/js/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/student/**").hasRole("STUDENT")
                 .requestMatchers("/company/**").hasRole("COMPANY")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
