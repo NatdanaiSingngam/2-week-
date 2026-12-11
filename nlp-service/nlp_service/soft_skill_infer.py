@@ -19,6 +19,8 @@ ENV_SWITCH = "NLP_INFER"
 RULES_FILE = Path(__file__).parent / "soft_skill_rules.csv"
 EVIDENCE_MAX = 160            # ความยาวประโยคหลักฐานสูงสุด (ตัวอักษร)
 PRIORITY_OVER = {("ภาวะผู้นำ", "การทำงานเป็นทีม")}   # (ชนะ, แพ้) ถ้าช่วงข้อความทับกัน
+# (ชนะ, แพ้, กฎของฝ่ายแพ้): ชนะทั้งท่อนประโยคแม้ไม่ทับกัน เช่น "เป็นหัวหน้าทีม 5 คน" ขนาดทีมเป็นบริบทของผู้นำ ไม่ใช่หลักฐานทีม
+PRIORITY_CLAUSE = {("ภาวะผู้นำ", "การทำงานเป็นทีม", "T2")}
 AMBIGUOUS_PAIRS = {frozenset(("การแก้ปัญหา", "การคิดวิเคราะห์"))}   # ทับกันแล้วไม่เดาทั้งคู่
 
 # ---------- บริบท ----------
@@ -33,14 +35,19 @@ HOBBY_MARK = re.compile(r"ชอบ|งานอดิเรก|hobb|เล่�
 # คำปฏิเสธ ความตั้งใจ ความอยาก (เพิ่มจาก NEGATION_TRIGGERS ของชั้นจับตรง)
 INTENT_NEG = re.compile(
     r"ไม่(?:เคย|ค่อย|มี|ชอบ|ถนัด|เก่ง|สนใจ)|ไม่ได้(?:ใช้|ทำ|เคย|ร่วม)|ยังไม่|เกลียด|หวังว่า|หวังจะ|"
-    r"อยาก(?:เป็น|ฝึก|ลอง|เรียน|ทำงาน|ทำ|ได้|พัฒนา|ศึกษา)|ต้องการ(?:พัฒนา|เป็น|ฝึก)|อยาก(?:ให้)?(?:มี)?โอกาส|ตั้งใจ(?:จะ)?|สนใจเรียน|วางแผนจะ|ตั้งเป้า|"
+    r"อยากจะ|อยาก(?:เป็น|ฝึก|ลอง|เรียน|ทำงาน|ทำ|ได้|พัฒนา|ศึกษา)|ต้องการ(?:พัฒนา|เป็น|ฝึก)|อยาก(?:ให้)?(?:มี)?โอกาส|ตั้งใจ(?:จะ)?|สนใจเรียน|วางแผนจะ|ตั้งเป้า|"
     r"\b(?:never|haven'?t|hasn'?t|have not|has not|don'?t|do not|not good|no experience|hope to|hoping to|would like to|would love to|"
     r"plan to|aim to|want the chance to|want to|wants to|interested in learning|looking to)\b")
 # ไม่เคยหลุด/พลาด/ขาด = ยืนยันว่าทำได้ ไม่ใช่การปฏิเสธ
-DOUBLE_NEG = re.compile(r"ไม่เคย(?:หลุด|พลาด|ขาด|ส่งช้า|สาย|ลา|มี(?:มา)?ก่อน)|\bnever (?:missed|late)\b")
+DOUBLE_NEG = re.compile(r"ไม่เคย(?:หลุด|พลาด|ขาด|ส่งช้า|ส่ง(?:งาน)?(?:ช้า|ล่าช้า|เลท)|มาสาย|สาย|ลา|ทิ้งงาน|ผิดนัด|มี(?:มา)?ก่อน)|"
+                        r"ไม่(?:ขาด(?:งาน|เรียน|ประชุม|การประชุม|ซ้อม|เวร)|ทิ้งงาน)|\bnever (?:been )?(?:missed|late|failed to)\b")
+# คำปฏิเสธที่ขยายบุคคลหรือสิ่งอื่น ไม่ใช่ผู้สมัคร เช่น "ช่วยเพื่อนที่ไม่ถนัดโค้ด", "แก้ปัญหาที่ไม่มีใครแก้ได้", "teammates who had never used git"
+NEG_OTHER = re.compile(
+    r"(?<=\S)(?:ที่|ซึ่ง)\s*(?:ยัง)?ไม่(?:มี|ถนัด|คุ้น|เคย|เก่ง|ค่อย|รู้|เข้าใจ|สามารถ|ได้)\S{0,20}|"
+    r"\b(?:who|that|which) (?:had |have |has )?(?:never|not|didn'?t|did not|weren'?t|wasn'?t|couldn'?t|don'?t|doesn'?t)\b[^,.;]{0,40}")
 # หัวข้อ/ชื่อวิชา/ชื่อระบบ ไม่ใช่พฤติกรรมของผู้สมัคร
 TOPIC_MARK = re.compile(
-    r"เรียน(?:วิชา|เรื่อง|สาขา)|วิชา(?:เลือก|ปี)|ในวิชา|ในรายวิชา|ประกอบวิชา|หัวข้อ|รายงานเรื่อง|อ่าน(?:บทความ|หนังสือ)|(?<!การ)ศึกษา(?:เรื่อง|โมเดล|วิธี|แนว)|"
+    r"(?<!ร้อง)เรียน(?:วิชา|เรื่อง|สาขา)|วิชา(?:เลือก|ปี|นี้)|ในวิชา|ในรายวิชา|ประกอบวิชา|หัวข้อ|รายงานเรื่อง|(?<!เวลา)อ่าน(?:บทความ|หนังสือ)|\bthis course\b|(?<!การ)ศึกษา(?:เรื่อง|โมเดล|วิธี|แนว)|"
     r"สัมมนา|\bthesis\b|\btopic\b|\b(?:took|taking|enrolled in|attended) (?:a |an |the )?(?:\w+ )?course\b(?! load)|\bcourse (?:on|about|in)\b|เรียนรู้|ในมาตรฐาน|\bprotocol\b|\blayer\b|\bmode is\b|ระบบแนะนำ|โมเดลวิเคราะห์|"
     r"\bposition is open\b|\bis open at\b|\bwe are hiring\b|รับสมัคร")
 # ประธานของประโยคไม่ใช่ผู้สมัคร (ขึ้นต้นประโยค) หรือมีคำที่บอกว่าคนอื่นเป็นผู้ทำ
@@ -116,7 +123,7 @@ def _blocked(clause: str) -> str | None:
     c = clause.strip()
     if HOBBY_MARK.search(c):
         return "hobby"
-    if INTENT_NEG.search(DOUBLE_NEG.sub(" ", c)):
+    if INTENT_NEG.search(NEG_OTHER.sub(" ", DOUBLE_NEG.sub(" ", c))):
         return "negation_or_intent"
     if TOPIC_MARK.search(c):
         return "topic"
@@ -151,6 +158,9 @@ def infer(text: str, explicit: set[str] | None = None) -> list[dict]:
                     m = rx.search(seg)
                     if m:
                         cand[skill] = (rule_id, (sa + m.start(), sa + m.end()))
+            for win, lose, lose_rule in PRIORITY_CLAUSE:
+                if win in cand and lose in cand and cand[lose][0] == lose_rule:
+                    del cand[lose]
             for win, lose in PRIORITY_OVER:
                 if win in cand and lose in cand and _overlap(cand[win][1], cand[lose][1]):
                     del cand[lose]
