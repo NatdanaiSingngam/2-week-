@@ -8,6 +8,8 @@
 | `jobs.csv` | ตำแหน่งงาน 10 ตำแหน่ง (company, title, description) |
 | `expected.csv` | ทักษะที่คนอ่านแล้วควรได้จากแต่ละ resume และตำแหน่งงาน (type, id, expected_skills คั่นด้วย `|`) |
 | `thai_near_match_cases.csv` | ประโยคทดสอบคำไทยสะกดต่าง 29 ข้อ (ควรจับ / ต้องไม่จับ / จับตรงเดิม) ใช้ใน `tests/test_thai_near_match.py` |
+| `softskill_dev.csv` | ชุด dev 270 ประโยคสมมติสำหรับอนุมาน soft skill (153 บวก, 117 ลบ = 43.3%) **ผู้ช่วย AI (Claude) เป็นผู้เขียนทั้งหมด** ติดป้ายตาม `softskill_labeling_guide.md` |
+| `softskill_labeling_guide.md` | คู่มือติดป้าย soft skill (ใช้กฎเดียวกันทั้งชุด dev และชุดทดสอบ) |
 | `pairs.csv` | 10 คู่ resume กับตำแหน่งงานที่ใช้วัดคะแนนจับคู่ |
 
 ## ข้อจำกัดที่ต้องบอกในรายงาน

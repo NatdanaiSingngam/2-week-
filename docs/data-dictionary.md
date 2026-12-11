@@ -86,7 +86,21 @@ id PK · job_id FK→jobs (ไม่ว่าง) · skill_name varchar(100) (�
 id PK · user_id FK→users UNIQUE (ไม่ว่าง) · raw_text text (ไม่ว่าง) · updated_at datetime (ไม่ว่าง) · resume_file_id bigint (ว่างได้; id ไฟล์ใน stored_files) · removed_skills text (ว่างได้; ทักษะที่นักศึกษาลบทิ้ง)
 
 ## resume_skills — ทักษะของเรซูเม่
-id PK · resume_id FK→resumes (ไม่ว่าง) · skill_name varchar(100) (ไม่ว่าง) · category varchar(50) (ว่างได้) · is_manual bit (ไม่ว่าง; true = นักศึกษาเพิ่มเอง)
+id PK · resume_id FK→resumes (ไม่ว่าง) · skill_name varchar(100) (ไม่ว่าง) · category varchar(50) (ว่างได้) · is_manual bit (ไม่ว่าง; true = นักศึกษาเพิ่มเอง **หรือยืนยันจากข้อเสนอ soft skill**)
+
+## skill_suggestions — **ตารางใหม่ (อนุมาน soft skill, สาขา feat/soft-skill-inference)** ข้อเสนอ soft skill ที่ระบบอนุมานจากเรซูเม่ รอนิสิตยืนยัน (N—1 กับ resumes, ลบตาม resume)
+| คอลัมน์ | ชนิด | ว่างได้ | ความหมาย |
+| --- | --- | --- | --- |
+| id | bigint PK auto | ไม่ | |
+| resume_id | bigint FK→resumes **ON DELETE CASCADE** | ไม่ | เรซูเม่เจ้าของข้อเสนอ (service ลบข้อเสนอเองก่อนลบเรซูเม่/ผู้ใช้ และมี cascade กันพลาด) |
+| skill_name | varchar(100) | ไม่ | ชื่อทักษะในพจนานุกรม (9 ทักษะหมวด soft) |
+| rule_id | varchar(20) | ใช่ | รหัสกฎที่ใช้อนุมาน เช่น L1, T2 (`nlp-service/nlp_service/soft_skill_rules.csv`) |
+| evidence_sentence | varchar(120) | ใช่ | ประโยคหลักฐานจากเรซูเม่ ตัดไม่เกิน 120 ตัวอักษร (ยาวเกินลงท้าย …) |
+| status | varchar(20) | ไม่ | `PENDING` รอตัดสินใจ (ไม่นับในคะแนน) / `CONFIRMED` ยืนยันแล้ว (ทักษะเข้า resume_skills แบบ is_manual) / `DISMISSED` ปฏิเสธ (ไม่เสนอซ้ำ) |
+| created_at | datetime | ไม่ | เวลาที่ระบบเสนอ |
+| decided_at | datetime | ใช่ | เวลาที่นิสิตยืนยัน/ปฏิเสธ |
+
+ดัชนี: `idx_skill_suggestions_resume (resume_id)` · บันทึก/สกัดเรซูเม่ซ้ำ: แถว PENDING ถูกแทนด้วยชุดใหม่ ไม่แตะ CONFIRMED/DISMISSED · ที่มาของทักษะใน resume_skills ไม่มีคอลัมน์ source แยก (ไม่ได้เพิ่มคอลัมน์) ดูได้จากแถว CONFIRMED ที่ชื่อทักษะตรงกันในตารางนี้
 
 ## matches — คะแนนความสอดคล้อง **สด** ของเรซูเม่ × ประกาศ (คำนวณใหม่ได้ ถูกลบเมื่อประกาศไม่เปิดรับ)
 | คอลัมน์ | ชนิด | ว่างได้ | คำอธิบาย |
@@ -162,3 +176,4 @@ id PK · occurred_at (ไม่ว่าง) · level varchar(10) (ไม่ว�
 8. **คอลัมน์ล็อกคะแนนใน `job_applications` (โมดูล 7)** 9 คอลัมน์ใหม่ ไม่อยู่ในเล่ม; ระดับ "เหมาะ" เปลี่ยนจาก 90 เป็น 70 ขึ้นไป (ข้อเสนอของทีม ยังไม่ยืนยันกับอาจารย์)
 9. ชื่อคลาส/ตารางในโค้ดต่างจากเล่มเล็กน้อย เช่น `Skill`/`SkillSynonym` ในแผนภาพ ↔ `skill_dictionary`/`skill_synonyms` จริง
 10. **ตารางใหม่ `password_reset_tokens` (UC-02)** ไม่อยู่ในแผนภาพของเล่ม; ดูรายการแก้เล่มใน `docs/book-edits-shortlist.md` หัวข้อ E
+11. **ตารางใหม่ `skill_suggestions` (อนุมาน soft skill)** ไม่อยู่ในแผนภาพของเล่ม และมีกรณีใช้งานใหม่ "ยืนยัน/ปฏิเสธทักษะที่ระบบเสนอ"; ดู `docs/book-edits-shortlist.md` หัวข้อ F

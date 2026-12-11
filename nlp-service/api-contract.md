@@ -59,3 +59,9 @@
 ## ข้อตกลงที่ต้องยืนยันกับธนวัฒน์
 1. ชื่อ field ตามด้านบน (text, skills, name, category, resume_skills, job_skills, score, matched, missing) โอเคไหม
 2. Spring Boot เรียก /match ครั้งละ 1 คู่ (ผู้สมัคร 1 คน กับงาน 1 ตำแหน่ง) หากต้องการจับคู่หลายคู่ในครั้งเดียว บอกมาจะเพิ่ม endpoint ให้
+
+## POST /infer (ข้อเสนอ soft skill ให้นิสิตยืนยัน)
+รับ `{"text": "..."}` เหมือน /extract ตอบ `{"proposals": [{"name", "category", "match_type": "inferred", "rule_id", "evidence", "start", "end"}]}`
+- `name` เป็นชื่อใน skill_dictionary.csv เสมอ (9 ทักษะหมวด soft) ไม่ซ้ำกับทักษะที่ /extract พบ
+- ผลนี้ **ไม่ใช่** ทักษะของเรซูเม่ ห้ามนำไปคิดคะแนนจนกว่านิสิตจะยืนยัน; /extract ไม่เปลี่ยน
+- ปิดได้ด้วย env `NLP_INFER=0` (ตอบ proposals ว่าง)

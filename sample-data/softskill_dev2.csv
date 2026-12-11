@@ -1,0 +1,108 @@
+id,text,expected,acceptable_extra,category,style,section
+1,เป็นหัวหน้าทีม 6 คนในโครงงานระบบจองห้องประชุม,ภาวะผู้นำ,,pos,formal,โครงงาน
+2,ได้รับเลือกเป็นประธานรุ่น ดูแลเพื่อนร่วมรุ่น 120 คน,ภาวะผู้นำ,,pos,formal,ประสบการณ์
+3,Served as team captain of a 5-person robotics squad,ภาวะผู้นำ,,pos,english,experience
+4,รับหน้าที่หัวหน้าฝ่ายสวัสดิการของค่ายอาสา สมาชิก 15 คน,ภาวะผู้นำ,,pos,formal,ประสบการณ์
+5,ทำโครงงานจบในทีม 4 คน ดูแลส่วนฐานข้อมูลทั้งหมด,การทำงานเป็นทีม,ความรับผิดชอบ,pos,formal,โครงงาน
+6,ทำเดโมระบบให้ฝ่ายขายดูก่อนเปิดใช้งานจริง,การนำเสนอ,,pos,formal,ฝึกงาน
+7,Demoed the mobile app to the client at the end of each sprint,การนำเสนอ,,pos,english,internship
+8,จัดตารางเวลาอ่านหนังสือควบคู่งานพาร์ตไทม์จนสอบผ่านทุกวิชา,การบริหารเวลา,,pos,formal,
+9,วางตารางเวลาของทีมให้ส่งงานทันกำหนดทุกสัปดาห์,การบริหารเวลา,,pos,formal,โครงงาน
+10,เดโมของระบบอยู่ในลิงก์ด้านล่าง,,,neg_general,formal,ผลงาน
+11,ตารางเวลาเรียนภาคฤดูร้อนแนบไว้ท้ายเอกสาร,,,neg_general,formal,
+12,Demo video available on request,,,neg_general,english,projects
+13,ตลอดการฝึกงาน 4 เดือนไม่เคยมาสายแม้แต่วันเดียว,การบริหารเวลา,ความรับผิดชอบ,pos,formal,ฝึกงาน
+14,ไม่ขาดงานเลยตลอดสัญญาจ้างหนึ่งปีที่ร้านกาแฟ,ความรับผิดชอบ,,pos,formal,ประสบการณ์
+15,ไม่เคยส่งงานช้าตลอดสี่ปีที่เรียน,การบริหารเวลา,ความรับผิดชอบ,pos,casual,
+16,Never missed a shift during two years at the campus library,ความรับผิดชอบ,การบริหารเวลา,pos,english,experience
+17,ไม่ขาดประชุมสโมสรนักศึกษาตลอดวาระหนึ่งปี,ความรับผิดชอบ,,pos,formal,ประสบการณ์
+18,ช่วยเหลือเพื่อนที่ไม่ถนัดเขียนโปรแกรมจนงานกลุ่มเสร็จ,การทำงานเป็นทีม,,pos,casual,โครงงาน
+19,ทำคู่มือภาพประกอบให้ผู้ใช้ที่ไม่คุ้นกับคอมพิวเตอร์,การสื่อสาร,,pos,formal,ฝึกงาน
+20,Mentored two interns who had never used Git before,ภาวะผู้นำ,,pos,english,internship
+21,แก้ไขปัญหาที่ไม่มีใครในทีมหาสาเหตุเจอมาสองสัปดาห์,การแก้ปัญหา,,pos,formal,ฝึกงาน
+22,ไม่เคยเป็นหัวหน้าทีมมาก่อน,,,neg_negation,formal,
+23,ไม่ได้ทำเดโมเอง เพื่อนในทีมเป็นคนทำ,,,neg_negation,casual,
+24,ยังไม่เคยจัดตารางเวลาให้ใครเลย,,,neg_negation,casual,
+25,I have never led a team before,,,neg_negation,english,
+26,ไม่ค่อยได้ประสานงานกับฝ่ายอื่น,,,neg_negation,casual,
+27,รับตำแหน่งหัวหน้าห้องตอน ม.6 และดูแลเรื่องกิจกรรมของห้อง,ภาวะผู้นำ,,pos,casual,
+28,ทำหน้าที่หน.กลุ่มในวิชาโครงงานวิศวกรรม,ภาวะผู้นำ,,pos,casual,
+29,เป็นหน. ทีมแข่งขันเขียนโปรแกรมระดับภาค,ภาวะผู้นำ,,pos,casual,
+30,คุมทีมฝั่ง frontend ช่วงที่หัวหน้าลาคลอด,ภาวะผู้นำ,,pos,casual,ฝึกงาน
+31,สอนงานน้องฝึกงานรุ่นถัดไปเรื่องการ deploy,ภาวะผู้นำ,การสื่อสาร,pos,casual,ฝึกงาน
+32,Spearheaded the migration of our class registration scripts,ภาวะผู้นำ,,pos,english,projects
+33,Supervised three volunteers at the weekend food bank,ภาวะผู้นำ,,pos,english,experience
+34,เป็นผู้นำเข้าข้อมูลลูกค้าลงระบบใหม่,,,neg_general,formal,ฝึกงาน
+35,อยากเป็นหัวหน้าทีมในอนาคต,,,neg_intent,casual,
+36,หัวหน้าทีมเป็นคนแบ่งงานให้ทุกคน,,,neg_third,formal,
+37,ทำงานร่วมกับนักออกแบบและนักการตลาดเพื่อปรับหน้าแรกของเว็บไซต์,การทำงานเป็นทีม,,pos,formal,ฝึกงาน
+38,ร่วมวางแผนกิจกรรมรับน้องกับเพื่อนในสาขา,การทำงานเป็นทีม,,pos,casual,ประสบการณ์
+39,ระดมสมองกับสมาชิกเพื่อตั้งชื่อแอป,การทำงานเป็นทีม,ความคิดสร้างสรรค์,pos,casual,โครงงาน
+40,Partnered with the QA engineer to cut release blockers,การทำงานเป็นทีม,,pos,english,internship
+41,Worked closely with designers to ship the onboarding flow,การทำงานเป็นทีม,,pos,english,internship
+42,เพื่อนในทีมทำงานร่วมกับฝ่ายบัญชี ส่วนผมทำเอกสาร,,,neg_third,casual,
+43,วิชานี้เรียนเรื่องการทำงานร่วมกับผู้อื่นในองค์กร,,,neg_topic,formal,การศึกษา
+44,แก้ไขปัญหาเฉพาะหน้าตอนเครื่องเสียงงานรับปริญญาดับ,การแก้ปัญหา,,pos,formal,ประสบการณ์
+45,จัดการสถานการณ์ตอนลูกค้าโวยวายหน้าร้านจนจบด้วยดี,การแก้ปัญหา,การสื่อสาร,pos,casual,ประสบการณ์
+46,คลี่คลายความขัดแย้งเรื่องการแบ่งงานในกลุ่ม,การแก้ปัญหา,,pos,formal,โครงงาน
+47,หาทางออกเมื่อผู้สนับสนุนงานค่ายถอนตัวกะทันหัน,การแก้ปัญหา,,pos,formal,ประสบการณ์
+48,ตอนสินค้าขาดสต็อกก็ปรับแผนทันทีและหาร้านส่งแทน,การแก้ปัญหา,,pos,casual,ประสบการณ์
+49,Found a workaround when the payment API went down during launch week,การแก้ปัญหา,,pos,english,internship
+50,Handled an unexpected situation when the venue cancelled the day before,การแก้ปัญหา,,pos,english,experience
+51,แก้บัคหน้าล็อกอินที่ทำให้ผู้ใช้เข้าระบบไม่ได้,การแก้ปัญหา,,pos,casual,ฝึกงาน
+52,ไล่ดีบั๊กสคริปต์ย้ายข้อมูลจนรันผ่าน,การแก้ปัญหา,,pos,casual,ฝึกงาน
+53,ปัญหาที่พบบ่อยในระบบนี้ระบุไว้ในหัวข้อถัดไป,,,neg_topic,formal,
+54,อาจารย์เป็นคนหาทางออกให้ทั้งกลุ่ม,,,neg_third,formal,
+55,ชอบเล่นเกมไขปริศนาและหาทางออกจากห้องปิดตาย,,,neg_hobby,casual,งานอดิเรก
+56,ชี้แจงเงื่อนไขการคืนสินค้าให้ลูกค้าทางโทรศัพท์,การสื่อสาร,,pos,formal,ประสบการณ์
+57,เจรจากับร้านค้าในงานเพื่อขอลดค่าเช่าบูธ,การสื่อสาร,,pos,formal,ประสบการณ์
+58,ให้คำแนะนำแก่ผู้ปกครองเรื่องการสมัครเรียน,การสื่อสาร,,pos,formal,ประสบการณ์
+59,รวบรวมความต้องการจากผู้ใช้ก่อนออกแบบหน้าจอ,การสื่อสาร,,pos,formal,โครงงาน
+60,Liaised between the vendor and our finance office,การสื่อสาร,,pos,english,internship
+61,Negotiated delivery dates with two suppliers,การสื่อสาร,,pos,english,experience
+62,ลูกค้าเป็นคนเจรจาราคาเอง,,,neg_third,casual,
+63,อยากฝึกเจรจาต่อรองให้เก่งขึ้น,,,neg_intent,casual,
+64,พรีเซ้นต์ผลงานต่อคณะกรรมการตัดสินรอบสุดท้าย,การนำเสนอ,,pos,casual,โครงงาน
+65,พรีเซนต์แผนธุรกิจให้นักลงทุนจำลองฟัง,การนำเสนอ,,pos,casual,ประสบการณ์
+66,พูดต่อหน้านักเรียนกว่า 200 คนในงานแนะแนว,การนำเสนอ,,pos,formal,ประสบการณ์
+67,เป็นวิทยากรสอนใช้ Excel ให้พนักงานใหม่,การนำเสนอ,,pos,formal,ฝึกงาน
+68,Delivered a workshop on Git basics for first-year students,การนำเสนอ,,pos,english,experience
+69,Spoke at the faculty open house about our capstone,การนำเสนอ,,pos,english,experience
+70,สไลด์พรีเซนต์อยู่ในโฟลเดอร์ผลงาน,,,neg_general,casual,ผลงาน
+71,เพื่อนเป็นคนพรีเซ้นต์ ส่วนผมทำสไลด์,,,neg_third,casual,
+72,เดดไลน์ของงานนี้คือสิ้นเดือน,,,neg_general,casual,
+73,ส่งงานทุกชิ้นตรงเวลาแม้ช่วงสอบ,การบริหารเวลา,,pos,casual,
+74,ทำทันกำหนดทั้งที่ลูกค้าเปลี่ยนความต้องการกลางทาง,การบริหารเวลา,,pos,casual,ฝึกงาน
+75,ส่งก่อนเดทไลน์สองวันทุกครั้ง,การบริหารเวลา,,pos,casual,
+76,Delivered the inventory module ahead of schedule,การบริหารเวลา,,pos,english,internship
+77,Juggled a part-time job and a full course load,การบริหารเวลา,,pos,english,
+78,ทีมมักหลุดเดดไลน์เพราะหัวหน้าไม่วางแผน,,,neg_third,casual,
+79,ตั้งใจจะส่งงานให้ทันเวลามากขึ้น,,,neg_intent,casual,
+80,ตรวจทานเอกสารสัญญาก่อนส่งให้ฝ่ายกฎหมายทุกฉบับ,ความรับผิดชอบ,,pos,formal,ฝึกงาน
+81,ตรวจงานซ้ำก่อนส่งทุกครั้งเพื่อลดข้อผิดพลาด,ความรับผิดชอบ,,pos,casual,
+82,อยู่เวรดูแลระบบช่วงปีใหม่แทนทีม,ความรับผิดชอบ,,pos,casual,ฝึกงาน
+83,In charge of the student club budget for two terms,ความรับผิดชอบ,,pos,english,experience
+84,Double-checked every invoice before month-end close,ความรับผิดชอบ,,pos,english,internship
+85,อาจารย์ที่ปรึกษาเป็นคนตรวจทานรายงานให้,,,neg_third,formal,
+86,ริเริ่มโครงการแยกขยะในหอพัก,ความคิดสร้างสรรค์,ภาวะผู้นำ,pos,formal,ประสบการณ์
+87,คิดเมนูใหม่ให้ร้านกาแฟของครอบครัวจนยอดขายเพิ่ม,ความคิดสร้างสรรค์,,pos,casual,ประสบการณ์
+88,ออกแบบใหม่หน้าตั้งค่าให้ผู้สูงอายุใช้ง่ายขึ้น,ความคิดสร้างสรรค์,,pos,formal,โครงงาน
+89,สร้างต้นแบบเครื่องรดน้ำต้นไม้อัตโนมัติจากของเหลือใช้,ความคิดสร้างสรรค์,,pos,formal,โครงงาน
+90,Prototyped a voice shortcut for the campus map app,ความคิดสร้างสรรค์,,pos,english,projects
+91,Designed a new loyalty card for the student co-op,ความคิดสร้างสรรค์,,pos,english,experience
+92,อยากลองคิดแคมเปญใหม่ ๆ ถ้ามีโอกาส,,,neg_intent,casual,
+93,วิชานี้สอนวิธีคิดรูปแบบใหม่ในการออกแบบ,,,neg_topic,formal,การศึกษา
+94,ชอบดัดแปลงของเล่นเก่าในเวลาว่าง,,,neg_hobby,casual,งานอดิเรก
+95,วิเคราะห์ยอดขายรายเดือนเพื่อหาสินค้าที่ควรเลิกขาย,การคิดวิเคราะห์,,pos,formal,ฝึกงาน
+96,ชั่งน้ำหนักข้อดีของสองผู้ให้บริการก่อนเสนอหัวหน้า,การคิดวิเคราะห์,,pos,formal,ฝึกงาน
+97,ทดสอบสมมติฐานว่าปุ่มสีส้มทำให้คนกดมากขึ้น,การคิดวิเคราะห์,,pos,formal,ฝึกงาน
+98,Investigated why weekend orders dropped and shared the findings,การคิดวิเคราะห์,การสื่อสาร,pos,english,internship
+99,Benchmarked three caching options before choosing one,การคิดวิเคราะห์,,pos,english,projects
+100,รายงานเรื่องการวิเคราะห์ตลาดในวิชาการตลาด,,,neg_topic,formal,การศึกษา
+101,หัวหน้าฝ่ายเป็นคนวิเคราะห์ยอดขายทุกเดือน,,,neg_third,formal,
+102,ชอบดูแนวโน้มราคาหุ้นเล่น ๆ ตอนว่าง,,,neg_hobby,casual,งานอดิเรก
+103,ทักษะ: ทำงานภายใต้ความกดดัน,,,neg_general,formal,ทักษะ
+104,ช่วยเพื่อนที่ไม่เคยใช้ Figma วาดหน้าจอแรก,การทำงานเป็นทีม,,pos,casual,โครงงาน
+105,ประสานงานกับร้านค้าที่ไม่ได้ตอบอีเมลจนได้ของทันงาน,การสื่อสาร,,pos,casual,ประสบการณ์
+106,ไม่ถนัดงานนำเสนอต่อหน้าคนเยอะ,,,neg_negation,casual,
+107,ส่วนผมไม่ได้ร่วมวางแผนกับทีมเลย,,,neg_negation,casual,

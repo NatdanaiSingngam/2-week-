@@ -742,3 +742,12 @@ fieldset[data-skill-picker] .extract-row{margin:0 0 8px}
 .screen-overview{margin-bottom:16px}
 .criteria-line{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.9rem;color:var(--text)}
 .criteria-line b{font-weight:600;color:var(--muted);margin-right:4px}
+/* ข้อเสนอ soft skill ในหน้าเรซูเม่ (student/resume.html) */
+.suggestion-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.suggestion{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.suggestion-body{flex:1 1 320px;min-width:0}
+.suggestion-skill{display:block;color:var(--heading);font-size:1rem}
+.suggestion-evidence{margin:4px 0 0;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.suggestion-evidence mark{background:var(--gold-soft);color:var(--text);padding:0 3px;border-radius:3px}
+.suggestion-actions{display:flex;gap:8px}
+.suggestion-actions form{margin:0}

@@ -1,7 +1,7 @@
 # ==== Workmatch · NLP · API (FastAPI) ====
 # หน้าที่: ประตูรับคำขอของ NLP service รันที่ http://localhost:8000 (เอกสาร API อัตโนมัติ /docs)
 # รับคำขอจาก: backend (backend/.../nlp/NlpClient.java) เท่านั้น เบราว์เซอร์ไม่ได้เรียกตรง
-# Endpoint: GET /health, POST /extract, POST /match, GET /dictionary, PUT /dictionary
+# Endpoint: GET /health, POST /extract, POST /infer, POST /match, GET /dictionary, PUT /dictionary
 # ส่งต่อไปที่: skill_extractor.py (สกัดทักษะ), match_scorer.py (คิดคะแนน)
 # ข้อตกลงรูปแบบข้อมูล: nlp-service/api-contract.md
 # ====
@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from .skill_extractor import extract_skills, read_dictionary, write_dictionary
 from .match_scorer import match_skills
+from .soft_skill_infer import infer as infer_soft_skills
 
 app = FastAPI(title="Workmatch NLP service", version="0.1.0")
 
@@ -55,6 +56,26 @@ def health():
 @app.post("/extract", response_model=ExtractOut)
 def extract(body: ExtractIn):
     return {"skills": extract_skills(body.text)}
+
+
+class Inferred(BaseModel):
+    name: str
+    category: str
+    match_type: str = Field("inferred", description="เสมอเป็น inferred = ข้อเสนอให้นิสิตยืนยัน ยังไม่เข้าการคิดคะแนน")
+    rule_id: str
+    evidence: str = Field(..., description="ประโยคหลักฐานจากเรซูเม่")
+    start: int
+    end: int
+
+
+class InferOut(BaseModel):
+    proposals: list[Inferred]
+
+
+@app.post("/infer", response_model=InferOut)
+def infer(body: ExtractIn):
+    """ข้อเสนอ soft skill จากประโยค แยกจาก /extract เพื่อไม่ให้เข้าการคิดคะแนนจนกว่านิสิตจะยืนยัน"""
+    return {"proposals": infer_soft_skills(body.text)}
 
 
 @app.post("/match", response_model=MatchOut)

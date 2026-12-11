@@ -2,7 +2,7 @@
  * ==== Workmatch · Backend · Service (ตรรกะหลักของระบบ) ====
  * ไฟล์: backend/src/main/java/com/workmatch/service/ResumeService.java
  * หน้าที่: บันทึกเรซูเม่: ส่งข้อความให้ NLP สกัดทักษะก่อน แล้วค่อยบันทึกเรซูเม่ + ทักษะ (NLP ล่มจะไม่บันทึกอะไร)
- * เรียกใช้: ResumeRepository, ResumeSkillRepository, NlpClient
+ * เรียกใช้: ResumeRepository, ResumeSkillRepository, NlpClient, SkillSuggestionRefresher (ข้อเสนอ soft skill)
  * ถูกเรียกโดย: DemoDataLoader, JobPostingService, JobService, ResumeController, ResumeExtrasService,
  *     StudentDashboardController
  */
@@ -34,11 +34,14 @@ public class ResumeService {
     private final ResumeRepository resumes;
     private final ResumeSkillRepository resumeSkills;
     private final NlpClient nlpClient;
+    private final SkillSuggestionRefresher suggestionRefresher;
 
-    public ResumeService(ResumeRepository resumes, ResumeSkillRepository resumeSkills, NlpClient nlpClient) {
+    public ResumeService(ResumeRepository resumes, ResumeSkillRepository resumeSkills, NlpClient nlpClient,
+                         SkillSuggestionRefresher suggestionRefresher) {
         this.resumes = resumes;
         this.resumeSkills = resumeSkills;
         this.nlpClient = nlpClient;
+        this.suggestionRefresher = suggestionRefresher;
     }
 
     /**
@@ -67,6 +70,8 @@ public class ResumeService {
             rows.add(new ResumeSkill(resume, s.name(), s.category()));
         }
         resumeSkills.saveAll(rows);
+        // ข้อเสนอ soft skill (PENDING) ชุดใหม่ ไม่เข้าคะแนนจนกว่านิสิตยืนยัน; /infer ล่มไม่ทำให้การบันทึกล้ม
+        if (suggestionRefresher != null) suggestionRefresher.refresh(resume); // null เฉพาะเทสต์หน่วยที่สร้าง service เอง
         return resume;
     }
 

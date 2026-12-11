@@ -1,0 +1,286 @@
+id,text,expected,acceptable_extra,category,style,section
+1,เคยดำรงตำแหน่งประธานชมรมคอมพิวเตอร์ของมหาวิทยาลัย,ภาวะผู้นำ,,pos,formal,ประสบการณ์
+2,เป็นหัวหน้ากลุ่มโครงงานจบ แบ่งงานให้สมาชิก 4 คนและติดตามความคืบหน้าทุกสัปดาห์,ภาวะผู้นำ,การทำงานเป็นทีม,pos,formal,โครงงาน
+3,เป็นหัวหน้าทีมตอนทำโปรเจกต์วิชา คอยแบ่งงานให้เพื่อน ๆ,ภาวะผู้นำ,การทำงานเป็นทีม,pos,chat,
+4,นำทีมพัฒนาเว็บไซต์ร้านค้าชุมชน จำนวน 5 คน,ภาวะผู้นำ,,pos,formal,โครงงาน
+5,Led a team of 4 students to build a mobile app for the faculty,ภาวะผู้นำ,,pos,mixed,
+6,Served as team captain in the hackathon and assigned tasks to members,ภาวะผู้นำ,,pos,mixed,
+7,เป็นกัปตันทีมฟุตซอลของคณะและวางตัวผู้เล่นทุกนัด,ภาวะผู้นำ,,pos,formal,ประสบการณ์
+8,ผมเป็นหัวหน้าฝ่ายสถานที่ของงานรับน้อง คุมน้อง ๆ 15 คน,ภาวะผู้นำ,,pos,chat,ประสบการณ์
+9,ได้รับเลือกเป็นประธานนักเรียนและกำกับดูแลการทำงานของคณะกรรมการ,ภาวะผู้นำ,ความรับผิดชอบ,pos,formal,ประสบการณ์
+10,"Team lead of the capstone project, followed up progress in weekly meetings",ภาวะผู้นำ,,pos,mixed,โครงงาน
+11,เป็นผู้จัดการโครงการค่ายอาสา มอบหมายหน้าที่ให้ทีมงานและติดตามผล,ภาวะผู้นำ,,pos,formal,ประสบการณ์
+12,หน.ทีม project วิชา SE มอบหมาย task ให้เพื่อนทุก sprint,ภาวะผู้นำ,,pos,abbr,โครงงาน
+13,เป็นหัวหน้าทีมโครงงานและคอยตามงานเพือน ๆ,ภาวะผู้นำ,,pos,typo,โครงงาน
+14,นำกลุ่มเพื่อนเข้าแข่งขันเขียนโปรแกรมและเป็นผู้ตัดสินใจเลือกแนวทาง,ภาวะผู้นำ,,pos,formal,
+15,เคยเป็นประธานรุ่นปี 3 ดูแลงานกิจกรรมทั้งปี,ภาวะผู้นำ,ความรับผิดชอบ,pos,chat,ประสบการณ์
+16,Mentored two junior students and assigned their tasks during the internship,ภาวะผู้นำ,การสื่อสาร,pos,mixed,ประสบการณ์
+17,เป็นประธานโครงการอบรมเขียนโปรแกรมให้นักเรียนมัธยม วางแผนและแบ่งงานให้ทีมงาน 10 คน,ภาวะผู้นำ,,pos,formal,ประสบการณ์
+18,ทำโปรเจกต์ร่วมกับเพื่อนอีก 3 คน แบ่งหน้าที่ฝั่งหน้าเว็บและหลังบ้านกัน,การทำงานเป็นทีม,,pos,formal,โครงงาน
+19,ทำงานกลุ่มกับเพื่อนมาตลอด ช่วยกันรีวิวโค้ดก่อน merge,การทำงานเป็นทีม,,pos,chat,
+20,Worked in a team of five using Scrum for a semester project,การทำงานเป็นทีม,,pos,mixed,โครงงาน
+21,Collaborated with designers and developers to ship the booking feature,การทำงานเป็นทีม,การสื่อสาร,pos,mixed,ประสบการณ์
+22,ร่วมกับเพื่อนร่วมทีมพัฒนาระบบจองห้อง แบ่งงานตามความถนัดของแต่ละคน,การทำงานเป็นทีม,,pos,formal,โครงงาน
+23,เวลาเพื่อนติดบั๊กก็ช่วยดูให้ เพราะอยากให้งานของทีมเสร็จทันกัน,การทำงานเป็นทีม,การแก้ปัญหา,pos,chat,
+24,ทำ pair programming กับเพื่อนทุกสัปดาห์,การทำงานเป็นทีม,,pos,abbr,โครงงาน
+25,ประสานการเขียนโค้ดร่วมกับสมาชิกอีก 4 คนผ่าน Git และ pull request,การทำงานเป็นทีม,การสื่อสาร,pos,formal,โครงงาน
+26,Contributed to a group project and supported teammates when they got stuck,การทำงานเป็นทีม,,pos,mixed,
+27,ช่วยเพื่อนในกลุ่มเตรียมสไลด์และเก็บรายละเอียดจนงานกลุ่มเสร็จ,การทำงานเป็นทีม,,pos,chat,โครงงาน
+28,เป็นสมาชิกทีมพัฒนาแอปของชมรม ทำงานร่วมกับรุ่นพี่และเพื่อนต่างคณะ,การทำงานเป็นทีม,,pos,formal,ประสบการณ์
+29,ทำงานร่วมกับเพื่อนในกลุม 4 คน แบ่งงานกันคนละส่วน,การทำงานเป็นทีม,,pos,typo,โครงงาน
+30,มีส่วนร่วมในทีมงานค่ายอาสา แบ่งเวรทำอาหารและดูแลน้อง ๆ ร่วมกับเพื่อน,การทำงานเป็นทีม,,pos,formal,ประสบการณ์
+31,Joined a 6-person squad for the capstone and shared tasks fairly,การทำงานเป็นทีม,,pos,mixed,โครงงาน
+32,ช่วย ๆ กันกับเพื่อนในห้องทำงานส่งอาจารย์ ใครถนัดอะไรก็ทำส่วนนั้น,การทำงานเป็นทีม,,pos,chat,
+33,ร่วมมือกับฝ่ายออกแบบและฝ่ายทดสอบเพื่อส่งมอบงานให้ลูกค้า,การทำงานเป็นทีม,การสื่อสาร,pos,formal,ประสบการณ์
+34,dev ในทีม 5 คน ใช้ Trello แบ่ง task กัน,การทำงานเป็นทีม,,pos,abbr,
+35,หาสาเหตุที่ระบบล็อกอินล่มและแก้ไขจนกลับมาใช้งานได้ภายในหนึ่งวัน,การแก้ปัญหา,การคิดวิเคราะห์,pos,formal,ประสบการณ์
+36,แก้บั๊กหน้าชำระเงินที่คำนวณราคาผิดก่อนวันส่งงาน,การแก้ปัญหา,,pos,chat,โครงงาน
+37,Debugged a memory leak in the Flutter app by profiling widgets,การแก้ปัญหา,การคิดวิเคราะห์,pos,mixed,โครงงาน
+38,Troubleshot network outages in the computer lab and restored access,การแก้ปัญหา,,pos,mixed,ประสบการณ์
+39,เมื่อฐานข้อมูลช้า ได้ปรับดัชนีและเขียนคำสั่งใหม่จนเร็วขึ้นสามเท่า,การแก้ปัญหา,,pos,formal,โครงงาน
+40,server ล่มคืนก่อนส่งงาน นั่งไล่ log จนเจอสาเหตุแล้วแก้ได้,การแก้ปัญหา,,pos,chat,
+41,fix bug API 500 ตอน deploy แล้ว rollback ทันที,การแก้ปัญหา,,pos,abbr,
+42,ตรวจสอบข้อผิดพลาดของข้อมูลที่นำเข้าและแก้ไขสคริปต์จนข้อมูลถูกต้อง,การแก้ปัญหา,,pos,formal,โครงงาน
+43,Resolved merge conflicts and fixed failing tests before the release,การแก้ปัญหา,,pos,mixed,
+44,เมื่อแผนเดิมใช้ไม่ได้ ปรับเปลี่ยนวิธีและทดลองหลายทางจนระบบทำงานได้,การแก้ปัญหา,,pos,formal,
+45,แกบั๊กในระบบและหาสาเหตุที่แอปค้างจนใช้งานได้,การแก้ปัญหา,,pos,typo,โครงงาน
+46,เจอปัญหา CORS ตอนต่อ API เลยไล่แก้ทีละจุดจนผ่าน,การแก้ปัญหา,,pos,chat,
+47,วิเคราะห์ปัญหาที่เครื่องพิมพ์ในห้องแล็บไม่ทำงานและซ่อมจนใช้งานได้,การแก้ปัญหา,การคิดวิเคราะห์,pos,formal,ประสบการณ์
+48,Fixed critical bugs reported by testers within 24 hours,การแก้ปัญหา,,pos,mixed,ประสบการณ์
+49,ตามหาสาเหตุที่แอปแครชบน Android บางรุ่นและแก้โค้ดจนไม่เกิดซ้ำ,การแก้ปัญหา,,pos,formal,โครงงาน
+50,แก้ error ตอน build CI/CD pipeline จนผ่านทุก job,การแก้ปัญหา,,pos,abbr,
+51,เวลาโค้ดพังผมจะค่อย ๆ ไล่หาต้นเหตุทีละบรรทัดจนแก้ได้,การแก้ปัญหา,,pos,chat,
+52,ประสานงานกับลูกค้าเพื่อรวบรวมความต้องการของระบบ และสรุปให้ทีมฟัง,การสื่อสาร,,pos,formal,ประสบการณ์
+53,คอยตอบคำถามผู้ใช้งานในกลุ่มไลน์ และอธิบายวิธีใช้ให้ทีละขั้น,การสื่อสาร,,pos,chat,ประสบการณ์
+54,Wrote user manuals and release notes for non-technical staff,การสื่อสาร,,pos,mixed,ประสบการณ์
+55,Coordinated with stakeholders to confirm requirements each week,การสื่อสาร,,pos,mixed,ประสบการณ์
+56,เขียนคู่มือการใช้งานระบบให้เจ้าหน้าที่ที่ไม่มีพื้นฐานด้านไอที,การสื่อสาร,,pos,formal,โครงงาน
+57,เป็นคนติดต่อฝั่งลูกค้า แจ้งความคืบหน้าให้เขารู้ทุกอาทิตย์,การสื่อสาร,,pos,chat,ประสบการณ์
+58,ประสาน vendor ทางอีเมลเรื่อง spec และ timeline,การสื่อสาร,,pos,abbr,
+59,อธิบายผลการทดลองให้ผู้ที่ไม่ใช่สายเทคนิคเข้าใจได้ง่าย,การสื่อสาร,การนำเสนอ,pos,formal,
+60,Answered customer inquiries by email and chat during the internship,การสื่อสาร,,pos,mixed,ประสบการณ์
+61,เขียนรายงานสรุปผลการทดสอบส่งให้ผู้เกี่ยวข้องทุกสัปดาห์,การสื่อสาร,,pos,formal,ประสบการณ์
+62,ช่วยอธิบายโค้ดให้เพื่อนที่เพิ่งเริ่มเรียนเข้าใจ,การสื่อสาร,การทำงานเป็นทีม,pos,chat,
+63,ติดต่อประสานงานกับผู้สนับสนุนงานและแจ้งกำหนดการให้ทีมทราบ,การสื่อสาร,,pos,typo,ประสบการณ์
+64,เป็นตัวแทนกลุ่มติดต่ออาจารย์ที่ปรึกษาและสรุปคำแนะนำกลับมาให้เพื่อน,การสื่อสาร,,pos,formal,โครงงาน
+65,Explained technical trade-offs to the product owner in plain language,การสื่อสาร,,pos,mixed,
+66,จัดทำเอกสารประกอบการใช้งาน API ให้นักพัฒนาฝั่งหน้าเว็บ,การสื่อสาร,,pos,formal,โครงงาน
+67,คอยแจ้งอัปเดตงานให้ผู้ปกครองนักเรียนในโครงการติวฟรีทางโทรศัพท์,การสื่อสาร,,pos,chat,ประสบการณ์
+68,ตอบ ticket ลูกค้าและ follow up ผ่าน email ภายใน SLA,การสื่อสาร,,pos,abbr,ประสบการณ์
+69,พรีเซนต์โครงงานจบต่อคณะกรรมการและตอบข้อซักถามได้,การนำเสนอ,,pos,formal,โครงงาน
+70,ขึ้นพูดหน้าชั้นเรียนทุกภาคเรียนเพื่ออธิบายงานกลุ่ม,การนำเสนอ,,pos,chat,
+71,Pitched the app idea to investors at the startup demo day,การนำเสนอ,,pos,mixed,
+72,Presented the final project to a panel of professors,การนำเสนอ,,pos,mixed,โครงงาน
+73,เป็นพิธีกรงานปัจฉิมนิเทศของคณะ,การนำเสนอ,,pos,formal,ประสบการณ์
+74,ไปเดโมงานให้ลูกค้าดูสดทุกสปรินต์,การนำเสนอ,,pos,chat,ประสบการณ์
+75,present งาน 10 นาทีต่อหน้า อ.ที่ปรึกษา และมี Q&A,การนำเสนอ,,pos,abbr,
+76,บรรยายผลการวิจัยในงานประชุมวิชาการของนักศึกษา,การนำเสนอ,,pos,formal,ประสบการณ์
+77,Gave a talk about my project at a student conference,การนำเสนอ,,pos,mixed,
+78,ได้เป็นตัวแทนกลุ่มขึ้นเวทีพูดสรุปผลงานให้ผู้ชมทั้งห้อง,การนำเสนอ,,pos,chat,
+79,นำผลการวิเคราะห์ไปรายงานต่อผู้บริหารในที่ประชุมประจำเดือน,การนำเสนอ,การสื่อสาร,pos,formal,ประสบการณ์
+80,พรีเซ็นต์โปรเจกต์ให้อาจารย์ฟังพร้อมสาธิตการทำงานของระบบ,การนำเสนอ,,pos,typo,โครงงาน
+81,เป็นผู้บรรยายในงานแนะแนวการศึกษาต่อให้นักเรียนมัธยม,การนำเสนอ,,pos,formal,ประสบการณ์
+82,Delivered a live demo of the dashboard to the department,การนำเสนอ,,pos,mixed,โครงงาน
+83,อธิบายผลงานให้คนที่มาชมบูธในงานโชว์ผลงานนักศึกษา,การนำเสนอ,การสื่อสาร,pos,chat,
+84,ถ่ายทอดความรู้เรื่องการทำเว็บให้เพื่อนต่างคณะในเวิร์กช็อปหน้าห้อง,การนำเสนอ,การสื่อสาร,pos,formal,ประสบการณ์
+85,เป็น MC งานกีฬาสีคณะ,การนำเสนอ,,pos,abbr,ประสบการณ์
+86,ส่งงานทุกชิ้นก่อนกำหนดตลอดภาคการศึกษา,การบริหารเวลา,,pos,formal,
+87,ตื่นเช้าทำงานก่อนเข้าเรียน เลยส่งทันเดดไลน์ทุกวิชา,การบริหารเวลา,,pos,chat,
+88,Delivered every sprint on schedule while taking a full course load,การบริหารเวลา,,pos,mixed,
+89,"Balanced classes, a part-time job, and a capstone project",การบริหารเวลา,,pos,mixed,
+90,วางตารางเวลางานโครงงานรายสัปดาห์และทำตามแผนได้ครบ,การบริหารเวลา,,pos,formal,โครงงาน
+91,จัดลำดับงานด่วนก่อน งานรองค่อยทำทีหลัง ไม่เคยหลุด deadline,การบริหารเวลา,,pos,chat,
+92,ใช้ Trello+Calendar จัดตาราง task ส่งงานตรงกำหนดทุก sprint,การบริหารเวลา,,pos,abbr,
+93,ทำงานพาร์ตไทม์ควบคู่กับเรียนเต็มเวลาโดยไม่ทิ้งงานใด,การบริหารเวลา,,pos,formal,ประสบการณ์
+94,Prioritized tasks using the Eisenhower matrix to meet deadlines,การบริหารเวลา,,pos,mixed,
+95,วางแผนงานย้อนหลังจากวันส่งมอบและเสร็จก่อนกำหนดสองวัน,การบริหารเวลา,,pos,formal,โครงงาน
+96,แบ่งเวลาระหว่างซ้อมกีฬาคณะกับทำโปรเจกต์ได้ลงตัว,การบริหารเวลา,,pos,chat,
+97,ส่งงานตรงเวลาเสมอแม้ช่วงสอบกลางภาค,การบริหารเวลา,,pos,typo,
+98,ควบคุมความคืบหน้างานให้ทันกำหนดแม้มีหลายโครงการพร้อมกัน,การบริหารเวลา,,pos,formal,ประสบการณ์
+99,Managed my time between classes and the freelance project,การบริหารเวลา,,pos,mixed,
+100,ทำชีตสรุปเสร็จก่อนสอบสามวันทุกครั้ง,การบริหารเวลา,,pos,chat,
+101,จัดสรรเวลาทำงานกลุ่มและงานเดี่ยวไม่ให้ชนกัน,การบริหารเวลา,การทำงานเป็นทีม,pos,formal,
+102,sprint ละ 2 สัปดาห์ ส่ง demo ทัน release ทุกรอบ,การบริหารเวลา,การนำเสนอ,pos,abbr,
+103,ได้รับมอบหมายให้ดูแลระบบจองห้องของคณะและทำจนเสร็จสมบูรณ์,ความรับผิดชอบ,,pos,formal,ประสบการณ์
+104,เป็นเจ้าของงานส่วนฐานข้อมูลคนเดียวตั้งแต่ออกแบบจนส่งมอบ,ความรับผิดชอบ,,pos,chat,โครงงาน
+105,Owned the deployment pipeline end to end,ความรับผิดชอบ,,pos,mixed,
+106,Maintained the club's inventory and accounts for two years,ความรับผิดชอบ,,pos,mixed,ประสบการณ์
+107,ดูแลทรัพย์สินและอุปกรณ์ของห้องปฏิบัติการตลอดภาคเรียน,ความรับผิดชอบ,,pos,formal,ประสบการณ์
+108,ยอมรับว่าเขียนโค้ดพลาดเองแล้วรีบแก้พร้อมแจ้งทีมทันที,ความรับผิดชอบ,การแก้ปัญหา,pos,chat,
+109,on-call ดูแล server ทดสอบนอกเวลา ไม่เคยขาด,ความรับผิดชอบ,,pos,abbr,
+110,ดูแลบัญชีรายรับรายจ่ายของชมรมและสรุปส่งอาจารย์ทุกเดือน,ความรับผิดชอบ,,pos,formal,ประสบการณ์
+111,Took ownership of the failed release and fixed the root issue,ความรับผิดชอบ,การแก้ปัญหา,pos,mixed,
+112,ได้รับมอบหมายงานเก็บข้อมูลภาคสนามและทำต่อเนื่องจนครบตามแผน,ความรับผิดชอบ,,pos,formal,โครงงาน
+113,ใครไม่ว่างผมก็รับงานต่อให้ เสร็จแล้วค่อยรายงาน,ความรับผิดชอบ,,pos,chat,
+114,ดูแลระบบเว็บของคณะต่อหลังส่งมอบ,ความรับผิดชอบ,,pos,typo,ประสบการณ์
+115,ปฏิบัติหน้าที่เหรัญญิกชมรมโดยทำบัญชีครบถ้วนไม่ผิดพลาด,ความรับผิดชอบ,,pos,formal,ประสบการณ์
+116,Handled weekly backups and verified restores for the lab server,ความรับผิดชอบ,,pos,mixed,
+117,รับงานต่อจากรุ่นพี่ ดูแลจนจบโครงการ,ความรับผิดชอบ,,pos,chat,
+118,เปิดปิดและตรวจเช็กห้องคอมพิวเตอร์ตามตารางเวรทุกวัน,ความรับผิดชอบ,,pos,formal,ประสบการณ์
+119,maintain ระบบ internal tool ของคณะ และอัปเดต doc เอง,ความรับผิดชอบ,,pos,abbr,
+120,ออกแบบโลโก้และอัตลักษณ์ใหม่ให้ร้านกาแฟของครอบครัว,ความคิดสร้างสรรค์,,pos,formal,ประสบการณ์
+121,คิดไอเดียกิจกรรมใหม่ ๆ ให้ชมรมทุกเทอม,ความคิดสร้างสรรค์,,pos,chat,
+122,Came up with a new onboarding flow for the club app,ความคิดสร้างสรรค์,,pos,mixed,
+123,Created a short promotional video using only a phone and free tools,ความคิดสร้างสรรค์,,pos,mixed,
+124,คิดแนวทางใหม่ในการจัดเก็บเอกสารของคณะให้ค้นหาง่ายขึ้น,ความคิดสร้างสรรค์,,pos,formal,ประสบการณ์
+125,ทำโปสเตอร์งานรับน้องสไตล์ใหม่ที่ไม่เคยมีมาก่อน,ความคิดสร้างสรรค์,,pos,chat,
+126,ออกแบบ UI ใหม่ทั้งหมดของแอป จาก v1 เป็น v2,ความคิดสร้างสรรค์,,pos,abbr,โครงงาน
+127,ประดิษฐ์เกมกระดานเพื่อสอนเด็กเรื่องการแยกขยะ,ความคิดสร้างสรรค์,,pos,formal,ประสบการณ์
+128,Invented a quirky feature that lets users share playlists as postcards,ความคิดสร้างสรรค์,,pos,mixed,
+129,สร้างลวดลายภาพประกอบดิจิทัลสำหรับหนังสือรวมเรื่องสั้นของชมรม,ความคิดสร้างสรรค์,,pos,formal,ประสบการณ์
+130,ลองทำ UI แบบ dark mode สลับธีมได้ ก่อนใครในกลุ่ม,ความคิดสร้างสรรค์,,pos,chat,โครงงาน
+131,คิดไอเดียแอปแจ้งเตือนค่ายาสำหรับผู้สูงอายุ,ความคิดสร้างสรรค์,,pos,typo,โครงงาน
+132,คิดค้นวิธีสอนเลขสำหรับเด็กประถมด้วยเกมและบัตรภาพ,ความคิดสร้างสรรค์,,pos,formal,ประสบการณ์
+133,Brainstormed and prototyped 3 fresh concepts for the festival booth,ความคิดสร้างสรรค์,,pos,mixed,
+134,ตัดต่อวิดีโอรีวิวคณะแนวใหม่ลงช่อง YouTube ของคณะ,ความคิดสร้างสรรค์,,pos,chat,ประสบการณ์
+135,ออกแบบชุดสติกเกอร์ประจำชมรมจำนวน 20 ลาย,ความคิดสร้างสรรค์,,pos,formal,ประสบการณ์
+136,ทำ concept art ตัวละครเกมโปรเจกต์จบ,ความคิดสร้างสรรค์,,pos,abbr,โครงงาน
+137,เปรียบเทียบข้อดีข้อเสียของสองเฟรมเวิร์กก่อนตัดสินใจเลือกใช้,การคิดวิเคราะห์,,pos,formal,โครงงาน
+138,ดูข้อมูลยอดขายย้อนหลังแล้วสรุปว่าทำไมเดือนมีนาคมยอดตก,การคิดวิเคราะห์,,pos,chat,
+139,Analyzed user logs to find why checkout conversion dropped,การคิดวิเคราะห์,,pos,mixed,ประสบการณ์
+140,Evaluated risks of three deployment options and recommended one,การคิดวิเคราะห์,,pos,mixed,โครงงาน
+141,ประเมินความเสี่ยงของโครงการและจัดลำดับสิ่งที่ต้องป้องกันก่อน,การคิดวิเคราะห์,,pos,formal,โครงงาน
+142,ลองดูสถิติแบบสอบถามแล้วสรุปสาเหตุว่าคนไม่ใช้แอปเพราะอะไร,การคิดวิเคราะห์,,pos,chat,
+143,วิเคราะห์ log + metric เทียบก่อนหลัง release เพื่อสรุป root cause,การคิดวิเคราะห์,,pos,abbr,
+144,สรุปผลการทดลองจากข้อมูลและชี้ให้เห็นข้อจำกัดของวิธีที่ใช้,การคิดวิเคราะห์,,pos,formal,โครงงาน
+145,"Compared three ML models on accuracy and cost, then picked the best",การคิดวิเคราะห์,,pos,mixed,โครงงาน
+146,ตรวจสอบสมมติฐานของงานวิจัยด้วยข้อมูลการทดลอง 200 ตัวอย่าง,การคิดวิเคราะห์,,pos,formal,โครงงาน
+147,ลองเทียบราคากับฟีเจอร์ของโฮสติ้ง 4 เจ้าแล้วเลือกให้ชมรม,การคิดวิเคราะห์,,pos,chat,
+148,วิเคราะห์ข้อดีข้อเสียของแต่ละทางเลือกก่อนเสนออาจารย์,การคิดวิเคราะห์,,pos,typo,โครงงาน
+149,วิเคราะห์ข้อมูลการใช้งานเว็บเพื่อหาแนวโน้มและสรุปข้อเสนอแนะ,การคิดวิเคราะห์,,pos,formal,โครงงาน
+150,Assessed trade-offs between SQL and NoSQL for the project,การคิดวิเคราะห์,,pos,mixed,โครงงาน
+151,ตรวจสอบสาเหตุที่ผู้ใช้เลิกใช้แอปโดยดูพฤติกรรมจากข้อมูลจริง,การคิดวิเคราะห์,,pos,formal,โครงงาน
+152,เทียบผลทดสอบสามรอบแล้วบอกได้ว่ารอบไหนเร็วกว่าเพราะอะไร,การคิดวิเคราะห์,,pos,chat,
+153,ทำ SWOT และ risk matrix ของโปรเจกต์ก่อนเริ่ม,การคิดวิเคราะห์,,pos,abbr,โครงงาน
+154,หัวหน้าทีมของผมเก่งมากและแบ่งงานได้ดี,,,neg_third,chat,ประสบการณ์
+155,ประธานชมรมคนก่อนเป็นคนวางระบบเอกสารทั้งหมด,,,neg_third,formal,ประสบการณ์
+156,เพื่อนในกลุ่มเป็นคนพรีเซนต์แทนผมเสมอ,,,neg_third,chat,โครงงาน
+157,อาจารย์ที่ปรึกษาแก้ไขบั๊กให้ผมทุกครั้ง,,,neg_third,formal,
+158,My manager led a team of ten engineers,,,neg_third,mixed,ประสบการณ์
+159,The team lead assigned tasks every Monday,,,neg_third,mixed,ประสบการณ์
+160,พี่ ๆ ในทีมช่วยกันแก้บั๊กให้ผมตอนฝึกงาน,,,neg_third,chat,ประสบการณ์
+161,ลูกค้าชมว่าทีมงานตอบกลับเร็วมาก,,,neg_third,chat,ประสบการณ์
+162,เพื่อนร่วมห้องส่งงานก่อนกำหนดทุกครั้ง,,,neg_third,chat,
+163,รุ่นพี่เป็นผู้ดูแลระบบของคณะ ผมแค่ใช้งาน,,,neg_third,formal,
+164,Our professor presented the research at a conference and I attended,,,neg_third,mixed,
+165,หัวหน้าแผนกที่ฝึกงานเป็นคนประสานงานกับลูกค้า,,,neg_third,formal,ประสบการณ์
+166,รุ่นพี่ออกแบบโลโก้ชมรมไว้ตั้งแต่ปีที่แล้ว,,,neg_third,formal,
+167,They solved the outage in two hours,,,neg_third,mixed,ประสบการณ์
+168,เขาเป็นคนเปรียบเทียบข้อมูลในทีมแทนผม,,,neg_third,chat,
+169,คุณแม่ผมเป็นผู้จัดการร้านและวางตารางงานเก่งมาก,,,neg_third,chat,
+170,ประธานบริษัทเป็นผู้ก่อตั้งเมื่อปี 2540,,,neg_third,formal,
+171,เพื่อนผมเป็นหัวหน้าห้อง,,,neg_third,chat,
+172,ทีมอื่นเป็นคนทำเว็บให้ชมรม ผมไม่ได้ร่วมด้วย,,,neg_third,formal,โครงงาน
+173,the instructor explained the project requirements in class,,,neg_third,mixed,
+174,เรียนวิชาโปรโตคอลการสื่อสารข้อมูลเครือข่าย,,,neg_topic,formal,
+175,โครงงานหัวข้อแก้ไขปัญหาโลกร้อนด้วยเทคโนโลยี,,,neg_topic,formal,โครงงาน
+176,Presentation layer ในโมเดล OSI ทำหน้าที่แปลงรูปแบบข้อมูล,,,neg_topic,mixed,
+177,ศึกษา Communication protocol เช่น TCP และ UDP,,,neg_topic,mixed,
+178,เรียนวิชาการจัดการองค์กรและพฤติกรรมของผู้นำ,,,neg_topic,formal,
+179,หัวข้อวิจัยเรื่องการแก้ไขข้อผิดพลาดของข้อมูลเซนเซอร์,,,neg_topic,formal,โครงงาน
+180,อ่านบทความเรื่องการแก้บั๊กในซอฟต์แวร์ประกอบวิชา,,,neg_topic,formal,
+181,Thesis topic: leading indicators of student dropout,,,neg_topic,mixed,โครงงาน
+182,ศึกษาโมเดลวิเคราะห์สาเหตุของอุบัติเหตุทางถนน,,,neg_topic,formal,โครงงาน
+183,เรียน SDLC และ Agile team structure ในรายวิชา,,,neg_topic,mixed,
+184,เรียนวิชา Creative Writing เป็นวิชาเลือก,,,neg_topic,mixed,
+185,ศึกษาเรื่อง deadline-driven scheduling algorithm ในวิชาระบบปฏิบัติการ,,,neg_topic,mixed,
+186,วิชา Technical Presentation เป็นวิชาเลือกปี 3,,,neg_topic,mixed,
+187,หัวข้อโครงงานคือระบบแนะนำการจัดตารางเวลาเรียน,,,neg_topic,formal,โครงงาน
+188,ไปฟังสัมมนาเรื่อง debugging tools ยอดนิยม,,,neg_topic,chat,
+189,อ่านหนังสือเรื่อง Team Topologies เพื่อทำรายงาน,,,neg_topic,mixed,
+190,รายงานเรื่องเครื่องมือ collaboration อย่าง Slack และ Notion,,,neg_topic,mixed,
+191,เรียนเรื่อง risk management ในมาตรฐาน ISO 27001,,,neg_topic,mixed,
+192,เรียนวิชาการออกแบบเชิงสร้างสรรค์สำหรับสื่อดิจิทัล,,,neg_topic,formal,
+193,รายงานเรื่องการประสานงานของหน่วยงานรัฐในภัยพิบัติ,,,neg_topic,formal,
+194,ชอบเล่นกีฬาเป็นทีม เช่น ฟุตบอลกับเพื่อน,,,neg_hobby,chat,งานอดิเรก
+195,ชอบอ่านนิยายสืบสวนไขปริศนา,,,neg_hobby,chat,งานอดิเรก
+196,ถ่ายรูปและตัดต่อวิดีโอเล่น ๆ,,,neg_hobby,chat,งานอดิเรก
+197,ชอบเล่นเกมกลยุทธ์ วิเคราะห์เกมและวางแผนเดินหมาก,,,neg_hobby,chat,งานอดิเรก
+198,"Hobbies: painting, drawing and designing posters",,,neg_hobby,mixed,Hobbies
+199,ชอบพูดคุยกับเพื่อนใหม่ ๆ ตอนไปเที่ยว,,,neg_hobby,chat,งานอดิเรก
+200,ชอบเป็นหัวหน้าห้องในเกม RPG ที่เล่นกับเพื่อน,,,neg_hobby,chat,งานอดิเรก
+201,ในเวลาว่างชอบทำอาหารและคิดเมนูใหม่ ๆ,,,neg_hobby,chat,งานอดิเรก
+202,เล่นดนตรีเป็นวงกับเพื่อนช่วงเสาร์อาทิตย์,,,neg_hobby,chat,ความสนใจ
+203,ชอบแก้ปริศนา Sudoku ฆ่าเวลา,,,neg_hobby,chat,งานอดิเรก
+204,Interests: watching TED talks about science,,,neg_hobby,mixed,Interests
+205,ชอบจัดตารางชีวิตด้วยสมุดบันทึกแบบ bullet journal,,,neg_hobby,chat,งานอดิเรก
+206,ชอบพาสุนัขไปเดินเล่นทุกเย็น,,,neg_hobby,chat,งานอดิเรก
+207,ชอบเล่นหมากรุกและดูวิเคราะห์เกมของแกรนด์มาสเตอร์,,,neg_hobby,chat,ความสนใจ
+208,ชอบอธิบายการ์ตูนให้เด็กข้างบ้านฟังเล่น ๆ,,,neg_hobby,chat,งานอดิเรก
+209,ไม่เคยเป็นหัวหน้าทีมมาก่อน,,,neg_negation,chat,
+210,ผมไม่ชอบทำงานกับเพื่อนในทีมที่ไม่ตั้งใจ,,,neg_negation,chat,
+211,ไม่ถนัดพูดหน้าชั้นเรียน,,,neg_negation,chat,
+212,ยังไม่เคยแก้บั๊กใหญ่ ๆ ในงานจริง,,,neg_negation,chat,
+213,I have never led a team,,,neg_negation,mixed,
+214,Not good at presenting in front of people,,,neg_negation,mixed,
+215,ผมเกลียดการพูดหน้าชั้น,,,neg_negation,chat,
+216,ไม่มีประสบการณ์ประสานงานกับลูกค้า,,,neg_negation,formal,
+217,ยังวางตารางงานไม่เก่ง ส่งช้าบ่อย,,,neg_negation,chat,
+218,ไม่ค่อยได้ทำงานกลุ่ม ส่วนใหญ่ทำคนเดียว,,,neg_negation,chat,
+219,I don't like working in groups,,,neg_negation,mixed,
+220,ไม่เคยได้รับมอบหมายให้ดูแลระบบใด ๆ,,,neg_negation,formal,
+221,ยังไม่เคยออกแบบอะไรเอง ใช้เทมเพลตตลอด,,,neg_negation,chat,
+222,ไม่ถนัดเปรียบเทียบข้อมูลเชิงลึก,,,neg_negation,chat,
+223,I haven't troubleshot real network problems yet,,,neg_negation,mixed,
+224,อยากเป็นหัวหน้าทีมในอนาคต,,,neg_intent,chat,
+225,หวังว่าจะได้ฝึกพรีเซนต์งานให้ลูกค้ามากขึ้น,,,neg_intent,chat,
+226,ต้องการพัฒนาทักษะการแก้บั๊กให้ดีขึ้น,,,neg_intent,formal,
+227,Hope to learn how to lead a team,,,neg_intent,mixed,
+228,อยากฝึกประสานงานกับลูกค้าจริง ๆ,,,neg_intent,chat,
+229,ตั้งใจจะวางตารางงานให้ดีกว่านี้ในปีหน้า,,,neg_intent,formal,
+230,Plan to improve my debugging skills this year,,,neg_intent,mixed,
+231,อยากลองคิดไอเดียใหม่ ๆ ให้ชมรม,,,neg_intent,chat,
+232,สนใจเรียนรู้การประเมินความเสี่ยงของโครงการ,,,neg_intent,formal,
+233,ผมอยากทำงานในทีมเก่ง ๆ เพื่อเรียนรู้จากเขา,,,neg_intent,chat,
+234,ต้องการเป็นผู้ดูแลระบบในองค์กรใหญ่,,,neg_intent,formal,
+235,Would like to present at a conference someday,,,neg_intent,mixed,
+236,หวังว่าจะได้ช่วยเพื่อนในทีมมากขึ้น,,,neg_intent,chat,
+237,อยากเป็นประธานชมรมเมื่อขึ้นปีสาม,,,neg_intent,chat,
+238,Aim to take ownership of bigger features in the future,,,neg_intent,mixed,
+239,เป็นคนใจเย็น อารมณ์ดี,,,neg_general,chat,
+240,ขยัน อดทน ซื่อสัตย์,,,neg_general,formal,
+241,ปรับตัวเข้ากับสภาพแวดล้อมใหม่ได้เร็ว,,,neg_general,formal,
+242,Fast learner and open-minded,,,neg_general,mixed,
+243,มีวินัยในการออกกำลังกายตอนเช้า,,,neg_general,chat,
+244,GPA 3.45 จากคณะวิศวกรรมศาสตร์,,,neg_general,abbr,
+245,ใช้ Git และ Docker ในโปรเจกต์,,,neg_general,mixed,โครงงาน
+246,ฝึกงานที่บริษัทซอฟต์แวร์ 2 เดือน,,,neg_general,formal,ประสบการณ์
+247,มีใบขับขี่รถยนต์,,,neg_general,formal,
+248,เรียนสาขาวิทยาการคอมพิวเตอร์ ชั้นปีที่ 4,,,neg_general,formal,
+249,ได้รับทุนการศึกษาจากคณะ,,,neg_general,formal,
+250,มีความมุ่งมั่นและเปิดรับสิ่งใหม่,,,neg_general,formal,
+251,สร้างเว็บขายของมือสองด้วย Django,,,neg_general,chat,โครงงาน
+252,Built a REST API with Spring Boot and MySQL,,,neg_general,mixed,โครงงาน
+253,ผ่านการอบรมความปลอดภัยทางไซเบอร์ 1 วัน,,,neg_general,formal,
+254,มีความรับผิดชอบสูง,,,neg_direct,formal,
+255,มีทักษะการสื่อสารที่ดี,,,neg_direct,formal,
+256,สามารถทำงานเป็นทีมได้ดี,,,neg_direct,formal,
+257,มีภาวะผู้นำ,,,neg_direct,formal,
+258,Strong problem solving skills,,,neg_direct,mixed,
+259,Good time management and presentation skills,,,neg_direct,mixed,
+260,มีความคิดสร้างสรรค์,,,neg_direct,formal,
+261,Critical thinking and creativity,,,neg_direct,mixed,
+262,ชอบแก้ปัญหา และนำเสนองาน,,,neg_direct,chat,
+263,Team player with leadership skills,,,neg_direct,mixed,
+264,ผู้นำเข้าสินค้าจากต่างประเทศเป็นลูกค้าของผม,,,neg_third,chat,ประสบการณ์
+265,ร้านค้าส่งสินค้าตรงเวลาทุกวัน,,,neg_third,chat,
+266,ชมรมนี้มีประธานชมรมหนึ่งคนและรองประธานสองคน,,,neg_topic,formal,
+267,Deadline for application is 30 June,,,neg_general,mixed,
+268,debug mode is turned off in production,,,neg_topic,mixed,
+269,Team lead position is open at our company,,,neg_topic,mixed,
+270,ทำงานตามกำหนดการของบริษัท,,,neg_general,formal,ประสบการณ์
+271,Presented my capstone project at the end of the course,การนำเสนอ,,pos,mixed,
+272,Led the study group for the database course and assigned weekly readings,ภาวะผู้นำ,,pos,mixed,
+273,Balanced a part-time job with a full course load,การบริหารเวลา,,pos,mixed,
+274,คอยช่วยเพื่อนในทีมทดสอบโค้ด เพราะอยากให้งานออกมาดี,การทำงานเป็นทีม,,pos,chat,
+275,วางตารางงานล่วงหน้าทุกสัปดาห์ เพราะอยากให้ส่งงานทันกำหนด,การบริหารเวลา,,pos,formal,
+276,แก้บั๊กหน้าล็อกอินจนเสร็จ เพราะอยากให้ผู้ใช้เข้าระบบได้,การแก้ปัญหา,,pos,chat,โครงงาน
+277,หัวหน้าฝ่ายมอบงานด่วนมา ผมจัดลำดับงานใหม่จนส่งได้ตรงเวลา,การบริหารเวลา,,pos,chat,ประสบการณ์
+278,My manager asked for a report and I analyzed the logs to find the root cause,การคิดวิเคราะห์,การแก้ปัญหา,pos,mixed,ประสบการณ์
+279,ลูกค้าแจ้งว่าระบบช้า ผมไล่หาสาเหตุและแก้จนเร็วขึ้น,การแก้ปัญหา,การคิดวิเคราะห์,pos,chat,ประสบการณ์
+280,อยากให้มีโอกาสได้เป็นหัวหน้าทีมสักครั้ง,,,neg_intent,chat,
+281,ผมทำหน้าเว็บโดยมีหัวหน้าทีมเป็นคนแบ่งงานให้ทุกคน,,,neg_third,chat,โครงงาน
+282,งานกลุ่มนี้ผมทำแค่ส่วนข้อมูลและเพื่อนเป็นคนพรีเซนต์ทั้งหมด,,,neg_third,chat,โครงงาน
+283,I wrote the tests and my teammate presented the demo,,,neg_third,mixed,โครงงาน
+284,The capstone was led by my supervisor,,,neg_third,mixed,โครงงาน
+285,ในโครงการนี้อาจารย์เป็นคนวางตารางงานทั้งหมด ผมแค่ทำตาม,,,neg_third,formal,โครงงาน

@@ -2,12 +2,14 @@
  * ==== Workmatch · Backend · เชื่อมต่อ NLP service (Python) ====
  * ไฟล์: backend/src/main/java/com/workmatch/nlp/NlpClient.java
  * หน้าที่: ตัวเรียก NLP service (Python FastAPI ที่ http://localhost:8000) ทุกครั้งที่ backend ต้องสกัดทักษะหรือคิดคะแนน
- * ส่งไปที่: NLP service POST /extract, POST /match, GET/PUT /dictionary, GET /health (ดู nlp-service/api-contract.md)
+ * ส่งไปที่: NLP service POST /extract, POST /infer, POST /match, GET/PUT /dictionary, GET /health (ดู nlp-service/api-contract.md)
  * ที่อยู่ NLP ตั้งใน backend/src/main/resources/application.properties (nlp.base-url)
  * ถูกเรียกโดย: AdminService, DictionaryService, JobPostingService, JobService, MatchService, ResumeService
  */
 package com.workmatch.nlp;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -22,7 +24,13 @@ import java.util.Map;
 @Component
 public class NlpClient {
 
+    private static final Logger log = LoggerFactory.getLogger(NlpClient.class);
+
     private final RestClient restClient;
+
+    /** สวิตช์เดียวกับฝั่ง NLP: NLP_INFER=0 ปิดการอนุมาน soft skill (backend ไม่เรียก /infer เลย) */
+    @Value("${NLP_INFER:1}")
+    private String inferSwitch = "1";
 
     public NlpClient(@Value("${nlp.base-url}") String baseUrl) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -48,6 +56,34 @@ public class NlpClient {
         } catch (RestClientException e) {
             throw new NlpUnavailableException(e);
         }
+    }
+
+    /**
+     * POST /infer {"text": "..."} -> {"proposals":[{"name","category","match_type","rule_id","evidence","start","end"}]}
+     * ข้อเสนอ soft skill ให้นิสิตยืนยัน (ไม่เข้าคะแนน) ประมวลผลในเครื่องที่ NLP service ของระบบเท่านั้น
+     * ใช้ timeout เดียวกับเมธอดอื่น ถ้า NLP ล่ม/ตอบผิด หรือปิดด้วย NLP_INFER=0 คืนรายการว่าง ไม่โยน exception
+     * ไม่บันทึกข้อความเรซูเม่ลง log
+     */
+    public List<InferredSkill> infer(String text) {
+        if (!inferEnabled() || text == null || text.isBlank()) return List.of();
+        try {
+            InferResponse body = restClient.post()
+                    .uri("/infer")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("text", text))
+                    .retrieve()
+                    .body(InferResponse.class);
+            if (body == null || body.proposals() == null) return List.of();
+            return body.proposals().stream().filter(p -> p != null && p.name() != null && !p.name().isBlank()).toList();
+        } catch (RuntimeException e) {
+            log.warn("เรียก NLP /infer ไม่สำเร็จ ข้ามข้อเสนอ soft skill รอบนี้ ({})", e.getClass().getSimpleName());
+            return List.of();
+        }
+    }
+
+    boolean inferEnabled() {
+        String v = inferSwitch == null ? "1" : inferSwitch.trim().toLowerCase(java.util.Locale.ROOT);
+        return !(v.equals("0") || v.equals("false") || v.equals("off") || v.equals("no"));
     }
 
     /**
@@ -118,5 +154,9 @@ public class NlpClient {
     }
 
     record ExtractResponse(List<ExtractedSkill> skills) {
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    record InferResponse(List<InferredSkill> proposals) {
     }
 }

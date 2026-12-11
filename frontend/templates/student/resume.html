@@ -2,9 +2,10 @@
   ==== Workmatch · Frontend · หน้า student/resume.html ====
   หน้าที่: จัดการเรซูเม่: กรอกข้อความ / อัปโหลด PDF / ดูและแก้ทักษะที่ระบบตรวจพบ
   แสดงโดย: ResumeController (GET /student/resume), ResumeController (POST /student/resume)
-  ข้อมูลที่ได้รับจาก Controller: pdfName, resumeText, skills, dictionarySkills
+  ข้อมูลที่ได้รับจาก Controller: pdfName, resumeText, skills, dictionarySkills, suggestions (ข้อเสนอ soft skill PENDING)
   ส่งฟอร์มไปที่: POST /student/resume/upload, POST /student/resume/file/delete, POST /student/resume/delete, POST /student/resume,
-      POST /student/resume/skills/remove, POST /student/resume/skills/add
+      POST /student/resume/skills/remove, POST /student/resume/skills/add,
+      POST /student/resume/suggestions/{id}/confirm, POST /student/resume/suggestions/{id}/dismiss
   ใช้ชิ้นส่วนร่วมจาก: fragments/layout.html, สไตล์จาก static/css/style.css
 */-->
 <!DOCTYPE html>
@@ -56,6 +57,22 @@
   <th:block th:if="${not #lists.isEmpty(previewSkills)}"><section class="skill-group" th:each="category : ${@fmt.categoryOrder(previewSkills.![category])}"><h3 th:text="${@fmt.category(category)}">ภาษาโปรแกรม</h3><div class="tags"><th:block th:each="skill : ${previewSkills}"><span class="chip" th:if="${skill.category == category}" th:text="${skill.name}">Java</span></th:block></div></section></th:block></div>
 </section>
 
+<!--/* ข้อเสนอ soft skill จาก NLP /infer (ตาราง skill_suggestions): ไม่นับในคะแนนจนกว่านิสิตกด "ยืนยัน" ซ่อนถ้าไม่มีข้อเสนอ */-->
+<section class="card suggestion-card" aria-labelledby="suggest-title" th:if="${suggestions != null and not #lists.isEmpty(suggestions)}">
+  <div class="card-head"><div><h2 id="suggest-title">ทักษะที่ระบบคิดว่าคุณอาจมี</h2><p class="field-note" style="margin:0">ยังไม่นับในคะแนนจนกว่าคุณจะยืนยัน · ระบบเดาจากประโยคในเรซูเม่ของคุณ ตรวจก่อนกดยืนยัน</p></div></div>
+  <ul class="suggestion-list">
+    <li class="suggestion" th:each="sg : ${suggestions}">
+      <div class="suggestion-body">
+        <strong class="suggestion-skill" th:text="${sg.skillName()}">ภาวะผู้นำ</strong>
+        <p class="suggestion-evidence" th:if="${sg.evidence() != null}">จากประโยค: <mark th:text="${sg.evidence()}">เป็นหัวหน้าทีมโครงงาน</mark></p>
+      </div>
+      <div class="suggestion-actions">
+        <form method="post" th:action="@{/student/resume/suggestions/{id}/confirm(id=${sg.id()})}"><button type="submit" th:aria-label="${'ยืนยันทักษะ ' + sg.skillName()}">ยืนยัน</button></form>
+        <form method="post" th:action="@{/student/resume/suggestions/{id}/dismiss(id=${sg.id()})}"><button type="submit" class="secondary" th:aria-label="${'ไม่ใช่ทักษะ ' + sg.skillName()}">ไม่ใช่</button></form>
+      </div>
+    </li>
+  </ul>
+</section>
 <section class="card" aria-labelledby="skills-title">
   <div class="card-head">
     <div><h2 id="skills-title">ทักษะที่ระบบตรวจพบ</h2><p class="field-note" style="margin:0" th:text="${'พบ ' + (skills == null ? 0 : #lists.size(skills)) + ' ทักษะ · กรุณาตรวจสอบ ลบ หรือเพิ่มทักษะให้ครบถ้วน'}">พบ 0 ทักษะ</p></div>

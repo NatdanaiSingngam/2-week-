@@ -35,10 +35,13 @@ public class ResumeExtrasService {
     private final DictionaryService dictionary;
     private final MatchRepository matches;
     private final com.workmatch.repository.JobApplicationRepository applications;
+    private final com.workmatch.repository.SkillSuggestionRepository suggestions;
 
     public ResumeExtrasService(ResumeService resumeService, ResumeRepository resumes, ResumeSkillRepository resumeSkills,
                                FileStorageService fileStorage, DictionaryService dictionary, MatchRepository matches,
-                               com.workmatch.repository.JobApplicationRepository applications) {
+                               com.workmatch.repository.JobApplicationRepository applications,
+                               com.workmatch.repository.SkillSuggestionRepository suggestions) {
+        this.suggestions = suggestions;
         this.applications = applications;
         this.resumeService = resumeService;
         this.resumes = resumes;
@@ -106,7 +109,7 @@ public class ResumeExtrasService {
 
     /**
      * ลบเรซูเม่ทั้งฉบับ (A04 1.4.1.1.3, UC-14): ใบสมัครที่ส่งไปแล้ว (job_applications) → ผลจับคู่ (matches)
-     * → ทักษะ (resume_skills) → แถวเรซูเม่ → ไฟล์ PDF  ใบสมัครถูกลบด้วย บริษัทจะไม่เห็นผู้สมัครคนนี้อีก
+     * → ทักษะ (resume_skills) → ข้อเสนอ soft skill (skill_suggestions) → แถวเรซูเม่ → ไฟล์ PDF  ใบสมัครถูกลบด้วย บริษัทจะไม่เห็นผู้สมัครคนนี้อีก
      * คืน false ถ้ายังไม่มีเรซูเม่
      */
     @Transactional
@@ -118,6 +121,7 @@ public class ResumeExtrasService {
         applications.deleteByStudentId(student.getId());
         matches.deleteByResumeId(r.getId());
         resumeSkills.deleteByResumeId(r.getId());
+        suggestions.deleteByResumeId(r.getId());
         resumes.delete(r);
         resumes.flush();
         fileStorage.delete(fileId);

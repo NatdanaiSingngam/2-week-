@@ -65,6 +65,7 @@ public class AdminService {
     private final StudentProfileRepository studentProfiles;
     private final ResumeRepository resumes;
     private final ResumeSkillRepository resumeSkills;
+    private final com.workmatch.repository.SkillSuggestionRepository suggestions;
     private final JobSkillRepository jobSkills;
     private final JobScreeningCriteriaRepository criteria;
     private final StoredFileRepository storedFiles;
@@ -76,7 +77,9 @@ public class AdminService {
                         ErrorLogService errorLogs, RegistrationService registration, BookmarkRepository bookmarks,
                         StudentProfileRepository studentProfiles, ResumeRepository resumes,
                         ResumeSkillRepository resumeSkills, JobSkillRepository jobSkills,
-                        JobScreeningCriteriaRepository criteria, StoredFileRepository storedFiles) {
+                        JobScreeningCriteriaRepository criteria, StoredFileRepository storedFiles,
+                        com.workmatch.repository.SkillSuggestionRepository suggestions) {
+        this.suggestions = suggestions;
         this.registration = registration;
         this.bookmarks = bookmarks;
         this.studentProfiles = studentProfiles;
@@ -243,6 +246,7 @@ public class AdminService {
             resumes.findByUserId(u.getId()).ifPresent((Resume r) -> {
                 matches.deleteByResumeId(r.getId());
                 resumeSkills.deleteByResumeId(r.getId());
+                suggestions.deleteByResumeId(r.getId()); // ข้อเสนอ soft skill ของเรซูเม่นี้ (ธุรกรรมเดียวกัน)
                 resumes.delete(r);
             });
             studentProfiles.findByUserId(u.getId()).ifPresent(studentProfiles::delete);
