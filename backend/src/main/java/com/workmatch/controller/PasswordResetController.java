@@ -4,10 +4,12 @@
  * หน้าที่: ลืมรหัสผ่าน (UC-02): ขอลิงก์รีเซ็ตทางอีเมล และตั้งรหัสผ่านใหม่จากลิงก์
  * URL ที่รับ: GET/POST /forgot-password, GET/POST /reset-password?token=...
  * แสดงผลที่หน้า: frontend/templates/forgot-password.html, frontend/templates/reset-password.html
- * เรียกใช้: PasswordResetService
+ * ลิงก์ในอีเมลสร้างจาก APP_BASE_URL (ค่าเริ่มต้น http://localhost:8080) ไม่ใช้ Host header ของคำขอ
+ * เรียกใช้: PasswordResetService, EmailNormalizer
  */
 package com.workmatch.controller;
 
+import com.workmatch.service.EmailNormalizer;
 import com.workmatch.service.PasswordResetService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -15,7 +17,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @Controller
 public class PasswordResetController {
@@ -27,9 +28,10 @@ public class PasswordResetController {
     private final String baseUrl;
 
     public PasswordResetController(PasswordResetService service,
-                                   @Value("${workmatch.base-url:}") String baseUrl) {
+                                   @Value("${APP_BASE_URL:http://localhost:8080}") String baseUrl) {
         this.service = service;
-        this.baseUrl = baseUrl == null ? "" : baseUrl.trim().replaceAll("/+$", "");
+        String b = baseUrl == null || baseUrl.isBlank() ? "http://localhost:8080" : baseUrl.trim();
+        this.baseUrl = b.replaceAll("/+$", "");
     }
 
     @GetMapping("/forgot-password")
@@ -39,7 +41,14 @@ public class PasswordResetController {
 
     @PostMapping("/forgot-password")
     public String forgotSubmit(@RequestParam(required = false) String email, Model model) {
-        PasswordResetService.RequestResult result = service.requestReset(email, resetBaseUrl());
+        String cleaned = EmailNormalizer.clean(email);
+        if (!EmailNormalizer.isValid(cleaned)) {
+            // รูปแบบผิดไม่เกี่ยวกับว่ามีบัญชีหรือไม่ จึงแจ้งได้
+            model.addAttribute("error", EmailNormalizer.INVALID_MESSAGE);
+            model.addAttribute("email", cleaned);
+            return "forgot-password";
+        }
+        PasswordResetService.RequestResult result = service.requestReset(cleaned, baseUrl + "/reset-password");
         model.addAttribute("sentMessage", SENT_MESSAGE);
         model.addAttribute("demoLink", result.demoLink());
         return "forgot-password";
@@ -71,11 +80,5 @@ public class PasswordResetController {
             return "reset-password";
         }
         return "redirect:/login?reset";
-    }
-
-    /** ถ้าตั้ง WORKMATCH_BASE_URL ใช้ค่านั้น (กันการปลอม Host header) ไม่ตั้งใช้ที่อยู่ของคำขอ */
-    private String resetBaseUrl() {
-        if (!baseUrl.isEmpty()) return baseUrl + "/reset-password";
-        return ServletUriComponentsBuilder.fromCurrentContextPath().path("/reset-password").toUriString();
     }
 }

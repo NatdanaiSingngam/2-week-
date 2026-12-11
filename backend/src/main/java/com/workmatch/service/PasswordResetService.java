@@ -63,12 +63,12 @@ public class PasswordResetService {
      */
     @Transactional
     public RequestResult requestReset(String email, String resetBaseUrl) {
-        String mail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        String mail = EmailNormalizer.clean(email).toLowerCase(Locale.ROOT);
         String rawToken = newRawToken();
         String hash = sha256(rawToken);
         LocalDateTime now = LocalDateTime.now();
 
-        Optional<User> found = mail.isEmpty() || mail.length() > 255 ? Optional.empty() : users.findByEmail(mail);
+        Optional<User> found = EmailNormalizer.isValid(mail) ? users.findByEmail(mail) : Optional.empty();
         long recent = tokens.countByUser_IdAndCreatedAtAfter(found.map(User::getId).orElse(-1L), now.minusHours(1));
 
         if (found.isEmpty() || !found.get().isEnabled() || recent >= MAX_REQUESTS_PER_HOUR) {

@@ -48,12 +48,13 @@ public class RegistrationService {
     @Transactional
     public User register(String displayName, String email, String password, String role) {
         String name = displayName == null ? "" : displayName.trim();
-        String mail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        // ล้างอักขระซ่อน/NBSP ก่อนบันทึก (ตัวพิมพ์เล็กตามเดิม)
+        String mail = EmailNormalizer.clean(email).toLowerCase(Locale.ROOT);
 
         if (name.isEmpty()) throw new IllegalArgumentException("กรุณากรอกชื่อที่แสดง");
         if (name.length() > 150) throw new IllegalArgumentException("ชื่อยาวเกิน 150 ตัวอักษร");
-        if (!EMAIL.matcher(mail).matches() || mail.length() > 255) {
-            throw new IllegalArgumentException("รูปแบบอีเมลไม่ถูกต้อง");
+        if (!EmailNormalizer.isValid(mail)) {
+            throw new IllegalArgumentException(EmailNormalizer.INVALID_MESSAGE);
         }
         if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
