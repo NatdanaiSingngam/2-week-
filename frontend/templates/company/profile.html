@@ -28,11 +28,23 @@
       <div class="field"><label for="taxId">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label><input id="taxId" name="taxId" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" th:value="${p.taxId}" placeholder="0105XXXXXXXXX" /><p class="field-note" th:if="${vs.name() == 'APPROVED'}">เปลี่ยนเลขนี้จะต้องรออนุมัติใหม่</p></div>
       <div class="field span-2"><label for="address">ที่ตั้งสำนักงาน</label><textarea id="address" name="address" rows="2" maxlength="2000" style="min-height:80px" th:text="${p.address}" placeholder="เลขที่ อาคาร ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"></textarea></div>
     </div>
-    <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-      <div class="field"><label for="businessType">ประเภทกิจการ</label><input id="businessType" name="businessType" maxlength="150" th:value="${p.businessType}" placeholder="เช่น ไอที / เทคโนโลยีสารสนเทศ" /></div>
+    <!--/* ประเภทกิจการ: เลือกจากรายการ BusinessTypes; "อื่น ๆ" แสดงช่องระบุเอง (ค่าเดิมนอกรายการแสดงในช่องนี้) */-->
+    <div class="form-grid" th:with="bt=${businessTypeForm}">
+      <div class="field"><label for="businessTypeChoice">ประเภทกิจการ</label>
+        <select id="businessTypeChoice" name="businessTypeChoice" data-other-toggle="businessTypeOtherField">
+          <option value="" th:selected="${bt.choice() == ''}">-- เลือกประเภทกิจการ --</option>
+          <option th:each="t : ${businessTypeOptions}" th:value="${t}" th:text="${t == otherOption ? 'อื่น ๆ (ระบุเอง)' : t}" th:selected="${t == bt.choice()}">ซอฟต์แวร์/ไอที/ดิจิทัล</option>
+        </select>
+      </div>
+      <div class="field" id="businessTypeOtherField" th:hidden="${bt.choice() != otherOption}"><label for="businessTypeOther">ระบุประเภทกิจการ</label><input id="businessTypeOther" name="businessTypeOther" maxlength="150" th:value="${bt.other()}" placeholder="เช่น ที่ปรึกษาธุรกิจ" /></div>
       <div class="field"><label for="employeeCount">จำนวนพนักงาน</label><input id="employeeCount" name="employeeCount" maxlength="50" th:value="${p.employeeCount}" placeholder="เช่น 300" /></div>
-      <div class="field"><label for="selectionMethod">รูปแบบการคัดเลือก</label><input id="selectionMethod" name="selectionMethod" maxlength="200" th:value="${p.selectionMethod}" placeholder="เช่น สัมภาษณ์ออนไลน์" /></div>
     </div>
+    <!--/* รูปแบบการคัดเลือก: เลือกได้หลายข้อ (SelectionMethods) บันทึกเป็นข้อความคั่นด้วย ", " */-->
+    <fieldset class="field" th:with="sm=${selectionForm}">
+      <legend>รูปแบบการคัดเลือก <span class="muted">(เลือกได้หลายข้อ)</span></legend>
+      <div class="skill-toggles"><label class="skill-toggle" th:each="m : ${selectionOptions}"><input type="checkbox" name="selectionMethods" th:value="${m}" th:checked="${sm.checked().contains(m)}" th:attr="data-other-toggle=${m == otherOption ? 'selectionOtherField' : null}" /><span th:text="${m == otherOption ? 'อื่น ๆ (ระบุเอง)' : m}">สัมภาษณ์</span></label></div>
+      <div class="field" id="selectionOtherField" th:hidden="${!sm.checked().contains(otherOption)}" style="margin-top:10px"><label for="selectionMethodOther">ระบุรูปแบบการคัดเลือกอื่น</label><input id="selectionMethodOther" name="selectionMethodOther" maxlength="200" th:value="${sm.other()}" placeholder="เช่น ทำงานกลุ่ม" /></div>
+    </fieldset>
     <div class="field"><label for="about">เกี่ยวกับสถานประกอบการ</label><textarea id="about" name="about" rows="3" maxlength="2000" style="min-height:90px" th:text="${p.about}" placeholder="บริษัททำอะไร นักศึกษาจะได้เรียนรู้อะไร"></textarea></div>
     <div class="field"><label for="website">เว็บไซต์</label><input id="website" name="website" type="url" maxlength="255" pattern="https?://.+" th:value="${p.website}" placeholder="https://www.example.com" /></div>
     <fieldset style="margin-top:6px">

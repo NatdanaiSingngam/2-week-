@@ -212,9 +212,9 @@ public class DemoDataLoader implements CommandLineRunner {
         Optional<User> c1 = users.findByEmail(COMPANIES.get(0).email());
         Optional<User> c2 = users.findByEmail(COMPANIES.get(1).email());
         c1.ifPresent(u -> companyProfile(u, "0105500000001", "99/9 ถนนตัวอย่าง แขวงตัวอย่าง เขตตัวอย่าง กรุงเทพมหานคร 10000 (ที่อยู่สมมติ)",
-                "ไอที / เทคโนโลยีสารสนเทศ", "120", "สัมภาษณ์ออนไลน์", VerificationStatus.APPROVED));
+                "ซอฟต์แวร์/ไอที/ดิจิทัล", "120", "พิจารณาจากเรซูเม่/ผลงาน, สัมภาษณ์", VerificationStatus.APPROVED));
         c2.ifPresent(u -> companyProfile(u, "0105500000002", "1 หมู่ 1 ตำบลแม่กา อำเภอเมือง จังหวัดพะเยา 56000 (ที่อยู่สมมติ)",
-                "ซอฟต์แวร์และดิจิทัลเอเจนซี", "40", "ทดสอบปฏิบัติ + สัมภาษณ์", VerificationStatus.PENDING));
+                "สื่อ/โฆษณา/ออกแบบ", "40", "ทดสอบปฏิบัติ, สัมภาษณ์", VerificationStatus.PENDING));
 
         c1.ifPresent(u -> jobs.findByCompanyId(u.getId()).forEach(j -> jobExtras(j,
                 "WFH 300 บาท/วัน, Onsite 400 บาท/วัน", "5 วัน / สัปดาห์ (จันทร์ - ศุกร์)", "ไม่มี", "ไม่มี")));
@@ -224,13 +224,13 @@ public class DemoDataLoader implements CommandLineRunner {
         User rejected = users.findByEmail(REJECTED_COMPANY_EMAIL).orElseGet(() -> registrationService.register(
                 "บริษัท เอกสารไม่ครบตัวอย่าง จำกัด", REJECTED_COMPANY_EMAIL, DEMO_PASSWORD, "COMPANY"));
         companyProfile(rejected, "0105500000004", "4 ถนนตัวอย่าง อำเภอเมือง จังหวัดลำปาง 52000 (ที่อยู่สมมติ)",
-                "ไอที / เทคโนโลยีสารสนเทศ", "10", "สัมภาษณ์ออนไลน์", VerificationStatus.REJECTED);
+                "ซอฟต์แวร์/ไอที/ดิจิทัล", "10", "สัมภาษณ์", VerificationStatus.REJECTED);
 
         // บริษัทที่ถูกระงับ: อนุมัติแล้วแต่บัญชีถูกปิด มี 1 ประกาศไว้ดูว่านักศึกษาไม่เห็น
         if (users.findByEmail(SUSPENDED_COMPANY_EMAIL).isEmpty()) {
             User suspended = registrationService.register("บริษัท ถูกระงับตัวอย่าง จำกัด", SUSPENDED_COMPANY_EMAIL, DEMO_PASSWORD, "COMPANY");
             companyProfile(suspended, "0105500000005", "5 ถนนตัวอย่าง อำเภอเมือง จังหวัดสงขลา 90000 (ที่อยู่สมมติ)",
-                    "ไอที / เทคโนโลยีสารสนเทศ", "25", "สัมภาษณ์ออนไลน์", VerificationStatus.APPROVED);
+                    "ซอฟต์แวร์/ไอที/ดิจิทัล", "25", "สัมภาษณ์", VerificationStatus.APPROVED);
             Long suspendedJobId = jobService.createJob(suspended, "Support Engineer (บริษัทถูกระงับ)", "ดูแลระบบหลังบ้านและตอบคำถามผู้ใช้ ใช้ Linux และ SQL (ประกาศตัวอย่าง)");
             matchService.recalculateForJob(suspendedJobId); // createJob ไม่คำนวณคะแนนเอง ต้องเรียกเหมือนประกาศ Full Stack (ไม่งั้นเรซูเม่เดิมไม่มีคะแนนกับประกาศนี้)
             suspended.setEnabled(false);
@@ -259,7 +259,7 @@ public class DemoDataLoader implements CommandLineRunner {
                 "บริษัท ทดสอบระบบ จำกัด", TEST_COMPANY_EMAIL, TEST_PASSWORD, "COMPANY"));
         if (companyProfiles.findByUserId(company.getId()).isEmpty()) {
             companyProfile(company, "0105500000003", "9 ถนนตัวอย่าง อำเภอเมือง จังหวัดเชียงใหม่ 50000 (ที่อยู่สมมติ)",
-                    "ไอที / เทคโนโลยีสารสนเทศ", "60", "สัมภาษณ์ออนไลน์", VerificationStatus.APPROVED);
+                    "ซอฟต์แวร์/ไอที/ดิจิทัล", "60", "สัมภาษณ์", VerificationStatus.APPROVED);
             CompanyProfile p = companyProfiles.findByUserId(company.getId()).orElseThrow();
             p.setAbout("บริษัทสมมติสำหรับทดสอบระบบ พัฒนาเว็บแอปพลิเคชันให้องค์กร");
             p.setWebsite("https://example.com");
