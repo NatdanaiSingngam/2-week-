@@ -46,6 +46,7 @@
     <summary>หรือกรอก/แก้ไขเป็นข้อความ</summary>
     <form method="post" th:action="@{/student/resume}" data-busy="กำลังวิเคราะห์...">
       <div class="field"><label for="resume-text">ข้อความเรซูเม่ <span class="req" aria-hidden="true">*</span></label><textarea id="resume-text" class="resume-input" name="text" rows="10" maxlength="20000" required="required" data-counter="resume-count" aria-describedby="resume-help resume-count" th:text="${resumeText}" placeholder="เช่น เคยทำโปรเจกต์เว็บด้วย HTML, CSS และ JavaScript ใช้ Git ในการทำงานร่วมกับทีม"></textarea><div class="field-meta"><p id="resume-help" class="field-note">วางเฉพาะประสบการณ์และทักษะ ไม่จำเป็นต้องใส่ข้อมูลติดต่อ</p><p id="resume-count" class="field-note" aria-live="off">0 / 20,000</p></div></div>
+      <p class="field-note">ข้อเสนอทักษะจากประโยค (เช่น ภาวะผู้นำ การแก้ปัญหา) จะขึ้นหลังกด "บันทึก" ปุ่ม "คำนวณทักษะ" แสดงเฉพาะทักษะที่พบตรง ๆ และยังไม่บันทึก</p>
       <div class="actions end"><button type="submit" class="secondary sm" name="action" value="preview">คำนวณทักษะ</button><button type="submit" class="sm" name="action" value="save">บันทึก</button></div>
     </form>
   </details>
