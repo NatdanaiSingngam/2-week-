@@ -4,7 +4,8 @@
  * หน้าที่: สกัดทักษะใหม่ให้เรซูเม่ทุกฉบับเมื่อแก้พจนานุกรม แล้วคำนวณคะแนนจับคู่ใหม่ (แผน 30 พ.ย., backlog B4)
  *          เดิมทักษะในเรซูเม่เก่าค้างอยู่จนกว่านักศึกษาจะกดบันทึกใหม่ (เช่น เคส Excel ของวิชัย)
  * ถูกเรียกโดย: AdminController (หลังเพิ่ม/แก้/เปิด-ปิดทักษะ หรือเพิ่ม/ลบคำพ้อง และปุ่ม "สกัดทักษะใหม่ทั้งหมด")
- * เรียกใช้: NlpClient (/extract), ResumeRepository, ResumeSkillRepository, MatchService.recalculateAll()
+ * เรียกใช้: NlpClient (/extract), ResumeRepository, ResumeSkillRepository, MatchService.recalculateAll(),
+ *          SkillSuggestionRefresher (สร้างข้อเสนอ soft skill PENDING ใหม่ ไม่ยืนยันข้อเสนอแทนนิสิต)
  */
 package com.workmatch.service;
 
@@ -39,13 +40,15 @@ public class SkillReextractService {
     private final ResumeSkillRepository resumeSkills;
     private final NlpClient nlpClient;
     private final MatchService matchService;
+    private final SkillSuggestionRefresher suggestionRefresher;
 
     public SkillReextractService(ResumeRepository resumes, ResumeSkillRepository resumeSkills, NlpClient nlpClient,
-                                 MatchService matchService) {
+                                 MatchService matchService, SkillSuggestionRefresher suggestionRefresher) {
         this.resumes = resumes;
         this.resumeSkills = resumeSkills;
         this.nlpClient = nlpClient;
         this.matchService = matchService;
+        this.suggestionRefresher = suggestionRefresher;
     }
 
     @Transactional
@@ -54,6 +57,7 @@ public class SkillReextractService {
         for (Resume resume : resumes.findAll()) {
             total++;
             if (reextract(resume)) changed++;
+            suggestionRefresher.refresh(resume); // เฉพาะข้อเสนอ PENDING; ห้ามยืนยันแทนนิสิต
         }
         int pairs = changed > 0 ? matchService.recalculateAll() : 0;
         return new Result(total, changed, pairs);

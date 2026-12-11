@@ -27,6 +27,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,8 +46,12 @@ public class ResumeController {
     private final FileStorageService fileStorage;
     private final DictionaryService dictionary;
 
+    private final com.workmatch.service.SkillSuggestionService suggestions;
+
     public ResumeController(ResumeService resumeService, MatchService matchService, CurrentUserService currentUserService,
-                            ResumeExtrasService resumeExtras, FileStorageService fileStorage, DictionaryService dictionary) {
+                            ResumeExtrasService resumeExtras, FileStorageService fileStorage, DictionaryService dictionary,
+                            com.workmatch.service.SkillSuggestionService suggestions) {
+        this.suggestions = suggestions;
         this.resumeService = resumeService;
         this.matchService = matchService;
         this.currentUserService = currentUserService;
@@ -178,7 +183,33 @@ public class ResumeController {
         return "redirect:/student/resume";
     }
 
+    /** ยืนยันข้อเสนอ soft skill: เพิ่มทักษะ (เส้นทางเดียวกับเพิ่มเอง) แล้วคำนวณคะแนนจับคู่ใหม่ */
+    @PostMapping("/student/resume/suggestions/{id}/confirm")
+    public String confirmSuggestion(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            Long resumeId = suggestions.confirm(currentUserService.getCurrentUser(), id);
+            redirect.addFlashAttribute("message", "ยืนยันแล้ว เพิ่มทักษะเข้าเรซูเม่และนับในคะแนนจับคู่");
+            recalculate(resumeId, redirect);
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/resume";
+    }
+
+    /** ปฏิเสธข้อเสนอ soft skill: ไม่เพิ่มทักษะ และจะไม่เสนอซ้ำสำหรับเรซูเม่นี้ */
+    @PostMapping("/student/resume/suggestions/{id}/dismiss")
+    public String dismissSuggestion(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            String name = suggestions.dismiss(currentUserService.getCurrentUser(), id);
+            redirect.addFlashAttribute("message", "รับทราบ จะไม่เสนอ " + name + " อีก");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/resume";
+    }
+
     private void addExtras(User student, Model model, HttpSession session) {
+        model.addAttribute("suggestions", suggestions.pending(student));
         model.addAttribute("pdfName", resumeExtras.pdfName(student).orElse(null));
         model.addAttribute("pendingPdfName", resumeExtras.pendingName(student, (Long) session.getAttribute(PENDING_PDF)).orElse(null));
         model.addAttribute("dictionarySkills", dictionary.activeSkills());
