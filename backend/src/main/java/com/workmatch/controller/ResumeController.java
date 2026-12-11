@@ -11,6 +11,7 @@
  */
 package com.workmatch.controller;
 
+import com.workmatch.dto.SkillView;
 import com.workmatch.entity.Resume;
 import com.workmatch.entity.User;
 import com.workmatch.nlp.NlpUnavailableException;
@@ -32,6 +33,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 /** หน้าจัดการเรซูเม่ (เอกสาร รูปที่ 37): กรอกข้อความ / อัปโหลด PDF / ลบ-เพิ่มทักษะ แล้วคำนวณคะแนนจับคู่ใหม่ */
 @Controller
@@ -84,15 +87,22 @@ public class ResumeController {
                        Model model, HttpSession session, RedirectAttributes redirect) {
         User student = currentUserService.getCurrentUser();
         if ("preview".equals(action)) {
+            List<com.workmatch.service.SkillSuggestionRefresher.PreviewSuggestion> previewSuggestions = List.of();
             try {
-                model.addAttribute("previewSkills", resumeService.previewSkills(text));
+                List<SkillView> found = resumeService.previewSkills(text);
+                model.addAttribute("previewSkills", found);
                 model.addAttribute("message", "ตรวจทักษะด้านล่าง ถ้าถูกต้องกด \"บันทึก\" (ยังไม่ได้บันทึก)");
+                // ตัวอย่างข้อเสนอจาก /infer: อ่านอย่างเดียว ไม่เขียนฐานข้อมูล; NLP ล่ม/ปิด = รายการว่าง
+                previewSuggestions = suggestions.preview(student, text, found.stream().map(SkillView::getName).toList());
             } catch (NlpUnavailableException | IllegalArgumentException e) {
                 model.addAttribute("error", e.getMessage());
             }
             model.addAttribute("resumeText", text == null ? "" : text);
             model.addAttribute("skills", resumeService.findSkills(student));
             addExtras(student, model, session);
+            // โหมดตัวอย่าง: แสดงเฉพาะการ์ดตัวอย่าง (ปุ่มปิด) ซ่อนการ์ดข้อเสนอที่บันทึกไว้ ไม่ให้มีสองการ์ดซ้อนกัน
+            model.addAttribute("suggestions", List.of());
+            model.addAttribute("previewSuggestions", previewSuggestions);
             return "student/resume";
         }
         Resume saved;
