@@ -17,6 +17,19 @@
       form.removeAttribute('aria-busy');
     });
   }
+  // ตัวเลือก "อื่น ๆ (ระบุเอง)": แสดงช่องข้อความเมื่อเลือก (select) หรือติ๊ก (checkbox) — หน้าโปรไฟล์บริษัท
+  document.querySelectorAll('[data-other-toggle]').forEach(control => {
+    const target = document.getElementById(control.dataset.otherToggle);
+    if (!target) return;
+    const input = target.querySelector('input');
+    const sync = () => {
+      const on = control.type === 'checkbox' ? control.checked : control.value === 'อื่น ๆ';
+      target.hidden = !on;
+      if (input) input.required = on;
+    };
+    control.addEventListener('change', sync);
+    sync();
+  });
   document.querySelectorAll('[data-counter]').forEach(input => {
     const counter = document.getElementById(input.dataset.counter);
     const update = () => { if (counter) counter.textContent = input.value.length.toLocaleString('th-TH') + ' / ' + input.maxLength.toLocaleString('th-TH'); };
