@@ -69,3 +69,12 @@
 3. **Sequence Diagram ข้อ 3 (ลืมรหัสผ่าน):** ลำดับตามระบบ ผู้ใช้ → หน้า forgot-password → `PasswordResetController` → `PasswordResetService` (ค้นผู้ใช้, นับคำขอ, ยกเลิกโทเค็นเก่า, บันทึก hash ลง `password_reset_tokens`) → `PasswordResetMailer` (ส่งอีเมล) → ตอบข้อความเดิม; ช่วงที่สอง ผู้ใช้เปิดลิงก์ → `PasswordResetController` → `PasswordResetService` (ตรวจ hash/หมดอายุ/ยังไม่ใช้, เข้ารหัส BCrypt, บันทึก `users.password_hash`, ทำเครื่องหมายใช้แล้ว) → redirect หน้าเข้าสู่ระบบ ลบลูกศร "ไม่พบอีเมล → แจ้งผู้ใช้" ถ้ามี
 4. **แผนภาพคลาส/ER:** เพิ่มตาราง `password_reset_tokens` (ดู `docs/data-dictionary.md`)
 5. ถ้าเล่มระบุ UC-02 ว่า "ยังไม่ทำ/ต้องมีระบบอีเมล" (เช่นใน `docs/backlog.md`, `docs/changes-v2.md`) ให้ปรับสถานะเป็นทำแล้ว (ส่ง SMTP เมื่อตั้งค่า, โหมดสาธิตแสดงลิงก์)
+
+## F. ข้อเสนอ soft skill ที่นิสิตต้องยืนยัน (สาขา feat/soft-skill-inference) — ให้ตรงกับระบบถ้า merge
+ไม่ได้เปิดไฟล์เล่มในงานนี้ เลขหน้าต้องค้นเอง (ค้นคำว่า "UC-06" / "เรซูเม่" / "ER Diagram" / "Class Diagram")
+1. **ER Diagram:** เพิ่มตาราง `skill_suggestions` (N—1 กับ `resumes`, ลบตามเรซูเม่) คอลัมน์ตาม `docs/data-dictionary.md`
+2. **Class Diagram:** เพิ่ม `SkillSuggestion` (entity), `SuggestionStatus` (PENDING / CONFIRMED / DISMISSED), `SkillSuggestionRepository`, `SkillSuggestionRefresher`, `SkillSuggestionService`; `NlpClient` เพิ่มเมธอด `infer(text)`; ความสัมพันธ์ `ResumeService` → `SkillSuggestionRefresher`, `SkillSuggestionService` → `ResumeExtrasService.addSkill`
+3. **Use Case ใหม่ (นักศึกษา): "ยืนยัน/ปฏิเสธทักษะที่ระบบเสนอ"** — เงื่อนไขก่อน: มีเรซูเม่ที่บันทึกแล้วและระบบเสนอทักษะ; เส้นทางหลัก: เปิดหน้าเรซูเม่ → เห็นการ์ดข้อเสนอพร้อมประโยคหลักฐาน → กด "ยืนยัน" → ระบบเพิ่มทักษะเข้าเรซูเม่และคำนวณคะแนนจับคู่ใหม่; เส้นทางรอง: กด "ไม่ใช่" → ระบบไม่เพิ่มทักษะและไม่เสนอซ้ำ; ข้อยกเว้น: ข้อเสนอไม่ใช่ของตนหรือถูกจัดการแล้ว → แจ้ง "ไม่พบข้อเสนอนี้ หรือข้อเสนอถูกจัดการไปแล้ว"
+4. **UC-06 (บันทึกเรซูเม่):** เพิ่มขั้น "ระบบเสนอทักษะ soft skill ที่อาจมีจากประโยคในเรซูเม่ (ไม่นับคะแนนจนกว่านิสิตยืนยัน)" หลังสกัดทักษะ; Sequence Diagram ของ UC-06 เพิ่มลูกศร `ResumeService` → `SkillSuggestionRefresher` → NLP `POST /infer` → บันทึก `skill_suggestions`
+5. **บทที่อธิบาย NLP:** เพิ่มชั้นอนุมานด้วยกฎ (`soft_skill_infer.py`, `soft_skill_rules.csv`) แยกจากการจับคำตรง และผลวัด hold-out (ดู `docs/experiments/`)
+6. **การลบข้อมูล (UC-14 / ลบผู้ใช้):** รายการข้อมูลที่ถูกลบเพิ่ม "ข้อเสนอ soft skill ของเรซูเม่"

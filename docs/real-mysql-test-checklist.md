@@ -37,6 +37,19 @@ SELECT id, user_id, LENGTH(token_hash), expires_at, used_at, created_at FROM pas
 - ☐ ไม่มีค่าโทเค็นจริงในตาราง (มีแต่ hash 64 ตัวอักษร)
 - ☐ บัญชีที่มีอยู่ก่อนแล้ว: ถ้ามีอีเมลในตาราง `users` ที่มีอักขระซ่อน ระบบไม่แก้ให้ ตรวจด้วย `SELECT id FROM users WHERE email REGEXP '[^ -~]';` (อ่านอย่างเดียว ถ้าพบให้ทีมตัดสินใจเอง)
 
+### ข้อเสนอ soft skill (`skill_suggestions`) — ทดสอบบน H2 เท่านั้น
+```sql
+SHOW CREATE TABLE skill_suggestions;          -- FK resume_id ... ON DELETE CASCADE, ดัชนี idx_skill_suggestions_resume, evidence_sentence varchar(120)
+SELECT id, resume_id, skill_name, rule_id, CHAR_LENGTH(evidence_sentence), status, created_at, decided_at FROM skill_suggestions ORDER BY id DESC LIMIT 10;
+```
+- ☐ ตารางถูกสร้างเองตอนเปิดแอป ไม่มี error และตารางเดิมไม่มีคอลัมน์ใหม่
+- ☐ ภาษาไทยใน `evidence_sentence` / `skill_name` เก็บและอ่านกลับได้ถูกต้อง (utf8mb4) ความยาวไม่เกิน 120 ตัวอักษร
+- ☐ บันทึกเรซูเม่ที่มีประโยค เช่น "เป็นหัวหน้าทีมโครงงาน 5 คน" → มีแถว PENDING; บันทึกซ้ำ → แถว PENDING เก่าหายและมีชุดใหม่
+- ☐ กด "ยืนยัน" → แถวเป็น CONFIRMED มี `decided_at` และ `resume_skills` มีทักษะนั้น (`is_manual` = 1) คะแนนจับคู่เปลี่ยน; กด "ไม่ใช่" → DISMISSED บันทึกใหม่แล้วไม่กลับมา
+- ☐ ลบเรซูเม่ (หน้าเรซูเม่) และลบผู้ใช้นักศึกษา (หน้าผู้ดูแล) ที่มีข้อเสนอทั้ง 3 สถานะ → ไม่ติด foreign key และ `SELECT COUNT(*) FROM skill_suggestions WHERE resume_id = <id เดิม>;` = 0
+- ☐ ปิด NLP แล้วบันทึกเรซูเม่: ถ้า /extract ใช้ไม่ได้ ระบบแจ้งเหมือนเดิม; ถ้าเปิด NLP แต่ตั้ง `NLP_INFER=0` บันทึกได้และไม่มีข้อเสนอใหม่
+- ☐ ใน log ของ backend และ NLP ไม่มีข้อความเรซูเม่
+
 ### ทดสอบส่งอีเมลจริง (ผู้ใช้ทำเอง ห้ามใส่รหัสในไฟล์/แชต)
 1. ใช้บัญชีอีเมลที่ทดสอบได้ (เช่น Gmail ที่เปิด 2-Step Verification แล้วสร้าง App Password) — ห้ามใช้รหัสผ่านหลักของบัญชี
 2. เปิดระบบด้วย `run-workmatch.ps1`: ตอบ `MAIL_USER` (ข้อความธรรมดา) และรหัสแอปอีเมล (พิมพ์แล้วไม่แสดงบนจอ) — หรือตั้งเองในหน้าต่าง PowerShell เดียวกัน: `$env:MAIL_HOST`, `$env:MAIL_USER`, `$env:MAIL_PASSWORD` (ไม่บังคับ `$env:MAIL_PORT`, `$env:MAIL_FROM`, `$env:APP_BASE_URL`)
